@@ -384,6 +384,192 @@ public partial class WebPanelWindow : Window
                 controller.ToggleLanguage();
                 break;
 
+            case "desktopToggleMode":
+                bool desktopEnabled = root.TryGetProperty("enabled", out var deEl) && deEl.GetBoolean();
+                controller.SetDesktopModeEnabled(desktopEnabled);
+                PostToast(desktopEnabled
+                    ? I18n.T(controller.Data.Settings, "已开启桌面整理模式", "Desktop Mode enabled")
+                    : I18n.T(controller.Data.Settings, "已关闭桌面整理模式（已恢复原生桌面）", "Desktop Mode turned off"));
+                break;
+
+            case "desktopToggleHideNative":
+                bool hideNative = root.TryGetProperty("hide", out var hnEl) && hnEl.GetBoolean();
+                controller.SetHideNativeDesktopIcons(hideNative);
+                PostToast(hideNative
+                    ? I18n.T(controller.Data.Settings, "已隐藏系统原生桌面图标", "Native desktop icons hidden")
+                    : I18n.T(controller.Data.Settings, "已恢复显示系统原生桌面图标", "Native desktop icons restored"));
+                break;
+
+            case "desktopToggleKeepSystemIcons":
+                bool keepSys = root.TryGetProperty("keep", out var ksEl) && ksEl.GetBoolean();
+                controller.DesktopBoxes.SetKeepSystemIconsOnDesktop(keepSys);
+                PostToast(keepSys
+                    ? I18n.T(controller.Data.Settings, "已开启保留选中系统图标在桌面", "Keeping selected system icons on desktop")
+                    : I18n.T(controller.Data.Settings, "已关闭桌面保留系统图标", "Hidden kept system icons"));
+                break;
+
+            case "desktopToggleSmartCategorize":
+                bool smartCat = root.TryGetProperty("enabled", out var scEl) && scEl.GetBoolean();
+                controller.DesktopBoxes.SetSmartAppCategorization(smartCat);
+                PostToast(smartCat
+                    ? I18n.T(controller.Data.Settings, "已开启按软件用途智能细分类（点击一键整理立即生效）", "Smart app categorization enabled")
+                    : I18n.T(controller.Data.Settings, "已切换为极简分类模式（点击一键整理立即生效）", "Switched to simple categorization"));
+                break;
+
+            case "desktopToggleSystemIconKind":
+                if (root.TryGetProperty("kind", out var skEl) &&
+                    Enum.TryParse<PinDock.Desktop.SystemDesktopIconKind>(skEl.GetString(), ignoreCase: true, out var sysKind))
+                {
+                    bool kept = root.TryGetProperty("kept", out var keptEl) && keptEl.GetBoolean();
+                    controller.DesktopBoxes.SetSystemIconKept(sysKind, kept);
+                }
+                break;
+
+            case "desktopToggleContextMenu":
+                bool desktopMenuEnabled = root.TryGetProperty("enabled", out var dcmEl) && dcmEl.GetBoolean();
+                try
+                {
+                    ExplorerMenuService.SetDesktopBackgroundRegistered(desktopMenuEnabled, null, controller.Data.Settings.IsEnglish);
+                    PushState(null, false, null);
+                    PostToast(desktopMenuEnabled
+                        ? I18n.T(controller.Data.Settings, "已开启桌面空白处右键菜单（旧版 / 显示更多选项）", "Desktop background context menu enabled")
+                        : I18n.T(controller.Data.Settings, "已关闭桌面空白处右键菜单", "Desktop background context menu disabled"));
+                }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or InvalidOperationException or System.Security.SecurityException)
+                {
+                    PostToast($"设置失败：{ex.Message}");
+                    PushState(null, false, null);
+                }
+                break;
+
+            case "desktopToggleWin11ModernMenu":
+                bool modernEnabled = root.TryGetProperty("enabled", out var w11mEl) && w11mEl.GetBoolean();
+                try
+                {
+                    ExplorerMenuService.SetWin11ModernMenuEnabled(modernEnabled);
+                    PushState(null, false, null);
+                    PostToast(modernEnabled
+                        ? I18n.T(controller.Data.Settings, "已注册 Windows 11 新版一级右键菜单（重新右键桌面即可生效）", "Win11 modern context menu registered")
+                        : I18n.T(controller.Data.Settings, "已卸载 Windows 11 新版一级右键菜单", "Win11 modern context menu unregistered"));
+                }
+                catch (InvalidOperationException ex)
+                {
+                    PostToast(ex.Message);
+                    PushState(null, false, null);
+                }
+                break;
+
+            case "desktopOneClickOrganize":
+                int createdBoxes = controller.RunOneClickOrganizeDesktopInteractive();
+                if (createdBoxes > 0)
+                {
+                    PostToast(I18n.T(
+                        controller.Data.Settings,
+                        $"已完成桌面整理，共生成 {createdBoxes} 个分类盒子（原文件未移动）",
+                        $"Desktop organized into {createdBoxes} boxes (no files moved)"));
+                }
+                break;
+
+            case "desktopRestoreNative":
+                controller.DesktopBoxes.ClearCategoryBoxesAndRestoreDesktop();
+                PostToast(I18n.T(
+                    controller.Data.Settings,
+                    "已移除桌面分类盒子并恢复系统原生图标",
+                    "Category boxes cleared & native icons restored"));
+                break;
+
+            case "desktopAddFolderBox":
+                controller.CreateFolderPortalBoxInteractive();
+                break;
+
+            case "desktopAddCollectionBox":
+                controller.CreateCollectionBoxInteractive();
+                break;
+
+            case "desktopProjectGroup":
+                if (root.TryGetProperty("group", out var pgEl) && pgEl.GetString() is string pgName && !string.IsNullOrWhiteSpace(pgName))
+                {
+                    controller.ProjectGroupToDesktopBox(pgName);
+                    PostToast(I18n.T(
+                        controller.Data.Settings,
+                        $"已将分组「{pgName}」投射到桌面",
+                        $"Projected group \"{pgName}\" to desktop"));
+                }
+                break;
+
+            case "desktopSetBoxVisible":
+                if (root.TryGetProperty("id", out var visIdEl) && Guid.TryParse(visIdEl.GetString(), out var visGuid))
+                {
+                    bool vis = root.TryGetProperty("visible", out var visEl) && visEl.GetBoolean();
+                    controller.DesktopBoxes.SetBoxVisible(visGuid, vis);
+                }
+                break;
+
+            case "desktopSetBoxStyle":
+                if (root.TryGetProperty("id", out var styleIdEl) && Guid.TryParse(styleIdEl.GetString(), out var styleGuid) &&
+                    root.TryGetProperty("style", out var styleValEl) &&
+                    Enum.TryParse<Desktop.DesktopBoxDisplayStyle>(styleValEl.GetString(), ignoreCase: true, out var parsedBoxStyle))
+                {
+                    controller.DesktopBoxes.SetBoxDisplayStyle(styleGuid, parsedBoxStyle);
+                }
+                break;
+
+            case "desktopSetAllCategoryStyle":
+                if (root.TryGetProperty("style", out var allStyleEl) &&
+                    Enum.TryParse<Desktop.DesktopBoxDisplayStyle>(allStyleEl.GetString(), ignoreCase: true, out var parsedAllStyle))
+                {
+                    controller.DesktopBoxes.SetAllCategoryBoxesDisplayStyle(parsedAllStyle);
+                    PostToast(parsedAllStyle == Desktop.DesktopBoxDisplayStyle.FolderIcon
+                        ? I18n.T(controller.Data.Settings, "已全部切换为微缩文件夹形态", "Switched all categories to mini folders")
+                        : I18n.T(controller.Data.Settings, "已全部切换为展开桌面盒子窗口", "Switched all categories to expanded boxes"));
+                }
+                break;
+
+            case "desktopReattachAll":
+                controller.DesktopBoxes.ReattachAllDetachedItems();
+                PostToast(I18n.T(controller.Data.Settings, "已将所有独立图标重新纳入桌面整理分类", "Re-included all detached icons into desktop categories"));
+                break;
+
+            case "desktopArrangeIcons":
+                if (root.TryGetProperty("mode", out var sortModeEl) &&
+                    Enum.TryParse<Desktop.DesktopIconSortMode>(sortModeEl.GetString(), ignoreCase: true, out var parsedSortMode))
+                {
+                    controller.DesktopBoxes.ArrangeAllDesktopIcons(parsedSortMode);
+                    PostToast(I18n.T(controller.Data.Settings, "已按停靠边缘整齐排列收纳文件夹（已自动避让 PinDock）", "Arranged folder icons along the active edge (avoiding PinDock)"));
+                }
+                break;
+
+            case "desktopSetFolderAnchor":
+                if (root.TryGetProperty("anchor", out var anchorEl) &&
+                    Enum.TryParse<Desktop.DesktopFolderAnchor>(anchorEl.GetString(), ignoreCase: true, out var parsedAnchor))
+                {
+                    controller.DesktopBoxes.SetFolderAnchor(parsedAnchor);
+                    string toast = parsedAnchor switch
+                    {
+                        Desktop.DesktopFolderAnchor.Right => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至屏幕右侧", "Folder icons docked to Right edge"),
+                        Desktop.DesktopFolderAnchor.Top => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至顶部居中", "Folder icons docked centered at Top"),
+                        Desktop.DesktopFolderAnchor.Left => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至屏幕左侧独立列", "Folder icons docked to Left edge"),
+                        _ => I18n.T(controller.Data.Settings, "已切换为自由摆放模式", "Switched to Free placement")
+                    };
+                    PostToast(toast);
+                }
+                break;
+
+            case "desktopReattachItem":
+                if (root.TryGetProperty("path", out var rePathEl) && rePathEl.GetString() is string rePath && !string.IsNullOrWhiteSpace(rePath))
+                {
+                    controller.DesktopBoxes.ReattachItemToOrganizer(rePath);
+                }
+                break;
+
+            case "desktopRemoveBox":
+                if (root.TryGetProperty("id", out var rmIdEl) && Guid.TryParse(rmIdEl.GetString(), out var rmGuid))
+                {
+                    controller.DesktopBoxes.RemoveBox(rmGuid);
+                    PostToast(I18n.T(controller.Data.Settings, "已移除桌面盒子（未删除原文件）", "Desktop box removed (files kept)"));
+                }
+                break;
+
             case "toggleStartup":
                 bool startEnabled = root.TryGetProperty("enabled", out var stEl) && stEl.GetBoolean();
                 try
@@ -650,6 +836,11 @@ public partial class WebPanelWindow : Window
                 try { ExplorerMenuService.SetRegistered(true, null, s.IsEnglish); }
                 catch (Exception) { }
             }
+            if (ExplorerMenuService.IsDesktopBackgroundRegistered())
+            {
+                try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, s.IsEnglish); }
+                catch (Exception) { }
+            }
         }
         if (sEl.TryGetProperty("showIconLabels", out var silEl))
             s.ShowIconLabels = silEl.GetBoolean();
@@ -844,6 +1035,40 @@ public partial class WebPanelWindow : Window
                 confirmBeforeExit = s.ConfirmBeforeExit,
                 useGithubMirror = s.UseGithubMirror,
                 githubMirrorUrl = s.GithubMirrorUrl
+            },
+            ["desktop"] = new
+            {
+                enabled = controller.DesktopBoxes.Workspace.DesktopModeEnabled,
+                hideNativeIcons = controller.DesktopBoxes.Workspace.HideNativeDesktopIcons,
+                smartAppCategorization = controller.DesktopBoxes.Workspace.SmartAppCategorization,
+                organizeAsFolderIcons = controller.DesktopBoxes.Workspace.OrganizeAsFolderIcons,
+                folderAnchor = controller.DesktopBoxes.Workspace.FolderAnchor.ToString(),
+                effectiveFolderAnchor = controller.DesktopBoxes.EffectiveFolderAnchor.ToString(),
+                keepSystemIcons = controller.DesktopBoxes.Workspace.KeepSystemIconsOnDesktop,
+                keptSystemIcons = controller.DesktopBoxes.Workspace.KeptSystemIcons.Select(k => k.ToString()).ToList(),
+                detachedItems = controller.DesktopBoxes.Workspace.DetachedDesktopItems.Select(i => new
+                {
+                    path = i.Path,
+                    name = i.Name
+                }).ToList(),
+                desktopContextMenu = ExplorerMenuService.IsDesktopBackgroundRegistered(),
+                win11ModernMenu = ExplorerMenuService.IsWin11ModernMenuRegistered(),
+                win11ModernMenuPackaged = ExplorerMenuService.IsRunningWithPackageIdentity(),
+                win11ModernMenuAvailable = ExplorerMenuService.IsRunningWithPackageIdentity() || ExplorerMenuService.HasWin11ModernMenuPayload(),
+                boxes = controller.DesktopBoxes.Workspace.Boxes.Select(b => new
+                {
+                    id = b.Id.ToString(),
+                    title = b.Title,
+                    kind = b.Kind.ToString(),
+                    displayStyle = b.DisplayStyle.ToString(),
+                    folderPath = b.FolderPath,
+                    linkedGroupName = b.LinkedGroupName,
+                    category = b.Category.ToString(),
+                    itemCount = b.Items.Count,
+                    visible = b.Visible,
+                    collapsed = b.Collapsed,
+                    locked = b.Locked
+                }).ToList()
             },
             ["icons"] = cachedIcons
         };

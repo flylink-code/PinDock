@@ -9,7 +9,7 @@
 | File | Symbols | Symbol pages |
 | --- | ---: | --- |
 | [src/PinDock/App.xaml.cs](../../src/PinDock/App.xaml.cs) | 6 | [1](src_PinDock_App.xaml.cs-80bd509d-1.md) |
-| [src/PinDock/AppController.cs](../../src/PinDock/AppController.cs) | 53 | [1](src_PinDock_AppController.cs-640ef5d0-1.md) |
+| [src/PinDock/AppController.cs](../../src/PinDock/AppController.cs) | 63 | [1](src_PinDock_AppController.cs-640ef5d0-1.md) |
 | [src/PinDock/AppRecentService.cs](../../src/PinDock/AppRecentService.cs) | 18 | [1](src_PinDock_AppRecentService.cs-f2e18a38-1.md) |
 | [src/PinDock/AppSettings.cs](../../src/PinDock/AppSettings.cs) | 74 | [1](src_PinDock_AppSettings.cs-4c46b6aa-1.md) |
 | [src/PinDock/AssemblyInfo.cs](../../src/PinDock/AssemblyInfo.cs) | 0 | [1](src_PinDock_AssemblyInfo.cs-7454da25-1.md) |
@@ -22,11 +22,24 @@
 | [src/PinDock/CardWindowBase.cs](../../src/PinDock/CardWindowBase.cs) | 6 | [1](src_PinDock_CardWindowBase.cs-fb3d7391-1.md) |
 | [src/PinDock/Collections.cs](../../src/PinDock/Collections.cs) | 73 | [1](src_PinDock_Collections.cs-e26172d2-1.md) |
 | [src/PinDock/CrashLog.cs](../../src/PinDock/CrashLog.cs) | 4 | [1](src_PinDock_CrashLog.cs-0fc60e73-1.md) |
+| [src/PinDock/Desktop/DesktopBoxManager.cs](../../src/PinDock/Desktop/DesktopBoxManager.cs) | 63 | [1](src_PinDock_Desktop_DesktopBoxManager.cs-af4391a2-1.md) |
+| [src/PinDock/Desktop/DesktopBoxModels.cs](../../src/PinDock/Desktop/DesktopBoxModels.cs) | 86 | [1](src_PinDock_Desktop_DesktopBoxModels.cs-142c2ba6-1.md) |
+| [src/PinDock/Desktop/DesktopBoxStore.cs](../../src/PinDock/Desktop/DesktopBoxStore.cs) | 7 | [1](src_PinDock_Desktop_DesktopBoxStore.cs-ac3fba48-1.md) |
+| [src/PinDock/Desktop/DesktopBoxWindow.xaml.cs](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs) | 57 | [1](src_PinDock_Desktop_DesktopBoxWindow.xaml.cs-2d7b8cc8-1.md) |
+| [src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs) | 28 | [1](src_PinDock_Desktop_DesktopDetachedIconWindow.xaml.cs-1ba6c4b5-1.md) |
+| [src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs) | 22 | [1](src_PinDock_Desktop_DesktopFolderFlyoutWindow.xaml.cs-83e113c2-1.md) |
+| [src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs) | 29 | [1](src_PinDock_Desktop_DesktopFolderIconWindow.xaml.cs-62fd56c1-1.md) |
+| [src/PinDock/Desktop/DesktopHostService.cs](../../src/PinDock/Desktop/DesktopHostService.cs) | 24 | [1](src_PinDock_Desktop_DesktopHostService.cs-1cf3eb36-1.md) |
+| [src/PinDock/Desktop/DesktopMarqueeSelector.cs](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs) | 28 | [1](src_PinDock_Desktop_DesktopMarqueeSelector.cs-4419b63f-1.md) |
+| [src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs](../../src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs) | 17 | [1](src_PinDock_Desktop_DesktopOrganizeDialog.xaml.cs-31d5eed8-1.md) |
+| [src/PinDock/Desktop/DesktopOrganizerService.cs](../../src/PinDock/Desktop/DesktopOrganizerService.cs) | 20 | [1](src_PinDock_Desktop_DesktopOrganizerService.cs-555a96df-1.md) |
+| [src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs) | 29 | [1](src_PinDock_Desktop_DesktopSystemIconWindow.xaml.cs-7879b43e-1.md) |
+| [src/PinDock/Desktop/DesktopSystemIconsService.cs](../../src/PinDock/Desktop/DesktopSystemIconsService.cs) | 36 | [1](src_PinDock_Desktop_DesktopSystemIconsService.cs-2f6547c5-1.md) |
 | [src/PinDock/DirectoryBrowserService.cs](../../src/PinDock/DirectoryBrowserService.cs) | 16 | [1](src_PinDock_DirectoryBrowserService.cs-95816456-1.md) |
 | [src/PinDock/DockLayout.cs](../../src/PinDock/DockLayout.cs) | 10 | [1](src_PinDock_DockLayout.cs-fd425178-1.md) |
 | [src/PinDock/DockWindow.xaml.cs](../../src/PinDock/DockWindow.xaml.cs) | 66 | [1](src_PinDock_DockWindow.xaml.cs-dbd6ee70-1.md) |
 | [src/PinDock/EdgeHandleWindow.xaml.cs](../../src/PinDock/EdgeHandleWindow.xaml.cs) | 7 | [1](src_PinDock_EdgeHandleWindow.xaml.cs-52e7dde9-1.md) |
-| [src/PinDock/ExplorerMenuService.cs](../../src/PinDock/ExplorerMenuService.cs) | 18 | [1](src_PinDock_ExplorerMenuService.cs-64b5d39a-1.md) |
+| [src/PinDock/ExplorerMenuService.cs](../../src/PinDock/ExplorerMenuService.cs) | 36 | [1](src_PinDock_ExplorerMenuService.cs-64b5d39a-1.md) |
 | [src/PinDock/FolderPopupWindow.xaml.cs](../../src/PinDock/FolderPopupWindow.xaml.cs) | 50 | [1](src_PinDock_FolderPopupWindow.xaml.cs-4f16ffd1-1.md) |
 | [src/PinDock/FullscreenWatcher.cs](../../src/PinDock/FullscreenWatcher.cs) | 20 | [1](src_PinDock_FullscreenWatcher.cs-2103578f-1.md) |
 | [src/PinDock/GlobalUsings.cs](../../src/PinDock/GlobalUsings.cs) | 0 | [1](src_PinDock_GlobalUsings.cs-e47550c3-1.md) |
@@ -59,7 +72,7 @@
 | [src/PinDock/ShellIconService.cs](../../src/PinDock/ShellIconService.cs) | 23 | [1](src_PinDock_ShellIconService.cs-5a643bb8-1.md) |
 | [src/PinDock/StartupService.cs](../../src/PinDock/StartupService.cs) | 5 | [1](src_PinDock_StartupService.cs-74f10e6e-1.md) |
 | [src/PinDock/ThemeService.cs](../../src/PinDock/ThemeService.cs) | 12 | [1](src_PinDock_ThemeService.cs-c58fdb5c-1.md) |
-| [src/PinDock/TrayFlyoutWindow.xaml.cs](../../src/PinDock/TrayFlyoutWindow.xaml.cs) | 28 | [1](src_PinDock_TrayFlyoutWindow.xaml.cs-5bccd4b7-1.md) |
+| [src/PinDock/TrayFlyoutWindow.xaml.cs](../../src/PinDock/TrayFlyoutWindow.xaml.cs) | 31 | [1](src_PinDock_TrayFlyoutWindow.xaml.cs-5bccd4b7-1.md) |
 | [src/PinDock/TrayService.cs](../../src/PinDock/TrayService.cs) | 5 | [1](src_PinDock_TrayService.cs-66b0f4e9-1.md) |
 | [src/PinDock/UpdateService.cs](../../src/PinDock/UpdateService.cs) | 19 | [1](src_PinDock_UpdateService.cs-4928fecb-1.md) |
 | [src/PinDock/WebPanelWindow.xaml.cs](../../src/PinDock/WebPanelWindow.xaml.cs) | 34 | [1](src_PinDock_WebPanelWindow.xaml.cs-dda098ed-1.md) |

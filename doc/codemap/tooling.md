@@ -9,3 +9,4 @@
 | File | Symbols | Symbol pages |
 | --- | ---: | --- |
 | [doc/codemap.mjs](../../doc/codemap.mjs) | 319 | [1](doc_codemap.mjs-a579ce42-1.md) [2](doc_codemap.mjs-a579ce42-2.md) [3](doc_codemap.mjs-a579ce42-3.md) [4](doc_codemap.mjs-a579ce42-4.md) |
+| [src/PinDock.ShellExtension/PinDock.ShellExtension.cpp](../../src/PinDock.ShellExtension/PinDock.ShellExtension.cpp) | 75 | [1](src_PinDock.ShellExtension_PinDock.ShellExtension.cpp-ee4657e9-1.md) |

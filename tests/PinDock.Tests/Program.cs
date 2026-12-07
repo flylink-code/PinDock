@@ -1,4 +1,5 @@
 using PinDock;
+using PinDock.Desktop;
 using System.IO;
 using System.ComponentModel;
 using System.Text.Json;
@@ -359,8 +360,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.13")
-        throw new Exception($"Expected version 0.1.13, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.14")
+        throw new Exception($"Expected version 0.1.14, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -650,7 +651,236 @@ try
     if (descriptorErrors.ContainsKey(Path.Combine(descriptorDir, "mytool.json")))
         throw new Exception("Valid descriptor was reported as an error");
 
-    Console.WriteLine("PASS: round trip, duplicates, backup recovery, v1 migration, opacity, DockLayout, auto-hide logic, import/export, groups, custom group icons, dock separators, utility hide, startup/close, updater mirror, palettes, AppRecentService");
+    // 桌面盒子存储（往返保存、边界规范化、备份恢复）
+    string desktopStoreDir = Path.Combine(directory, "desktop-store");
+    var desktopStore = new DesktopBoxStore(desktopStoreDir);
+    var desktopWorkspace = new DesktopWorkspaceData
+    {
+        DesktopModeEnabled = true,
+        HideNativeDesktopIcons = false,
+        Boxes =
+        [
+            new DesktopBoxConfig
+            {
+                Title = "工作目录",
+                Kind = DesktopBoxKind.FolderPortal,
+                FolderPath = directory,
+                X = 120,
+                Y = 90,
+                Width = 100, // 低于最小值，应规范化
+                Height = 80,
+                Opacity = 0.10 // 低于最小值，应规范化
+            },
+            new DesktopBoxConfig
+            {
+                Title = "常用工具",
+                Kind = DesktopBoxKind.Collection,
+                Items =
+                [
+                    new DesktopBoxItem { Name = "文档", Path = textFile },
+                    new DesktopBoxItem { Name = "空条目", Path = "   " }
+                ]
+            }
+        ]
+    };
+    desktopStore.Save(desktopWorkspace);
+    var loadedDesktop = desktopStore.Load();
+    if (!loadedDesktop.DesktopModeEnabled || loadedDesktop.Boxes.Count != 2)
+        throw new Exception("DesktopBoxStore round trip failed");
+    if (loadedDesktop.Boxes[0].Width < DesktopBoxConfig.MinWidth ||
+        loadedDesktop.Boxes[0].Height < DesktopBoxConfig.MinHeight ||
+        loadedDesktop.Boxes[0].Opacity < DesktopBoxConfig.MinOpacity)
+        throw new Exception("DesktopBoxStore normalization failed");
+    if (loadedDesktop.Boxes[1].Items.Count != 1)
+        throw new Exception("DesktopBoxStore did not strip blank items");
+
+    // 再保存一次产生 .bak，然后破坏主文件验证自动备份恢复
+    loadedDesktop.Boxes.Add(new DesktopBoxConfig { Title = "Extra", Kind = DesktopBoxKind.Collection });
+    desktopStore.Save(loadedDesktop);
+    File.WriteAllText(Path.Combine(desktopStoreDir, "desktop-boxes.json"), "{broken json");
+    var recoveredDesktop = desktopStore.Load();
+    if (recoveredDesktop.Boxes.Count != 2)
+        throw new Exception("DesktopBoxStore backup recovery failed");
+
+    // 方案 A 一键整理桌面：扫描合并、分类规则、布局生成且绝不移动原文件
+    string fakeUserDesktop = Path.Combine(directory, "fake-user-desktop");
+    string fakeCommonDesktop = Path.Combine(directory, "fake-common-desktop");
+    Directory.CreateDirectory(fakeUserDesktop);
+    Directory.CreateDirectory(fakeCommonDesktop);
+    string fakeProjectDir = Path.Combine(fakeUserDesktop, "项目文件夹");
+    Directory.CreateDirectory(fakeProjectDir);
+    string fakeShortcut = Path.Combine(fakeCommonDesktop, "工具.lnk");
+    string fakeDoc = Path.Combine(fakeUserDesktop, "需求说明.pdf");
+    string fakeImg = Path.Combine(fakeUserDesktop, "截图.png");
+    string fakeArchive = Path.Combine(fakeUserDesktop, "备份.zip");
+    File.WriteAllText(fakeShortcut, "stub");
+    File.WriteAllText(fakeDoc, "stub");
+    File.WriteAllText(fakeImg, "stub");
+    File.WriteAllText(fakeArchive, "stub");
+
+    var desktopEntries = DesktopOrganizerService.ScanDesktopEntries([fakeUserDesktop, fakeCommonDesktop]);
+    if (desktopEntries.Count != 5)
+        throw new Exception($"Expected 5 desktop entries, got {desktopEntries.Count}");
+    var organizePreview = DesktopOrganizerService.BuildPreview(desktopEntries, isEnglish: false, smartAppCategorization: false);
+    if (organizePreview.TotalItemCount != 5 || organizePreview.Buckets.Count != 5)
+        throw new Exception($"Expected 5 category buckets in simple mode, got {organizePreview.Buckets.Count}");
+
+    // 智能软件用途自动分类规则验证
+    (string FileName, DesktopCategoryKind Expected)[] smartCases =
+    [
+        ("Visual Studio Code.lnk", DesktopCategoryKind.DevTools),
+        ("Vivado 2023.1.lnk", DesktopCategoryKind.HardwareEda),
+        ("Keil uVision5.lnk", DesktopCategoryKind.HardwareEda),
+        ("Obsidian.lnk", DesktopCategoryKind.AiProductivity),
+        ("微信.lnk", DesktopCategoryKind.Communication),
+        ("Google Chrome.lnk", DesktopCategoryKind.NetworkBrowser),
+        ("PotPlayer 64 bit.lnk", DesktopCategoryKind.MediaDesign),
+        ("CrystalDiskInfo.lnk", DesktopCategoryKind.SystemUtilities),
+        ("未知独立软件.lnk", DesktopCategoryKind.Applications)
+    ];
+    foreach (var (fileName, expectedCat) in smartCases)
+    {
+        var sample = new DirectoryEntryItem(fileName, Path.Combine(fakeUserDesktop, fileName), IsDirectory: false, DateTime.UtcNow, DateTime.UtcNow);
+        var actualSmart = DesktopOrganizerService.Classify(sample, smartAppCategorization: true);
+        if (actualSmart != expectedCat)
+            throw new Exception($"Smart categorize mismatch for {fileName}: expected {expectedCat}, got {actualSmart}");
+        if (DesktopOrganizerService.Classify(sample, smartAppCategorization: false) != DesktopCategoryKind.Applications)
+            throw new Exception($"Simple categorize must keep {fileName} in Applications");
+    }
+
+    var generatedBoxes = DesktopOrganizerService.CreateCategoryBoxes(organizePreview, work, "DISPLAY1", reserveLeftSystemIconColumn: true);
+    if (generatedBoxes.Count != 5)
+        throw new Exception("Generated desktop category box count mismatch");
+    foreach (var box in generatedBoxes)
+    {
+        if (box.X < work.X + 114 || box.Y < work.Y || box.X + box.Width > work.X + work.Width || box.Y + box.Height > work.Y + work.Height)
+            throw new Exception($"Generated desktop box out of safe work area: {box.Title} ({box.X},{box.Y})");
+    }
+    if (!File.Exists(fakeShortcut) || !File.Exists(fakeDoc) || !File.Exists(fakeImg) || !File.Exists(fakeArchive) || !Directory.Exists(fakeProjectDir))
+        throw new Exception("Plan A desktop organize must never move original files");
+
+    var clampedBox = DesktopOrganizerService.ClampBoxBounds(
+        x: 5000, y: 3000, width: 340, height: 290,
+        monitors: [new MonitorInfo { DeviceName = "DISPLAY1", DisplayName = "Primary", Bounds = work, WorkingArea = work, IsPrimary = true }],
+        preferredDeviceName: "DISCONNECTED");
+    if (clampedBox.X + clampedBox.Width > work.X + work.Width || clampedBox.Y + clampedBox.Height > work.Y + work.Height)
+        throw new Exception("Desktop box bounds clamp failed");
+
+    var shellHandles = DesktopHostService.FindDesktopShellHandles();
+    if (shellHandles.HostWindow == IntPtr.Zero || shellHandles.DefView == IntPtr.Zero)
+        Console.WriteLine("INFO: Desktop shell handles not present in current non-interactive session");
+    else
+        Console.WriteLine($"PASS: Desktop shell handles located (native icons visible: {DesktopHostService.AreNativeDesktopIconsVisible()})");
+
+    // 桌面右键命令行参数解析验证
+    if (ExplorerMenuService.TryExtractDesktopAction(["--desktop-organize"]) != ExplorerMenuService.CmdDesktopOrganize)
+        throw new Exception("Failed to parse --desktop-organize action");
+    if (ExplorerMenuService.TryExtractDesktopAction(["--DESKTOP-TOGGLE"]) != ExplorerMenuService.CmdDesktopToggle)
+        throw new Exception("Failed to parse --desktop-toggle action");
+    if (ExplorerMenuService.TryExtractDesktopAction(["--add", @"C:\Test"]) is not null)
+        throw new Exception("--add must not be misidentified as a desktop action");
+
+    // 系统桌面图标保留配置往返与原生系统图标提取验证
+    var sysIconWorkspace = new DesktopWorkspaceData
+    {
+        DesktopModeEnabled = true,
+        HideNativeDesktopIcons = true,
+        KeepSystemIconsOnDesktop = true,
+        KeptSystemIcons = [SystemDesktopIconKind.ThisPc, SystemDesktopIconKind.RecycleBin, SystemDesktopIconKind.ThisPc],
+        SystemIconPositions =
+        {
+            [SystemDesktopIconKind.ThisPc] = new DesktopIconPosition { X = 20, Y = 30 },
+            [SystemDesktopIconKind.RecycleBin] = new DesktopIconPosition { X = 20, Y = 132 }
+        }
+    };
+    desktopStore.Save(sysIconWorkspace);
+    var loadedSysIcons = desktopStore.Load();
+    if (!loadedSysIcons.KeepSystemIconsOnDesktop ||
+        loadedSysIcons.KeptSystemIcons.Count != 2 ||
+        loadedSysIcons.SystemIconPositions[SystemDesktopIconKind.RecycleBin].Y != 132)
+        throw new Exception("System desktop icons persistence or deduplication failed");
+
+    var thisPcImg = DesktopSystemIconsService.LoadSystemIcon(SystemDesktopIconKind.ThisPc);
+    var recycleImg = DesktopSystemIconsService.LoadSystemIcon(SystemDesktopIconKind.RecycleBin);
+    if (thisPcImg is null || !thisPcImg.IsFrozen || recycleImg is null || !recycleImg.IsFrozen)
+        throw new Exception("Failed to load frozen native system desktop icons (This PC / Recycle Bin)");
+    if (string.IsNullOrWhiteSpace(DesktopSystemIconsService.GetDisplayName(SystemDesktopIconKind.ThisPc, isEnglish: false)))
+        throw new Exception("System icon display name resolution failed");
+
+    // 手机文件夹图标形态 + 拖出独立桌面项（放弃整理）验证
+    var excludedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fakeShortcut };
+    var previewWithoutDetached = DesktopOrganizerService.BuildPreview(desktopEntries, isEnglish: false, smartAppCategorization: false, excludedPaths: excludedSet);
+    if (previewWithoutDetached.TotalItemCount != 4 || previewWithoutDetached.Buckets.Any(b => b.Items.Any(i => string.Equals(i.FullPath, fakeShortcut, StringComparison.OrdinalIgnoreCase))))
+        throw new Exception("Detached desktop item must be excluded from organize preview");
+
+    var folderIconBoxes = DesktopOrganizerService.CreateCategoryBoxes(
+        previewWithoutDetached, work, "DISPLAY1",
+        reserveLeftSystemIconColumn: true,
+        displayStyle: DesktopBoxDisplayStyle.FolderIcon,
+        effectiveAnchor: DesktopFolderAnchor.Right);
+    if (folderIconBoxes.Count != 4 || folderIconBoxes.Any(b => b.DisplayStyle != DesktopBoxDisplayStyle.FolderIcon))
+        throw new Exception("FolderIcon display style generation failed");
+    if (folderIconBoxes.Any(b => b.IconX < work.X + work.Width - 150))
+        throw new Exception("Right-anchored folder icons must dock along the right edge");
+    if (folderIconBoxes.Select(b => (b.IconX, b.IconY)).Distinct().Count() != folderIconBoxes.Count)
+        throw new Exception("FolderIcon coordinates must not overlap");
+
+    // 停靠边缘互斥与 Dock 安全禁区校验
+    if (DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Right, DockEdge.Right) != DesktopFolderAnchor.Top ||
+        DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Top, DockEdge.Top) != DesktopFolderAnchor.Right ||
+        DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Left, DockEdge.Left) != DesktopFolderAnchor.Right ||
+        DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Free, DockEdge.Right) != DesktopFolderAnchor.Free)
+        throw new Exception("Folder anchor mutual exclusion with DockEdge failed");
+
+    var bottomDockSafe = DesktopOrganizerService.GetSafeDesktopWorkArea(
+        work, new AppSettings { DockEdge = DockEdge.Bottom, DisplayMode = DisplayMode.Persistent, IconSize = IconSize.Standard });
+    if (bottomDockSafe.Height >= work.Height - 60)
+        throw new Exception("Bottom persistent Dock safe area reservation failed");
+
+    var (top0X, top0Y) = DesktopOrganizerService.ComputeAnchoredFolderSlot(bottomDockSafe, DesktopFolderAnchor.Top, 0, 4);
+    var (top3X, top3Y) = DesktopOrganizerService.ComputeAnchoredFolderSlot(bottomDockSafe, DesktopFolderAnchor.Top, 3, 4);
+    if (top0Y != top3Y || top3X <= top0X)
+        throw new Exception("Top-centered folder icons must align horizontally in row 0");
+    var (left0X, _) = DesktopOrganizerService.ComputeAnchoredFolderSlot(bottomDockSafe, DesktopFolderAnchor.Left, 0, 4, reserveLeftSystemColumn: true);
+    if (left0X < bottomDockSafe.X + 110)
+        throw new Exception("Left-anchored folder icons must reserve column 1 for system icons");
+
+    if (ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-right"]) != ExplorerMenuService.CmdDesktopAnchorRight ||
+        ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-top"]) != ExplorerMenuService.CmdDesktopAnchorTop ||
+        ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-left"]) != ExplorerMenuService.CmdDesktopAnchorLeft ||
+        ExplorerMenuService.TryExtractDesktopAction(["--desktop-arrange"]) != ExplorerMenuService.CmdDesktopArrange)
+        throw new Exception("Failed to parse desktop anchor/arrange CLI actions");
+
+    // 桌面拖框全选矩形计算与相交判定测试
+    var marqueeRect = DesktopMarqueeSelector.BuildSelectionRect((400, 300), (100, 120));
+    if (marqueeRect.X != 100 || marqueeRect.Y != 120 || marqueeRect.Width != 300 || marqueeRect.Height != 180)
+        throw new Exception("DesktopMarqueeSelector.BuildSelectionRect failed");
+    if (!DesktopMarqueeSelector.RectsIntersect(marqueeRect, new ScreenRect(80, 100, 94, 108)) ||
+        DesktopMarqueeSelector.RectsIntersect(marqueeRect, new ScreenRect(500, 500, 94, 108)))
+        throw new Exception("DesktopMarqueeSelector.RectsIntersect failed");
+
+    var folderWorkspace = new DesktopWorkspaceData
+    {
+        DesktopModeEnabled = true,
+        OrganizeAsFolderIcons = true,
+        FolderAnchor = DesktopFolderAnchor.Top,
+        Boxes = folderIconBoxes,
+        DetachedDesktopItems =
+        [
+            new DetachedDesktopItem { Path = fakeShortcut, Name = "工具", X = 420, Y = 260 },
+            new DetachedDesktopItem { Path = fakeShortcut.ToUpperInvariant(), Name = "重复项", X = 999, Y = 999 }
+        ]
+    };
+    desktopStore.Save(folderWorkspace);
+    var loadedFolderWs = desktopStore.Load();
+    if (!loadedFolderWs.OrganizeAsFolderIcons ||
+        loadedFolderWs.FolderAnchor != DesktopFolderAnchor.Top ||
+        loadedFolderWs.DetachedDesktopItems.Count != 1 ||
+        loadedFolderWs.DetachedDesktopItems[0].X != 420 ||
+        loadedFolderWs.Boxes.Any(b => b.DisplayStyle != DesktopBoxDisplayStyle.FolderIcon))
+        throw new Exception("FolderIcon, FolderAnchor & DetachedDesktopItems persistence/dedup failed");
+
+    Console.WriteLine("PASS: round trip, duplicates, backup recovery, v1 migration, opacity, DockLayout, auto-hide logic, import/export, groups, custom group icons, dock separators, utility hide, startup/close, updater mirror, palettes, AppRecentService, DesktopOrganizer");
 }
 finally
 {

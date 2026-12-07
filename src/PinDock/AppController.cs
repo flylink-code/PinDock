@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using PinDock.Desktop;
 
 namespace PinDock;
 
@@ -29,13 +30,16 @@ public sealed class AppController : IDisposable
     private bool toggled;
 
     public LibraryData Data { get; }
+    public DesktopBoxManager DesktopBoxes { get; }
     public InstalledAppsService InstalledApps { get; } = new();
     public IReadOnlyList<Bookmark> OverflowItems => dock.OverflowItems;
     public bool IsDockVisible => dock.IsShown;
+    public bool IsDesktopModeEnabled => DesktopBoxes.Workspace.DesktopModeEnabled;
 
     public AppController(string? initialAddPath = null)
     {
-        store = new LibraryStore(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PinDock"));
+        string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PinDock");
+        store = new LibraryStore(dataDir);
         try { Data = store.Load(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or UnsupportedLibraryVersionException)
         {
@@ -44,10 +48,17 @@ public sealed class AppController : IDisposable
         }
 
         theme.Apply(Data.Settings.ThemeMode, Data.Settings.Palette);
+        DesktopBoxes = new DesktopBoxManager(dataDir, this, icons);
         dock = new DockWindow(icons);
         webPanel = new WebPanelWindow(this, icons);
         trayFlyout = new TrayFlyoutWindow(this, icons);
         webPanel.Prewarm();
+
+        DesktopBoxes.StateChanged += () =>
+        {
+            webPanel.RefreshIfVisible();
+            trayFlyout.RefreshIfVisible();
+        };
 
         dock.LaunchRequested += bookmark => _ = LaunchAsync(bookmark);
         dock.AppRecentLaunchRequested += (app, recentItem) => _ = LaunchAppRecentAsync(app, recentItem);
@@ -65,6 +76,11 @@ public sealed class AppController : IDisposable
         dock.FilesDroppedAt += (paths, targetToken, insertAfter) => AddPathsAt(paths, targetToken, insertAfter);
         dock.FilesDroppedToGroup += (paths, groupName) => AddPathsToGroup(paths, groupName);
         dock.SettingsRequested += () => webPanel.ShowSettings();
+        dock.DesktopSettingsRequested += () => webPanel.ShowSettings("desktop");
+        dock.ToggleDesktopModeRequested += ToggleDesktopMode;
+        dock.OneClickOrganizeDesktopRequested += () => RunOneClickOrganizeDesktopInteractive();
+        dock.AddDesktopFolderBoxRequested += CreateFolderPortalBoxInteractive;
+        dock.ProjectGroupToDesktopRequested += ProjectGroupToDesktopBox;
         dock.ToggleThemeRequested += QuickToggleLightDarkTheme;
         dock.DrawerToggled += () =>
         {
@@ -82,7 +98,11 @@ public sealed class AppController : IDisposable
         environmentRelayoutTimer.Tick += (_, _) =>
         {
             environmentRelayoutTimer.Stop();
-            if (!disposed) RelayoutDock();
+            if (!disposed)
+            {
+                RelayoutDock();
+                DesktopBoxes.HandleDisplaySettingsChanged();
+            }
         };
 
         edgeHandle.Hovered += () =>
@@ -103,6 +123,7 @@ public sealed class AppController : IDisposable
 
         tray.FlyoutRequested += () => trayFlyout.ToggleFlyout();
         tray.ToggleRequested += ToggleVisibility;
+        tray.DesktopOrganizerRequested += () => webPanel.ShowSettings("desktop");
         tray.LibraryRequested += () => webPanel.ShowLibrary();
         tray.SettingsRequested += () => webPanel.ShowSettings();
         tray.ExitRequested += RequestExitApplication;
@@ -113,6 +134,7 @@ public sealed class AppController : IDisposable
         theme.Changed += () =>
         {
             RelayoutDock();
+            DesktopBoxes.RefreshThemeAndLanguage();
             webPanel.RefreshIfVisible();
             trayFlyout.RefreshIfVisible();
         };
@@ -132,6 +154,11 @@ public sealed class AppController : IDisposable
             {
             }
         }
+        if (ExplorerMenuService.IsDesktopBackgroundRegistered())
+        {
+            try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, Data.Settings.IsEnglish); }
+            catch (Exception) { }
+        }
 
         dock.Bind(Data);
         dock.Relayout();
@@ -139,9 +166,149 @@ public sealed class AppController : IDisposable
         RevealDock();
         RegisterHotkey();
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
+        DesktopBoxes.Initialize();
 
         if (!string.IsNullOrWhiteSpace(initialAddPath))
             AddPaths([initialAddPath]);
+    }
+
+    public void ToggleDesktopMode() => DesktopBoxes.SetDesktopModeEnabled(!DesktopBoxes.Workspace.DesktopModeEnabled);
+
+    public void HandleDesktopActionCommand(string command)
+    {
+        switch (command.ToLowerInvariant())
+        {
+            case ExplorerMenuService.CmdDesktopOrganize:
+                RunOneClickOrganizeDesktopInteractive();
+                break;
+            case ExplorerMenuService.CmdDesktopAnchorRight:
+                DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Right);
+                break;
+            case ExplorerMenuService.CmdDesktopAnchorTop:
+                DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Top);
+                break;
+            case ExplorerMenuService.CmdDesktopAnchorLeft:
+                DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Left);
+                break;
+            case ExplorerMenuService.CmdDesktopArrange:
+                DesktopBoxes.ArrangeAllDesktopIcons(DesktopIconSortMode.Default);
+                break;
+            case ExplorerMenuService.CmdDesktopSortName:
+                DesktopBoxes.ArrangeAllDesktopIcons(DesktopIconSortMode.NameAsc);
+                break;
+            case ExplorerMenuService.CmdDesktopSortCount:
+                DesktopBoxes.ArrangeAllDesktopIcons(DesktopIconSortMode.ItemCountDesc);
+                break;
+            case ExplorerMenuService.CmdDesktopToggle:
+                ToggleDesktopMode();
+                break;
+            case ExplorerMenuService.CmdDesktopAddFolder:
+                CreateFolderPortalBoxInteractive();
+                break;
+            case ExplorerMenuService.CmdDesktopAddCollection:
+                CreateCollectionBoxInteractive();
+                break;
+            case ExplorerMenuService.CmdDesktopSettings:
+                OpenSettingsPanel("desktop");
+                break;
+        }
+    }
+
+    public void SetDesktopModeEnabled(bool enabled) => DesktopBoxes.SetDesktopModeEnabled(enabled);
+
+    public void SetHideNativeDesktopIcons(bool hide) => DesktopBoxes.SetHideNativeDesktopIcons(hide);
+
+    public int RunOneClickOrganizeDesktopInteractive(bool? hideNativeOverride = null)
+    {
+        foreach (string dir in DesktopOrganizerService.GetSystemDesktopDirectories())
+            DirectoryBrowserService.InvalidateCache(dir);
+        var entries = DesktopOrganizerService.ScanDesktopEntries();
+        if (entries.Count == 0)
+        {
+            MessageBox.Show(
+                I18n.T(Data.Settings, "当前系统桌面没有可整理的图标或文件。", "No desktop icons or files were found to organize."),
+                "PinDock",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return 0;
+        }
+
+        if (hideNativeOverride.HasValue)
+            return DesktopBoxes.OneClickOrganizeDesktop(hideNativeOverride.Value);
+
+        dialogOpen = true;
+        try
+        {
+            var dialog = new DesktopOrganizeDialog(
+                entries,
+                icons,
+                Data.Settings.IsEnglish,
+                initialSmartCategorize: DesktopBoxes.Workspace.SmartAppCategorization,
+                initialHideNativeIcons: DesktopBoxes.Workspace.HideNativeDesktopIcons || !DesktopBoxes.Workspace.DesktopModeEnabled,
+                initialOrganizeAsFolderIcons: DesktopBoxes.Workspace.OrganizeAsFolderIcons,
+                excludedPaths: DesktopBoxes.GetDetachedPathSet());
+
+            if (dialog.ShowDialog() != true)
+                return 0;
+
+            if (DesktopBoxes.Workspace.SmartAppCategorization != dialog.SmartCategorize)
+                DesktopBoxes.SetSmartAppCategorization(dialog.SmartCategorize);
+
+            return DesktopBoxes.OneClickOrganizeDesktop(
+                hideNativeIcons: dialog.HideNativeIcons,
+                asFolderIcons: dialog.OrganizeAsFolderIcons);
+        }
+        finally
+        {
+            dialogOpen = false;
+        }
+    }
+
+    public void CreateFolderPortalBoxInteractive()
+    {
+        dialogOpen = true;
+        try
+        {
+            var dialog = new Microsoft.Win32.OpenFolderDialog
+            {
+                Title = I18n.T(Data.Settings, "选择要映射到桌面的文件夹", "Select a folder to map onto the desktop"),
+                Multiselect = false
+            };
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+            {
+                DesktopBoxes.CreateFolderPortalBox(dialog.FolderName);
+            }
+        }
+        finally
+        {
+            dialogOpen = false;
+        }
+    }
+
+    public void CreateCollectionBoxInteractive()
+    {
+        dialogOpen = true;
+        try
+        {
+            var prompt = new PromptDialog(
+                I18n.T(Data.Settings, "新建桌面收藏盒子", "New Desktop Collection Box"),
+                I18n.T(Data.Settings, "输入收藏盒子名称（可拖入常用应用、文件或文件夹，不移动原文件）：", "Enter a title for the collection box (drop apps, files, or folders without moving them):"),
+                I18n.T(Data.Settings, "常用工具", "Quick Tools"));
+            if (prompt.ShowDialog() == true && !string.IsNullOrWhiteSpace(prompt.Result))
+            {
+                DesktopBoxes.CreateCollectionBox(prompt.Result.Trim());
+            }
+        }
+        finally
+        {
+            dialogOpen = false;
+        }
+    }
+
+    public void ProjectGroupToDesktopBox(string groupName)
+    {
+        if (string.IsNullOrWhiteSpace(groupName)) return;
+        DesktopBoxes.CreateCollectionBox(groupName.Trim(), linkedGroupName: groupName.Trim());
     }
 
     public void ToggleDockFromFlyout() => ToggleVisibility();
@@ -168,6 +335,11 @@ public sealed class AppController : IDisposable
         if (Data.Settings.ExplorerContextMenu)
         {
             try { ExplorerMenuService.SetRegistered(true, null, Data.Settings.IsEnglish); }
+            catch (Exception) { }
+        }
+        if (ExplorerMenuService.IsDesktopBackgroundRegistered())
+        {
+            try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, Data.Settings.IsEnglish); }
             catch (Exception) { }
         }
         ApplySettings();
@@ -225,6 +397,8 @@ public sealed class AppController : IDisposable
         tray.ApplyLanguage(Data.Settings.IsEnglish);
         dock.Bind(Data);
         theme.Apply(Data.Settings.ThemeMode, Data.Settings.Palette);
+        DesktopBoxes.RefreshThemeAndLanguage();
+        DesktopBoxes.OnDockSettingsChanged();
         edgeHandle.Topmost = Data.Settings.Topmost;
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
         dock.Relayout();
@@ -459,6 +633,7 @@ public sealed class AppController : IDisposable
         Data.NormalizeDockOrder();
         Persist();
         RelayoutDock();
+        DesktopBoxes.RefreshCollectionBoxes();
         webPanel.RefreshIfVisible();
         trayFlyout.RefreshIfVisible();
     }
@@ -476,6 +651,7 @@ public sealed class AppController : IDisposable
         LibraryTransfer.RemoveGroup(Data, groupName);
         Persist();
         RelayoutDock();
+        DesktopBoxes.RefreshCollectionBoxes();
         webPanel.RefreshIfVisible();
     }
 
@@ -500,6 +676,7 @@ public sealed class AppController : IDisposable
         autoHide.Dispose();
         fullscreen.Dispose();
         hotkeys.Dispose();
+        DesktopBoxes.Dispose();
         tray.Dispose();
         theme.Dispose();
     }
@@ -556,6 +733,7 @@ public sealed class AppController : IDisposable
         Data.Items = items;
         Persist();
         RelayoutDock();
+        DesktopBoxes.RefreshCollectionBoxes();
         webPanel.RefreshIfVisible();
     }
 

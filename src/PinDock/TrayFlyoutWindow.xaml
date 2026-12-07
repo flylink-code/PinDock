@@ -1,7 +1,7 @@
 <Window x:Class="PinDock.TrayFlyoutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PinDock 快捷浮窗" Width="378" Height="515"
+        Title="PinDock 快捷浮窗" Width="378" Height="548"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True"
         AllowDrop="True" Drop="Window_Drop"
@@ -53,17 +53,30 @@
 
             <!-- 2. 快捷状态控制栏 -->
             <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="14,0,14,10">
-                <UniformGrid Columns="3">
-                    <Button x:Name="BtnToggleDock" Margin="0,0,4,0" Padding="6,6" Click="BtnToggleDock_Click">
-                        <TextBlock x:Name="TxtToggleDock" Text="Dock: 显示" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    </Button>
-                    <Button x:Name="BtnCycleMode" Margin="2,0,2,0" Padding="6,6" Click="BtnCycleMode_Click">
-                        <TextBlock x:Name="TxtCycleMode" Text="模式: 常驻" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    </Button>
-                    <Button x:Name="BtnToggleLock" Margin="4,0,0,0" Padding="6,6" Click="BtnToggleLock_Click">
-                        <TextBlock x:Name="TxtToggleLock" Text="位置: 可拖" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    </Button>
-                </UniformGrid>
+                <StackPanel>
+                    <UniformGrid Columns="3">
+                        <Button x:Name="BtnToggleDock" Margin="0,0,4,0" Padding="6,6" Click="BtnToggleDock_Click">
+                            <TextBlock x:Name="TxtToggleDock" Text="Dock: 显示" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <Button x:Name="BtnCycleMode" Margin="2,0,2,0" Padding="6,6" Click="BtnCycleMode_Click">
+                            <TextBlock x:Name="TxtCycleMode" Text="模式: 常驻" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <Button x:Name="BtnToggleLock" Margin="4,0,0,0" Padding="6,6" Click="BtnToggleLock_Click">
+                            <TextBlock x:Name="TxtToggleLock" Text="位置: 可拖" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                    </UniformGrid>
+                    <UniformGrid Columns="3" Margin="0,6,0,0">
+                        <Button x:Name="BtnToggleDesktopMode" Margin="0,0,4,0" Padding="6,5" Click="BtnToggleDesktopMode_Click">
+                            <TextBlock x:Name="TxtToggleDesktopMode" Text="桌面: 已关" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <Button x:Name="BtnOrganizeDesktop" Margin="2,0,2,0" Padding="6,5" Click="BtnOrganizeDesktop_Click">
+                            <TextBlock x:Name="TxtOrganizeDesktop" Text="一键整理" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <Button x:Name="BtnAddDesktopFolder" Margin="4,0,0,0" Padding="6,5" Click="BtnAddDesktopFolder_Click">
+                            <TextBlock x:Name="TxtAddDesktopFolder" Text="＋ 映射目录" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
             </Border>
 
             <!-- 3. 最近使用快捷栏 -->

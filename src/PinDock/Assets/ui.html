@@ -556,6 +556,7 @@ input[type="range"] {
     <div class="settings-body">
       <nav class="sidebar" aria-label="设置页面">
         <button class="nav active" data-page="general">常规</button>
+        <button class="nav" data-page="desktop">桌面整理</button>
         <button class="nav" data-page="appearance">外观</button>
         <button class="nav" data-page="behavior">位置与行为</button>
         <button class="nav" data-page="about">数据与关于</button>
@@ -617,6 +618,152 @@ input[type="range"] {
               <option value="en-US">English (en-US)</option>
             </select>
           </div>
+        </section>
+
+        <!-- 桌面整理 -->
+        <section data-panel="desktop" hidden>
+          <h2 id="desktop-title">轻量桌面收纳盒子</h2>
+          <p class="subtitle" id="desktop-subtitle">与系统原生桌面和平共存：不移动磁盘文件，关闭模式即刻还原桌面。</p>
+
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-mode">开启桌面整理模式</strong>
+              <small id="lbl-desktop-mode-desc">关闭后立即隐藏所有桌面盒子并释放监听；如曾隐藏原生桌面图标将自动恢复</small>
+            </span>
+            <button class="switch" id="sw-desktop-mode" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-hide-native">隐藏系统原生桌面图标</strong>
+              <small id="lbl-desktop-hide-native-desc">仅在桌面模式开启时生效；退出 PinDock 或关闭桌面模式时自动恢复原生图标</small>
+            </span>
+            <button class="switch" id="sw-desktop-hide-native" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-keep-sys">隐藏原生图标时，保留系统图标在桌面不动</strong>
+              <small id="lbl-desktop-keep-sys-desc">自动读取原生位置原地保留所选系统图标（支持双击打开、拖动位置、拖文件进回收站与右键清空）</small>
+            </span>
+            <button class="switch" id="sw-desktop-keep-sys" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="row" id="row-desktop-sys-icons" style="align-items:flex-start">
+            <span>
+              <strong id="lbl-desktop-sys-list">选择保留的系统图标</strong>
+              <small id="lbl-desktop-sys-list-desc">勾选的项目在隐藏普通桌面图标后仍留在桌面上</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:320px">
+              <button class="chip-btn" data-sys-icon="ThisPc" aria-pressed="true">🖥 此电脑</button>
+              <button class="chip-btn" data-sys-icon="RecycleBin" aria-pressed="true">🗑 回收站</button>
+              <button class="chip-btn" data-sys-icon="UserFiles" aria-pressed="false">👤 用户文件夹</button>
+              <button class="chip-btn" data-sys-icon="ControlPanel" aria-pressed="false">⚙ 控制面板</button>
+              <button class="chip-btn" data-sys-icon="Network" aria-pressed="false">🌐 网络</button>
+            </div>
+          </div>
+
+          <div class="section-label" style="margin-top:16px" id="lbl-desktop-context-section">Windows 桌面右键菜单</div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-ctx-classic">桌面空白处右键菜单（旧版 / “显示更多选项”）</strong>
+              <small id="lbl-desktop-ctx-classic-desc">在 Windows 桌面空白处右键即可看到「PinDock 桌面整理」级联菜单（纯用户注册表，无需管理员权限）</small>
+            </span>
+            <button class="switch" id="sw-desktop-ctx-classic" role="switch" aria-checked="false"></button>
+          </div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-ctx-modern">Windows 11 新版一级右键菜单（原生扩展）</strong>
+              <small id="lbl-desktop-ctx-modern-desc">在 Win11 默认新版右键第一级直接显示「PinDock 桌面整理」与「添加到 PinDock」（MSIX 版自动生效；独立版需系统信任签名或开启开发者模式）</small>
+            </span>
+            <button class="switch" id="sw-desktop-ctx-modern" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="section-label" style="margin-top:16px" id="lbl-desktop-actions">快速操作</div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-smart-cat">按软件用途智能细分应用</strong>
+              <small id="lbl-desktop-smart-cat-desc">开启后一键整理会自动把软件拆分为「开发与编程」「硬件与嵌入式」「AI 与效率」「社交与协作」「网络与浏览器」「影音与设计」「系统与工具」等分类</small>
+            </span>
+            <button class="switch" id="sw-desktop-smart-cat" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-display-style">整理分组展示形态</strong>
+              <small id="lbl-desktop-display-style-desc">微缩文件夹仅占一个图标大小，点击弹出应用；也可随时切换为展开盒子窗口</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="chip-btn" id="btn-desktop-style-icons" aria-pressed="true">⊞ 微缩文件夹</button>
+              <button class="chip-btn" id="btn-desktop-style-boxes" aria-pressed="false">🪟 展开盒子窗口</button>
+            </div>
+          </div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-anchor">收纳文件夹停靠边缘（与 PinDock 自动互斥）</strong>
+              <small id="lbl-desktop-anchor-desc">与左上角系统图标解耦，中间壁纸完全留白；PinDock 所在边缘会自动禁选并留出安全区</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:340px">
+              <button class="chip-btn" data-folder-anchor="Right" aria-pressed="true">➡ 右侧（推荐）</button>
+              <button class="chip-btn" data-folder-anchor="Top" aria-pressed="false">⬆ 顶部居中</button>
+              <button class="chip-btn" data-folder-anchor="Left" aria-pressed="false">⬅ 左侧独立列</button>
+              <button class="chip-btn" data-folder-anchor="Free" aria-pressed="false">✋ 自由摆放</button>
+            </div>
+          </div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-arrange">排列与排序收纳文件夹</strong>
+              <small id="lbl-desktop-arrange-desc">按所选停靠边缘重新对齐所有微缩文件夹，自动避开 PinDock 悬浮栏</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="chip-btn" id="btn-desktop-arrange-default">📐 默认顺序</button>
+              <button class="chip-btn" id="btn-desktop-arrange-name">🔤 按名称</button>
+              <button class="chip-btn" id="btn-desktop-arrange-count">🔢 按数量</button>
+            </div>
+          </div>
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-organize">一键整理桌面（零移动文件）</strong>
+              <small id="lbl-desktop-organize-desc">自动按应用、文件夹、文档、媒体分类生成桌面盒子，保留您已创建的自定义盒子</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="primary-btn" id="btn-desktop-organize">✦ 一键整理桌面</button>
+              <button class="chip-btn" id="btn-desktop-restore">恢复原生桌面</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <span>
+              <strong id="lbl-desktop-create">新建独立桌面盒子</strong>
+              <small id="lbl-desktop-create-desc">映射任意磁盘目录实时浏览，或创建虚拟收藏盒子自由拖入常用项</small>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <button class="chip-btn" id="btn-desktop-add-folder">＋ 文件夹映射盒</button>
+              <button class="chip-btn" id="btn-desktop-add-collection">＋ 收藏盒子</button>
+            </div>
+          </div>
+
+          <div class="row" id="row-desktop-project-group">
+            <span>
+              <strong id="lbl-desktop-project-group">将 PinDock 收藏组投射到桌面</strong>
+              <small id="lbl-desktop-project-group-desc">实时同步分组内成员，在桌面上直接点击启动</small>
+            </span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select id="sel-desktop-group" style="min-width:140px"></select>
+              <button class="chip-btn" id="btn-desktop-project-group">投射到桌面</button>
+            </div>
+          </div>
+
+          <div class="row" id="row-desktop-detached" hidden>
+            <span>
+              <strong id="lbl-desktop-detached">已拖出独立显示的桌面图标</strong>
+              <small id="lbl-desktop-detached-desc">这些图标已放弃整理管理，直接显示在桌面上，可随时重新纳入整理</small>
+            </span>
+            <button class="chip-btn" id="btn-desktop-reattach-all">全部重新纳入整理</button>
+          </div>
+
+          <div class="section-label" style="margin-top:16px" id="lbl-desktop-box-list">已有桌面盒子</div>
+          <div id="desktop-box-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
+          <p class="notice" id="desktop-notice">提示：微缩文件夹单击展开、长按拖动位置；可将任意图标拖到弹窗或盒子外放到桌面独立显示（放弃整理）；所有删除操作仅移除盒子配置，绝不删除原文件。</p>
         </section>
 
         <!-- 外观 -->
@@ -1007,6 +1154,7 @@ let state = {
   icons: {},
   monitors: [],
   settings: {},
+  desktop: { enabled: false, hideNativeIcons: false, boxes: [] },
   isDark: false
 };
 let editingId = null;
@@ -1906,6 +2054,211 @@ document.addEventListener('keydown', e => {
 $('#btn-import').onclick = () => send('importLibrary');
 $('#btn-export').onclick = () => send('exportLibrary');
 
+if ($('#sw-desktop-mode')) {
+  $('#sw-desktop-mode').onclick = () => {
+    const next = !(state.desktop && state.desktop.enabled);
+    send('desktopToggleMode', { enabled: next });
+  };
+  $('#sw-desktop-hide-native').onclick = () => {
+    const next = !(state.desktop && state.desktop.hideNativeIcons);
+    send('desktopToggleHideNative', { hide: next });
+  };
+  $('#sw-desktop-keep-sys').onclick = () => {
+    const next = !(state.desktop && state.desktop.keepSystemIcons !== false);
+    send('desktopToggleKeepSystemIcons', { keep: next });
+  };
+  $('#sw-desktop-smart-cat').onclick = () => {
+    const next = !(state.desktop && state.desktop.smartAppCategorization !== false);
+    send('desktopToggleSmartCategorize', { enabled: next });
+  };
+  $$('[data-sys-icon]').forEach(btn => {
+    btn.onclick = () => {
+      const kind = btn.dataset.sysIcon;
+      const curList = (state.desktop && state.desktop.keptSystemIcons) || [];
+      const nextKept = !curList.includes(kind);
+      send('desktopToggleSystemIconKind', { kind, kept: nextKept });
+    };
+  });
+  $('#sw-desktop-ctx-classic').onclick = () => {
+    const next = !(state.desktop && state.desktop.desktopContextMenu);
+    send('desktopToggleContextMenu', { enabled: next });
+  };
+  $('#sw-desktop-ctx-modern').onclick = () => {
+    const next = !(state.desktop && state.desktop.win11ModernMenu);
+    send('desktopToggleWin11ModernMenu', { enabled: next });
+  };
+  $('#btn-desktop-organize').onclick = () => send('desktopOneClickOrganize');
+  $('#btn-desktop-restore').onclick = () => send('desktopRestoreNative');
+  $('#btn-desktop-style-icons').onclick = () => send('desktopSetAllCategoryStyle', { style: 'FolderIcon' });
+  $('#btn-desktop-style-boxes').onclick = () => send('desktopSetAllCategoryStyle', { style: 'ExpandedBox' });
+  $$('[data-folder-anchor]').forEach(btn => {
+    btn.onclick = () => send('desktopSetFolderAnchor', { anchor: btn.dataset.folderAnchor });
+  });
+  $('#btn-desktop-arrange-default').onclick = () => send('desktopArrangeIcons', { mode: 'Default' });
+  $('#btn-desktop-arrange-name').onclick = () => send('desktopArrangeIcons', { mode: 'NameAsc' });
+  $('#btn-desktop-arrange-count').onclick = () => send('desktopArrangeIcons', { mode: 'ItemCountDesc' });
+  $('#btn-desktop-reattach-all').onclick = () => send('desktopReattachAll');
+  $('#btn-desktop-add-folder').onclick = () => send('desktopAddFolderBox');
+  $('#btn-desktop-add-collection').onclick = () => send('desktopAddCollectionBox');
+  $('#btn-desktop-project-group').onclick = () => {
+    const grp = $('#sel-desktop-group').value;
+    if (grp) send('desktopProjectGroup', { group: grp });
+  };
+}
+
+function renderDesktopSettingsUi() {
+  const d = state.desktop || { enabled: false, hideNativeIcons: false, boxes: [] };
+  const swMode = $('#sw-desktop-mode');
+  const swHide = $('#sw-desktop-hide-native');
+  if (!swMode || !swHide) return;
+
+  swMode.setAttribute('aria-checked', String(!!d.enabled));
+  swHide.setAttribute('aria-checked', String(!!d.hideNativeIcons));
+  swHide.disabled = !d.enabled;
+
+  const swKeepSys = $('#sw-desktop-keep-sys');
+  const keepEnabled = d.keepSystemIcons !== false;
+  if (swKeepSys) swKeepSys.setAttribute('aria-checked', String(keepEnabled));
+  const swSmartCat = $('#sw-desktop-smart-cat');
+  if (swSmartCat) swSmartCat.setAttribute('aria-checked', String(d.smartAppCategorization !== false));
+  const useFolderIcons = d.organizeAsFolderIcons !== false;
+  const btnStyleIcons = $('#btn-desktop-style-icons');
+  const btnStyleBoxes = $('#btn-desktop-style-boxes');
+  if (btnStyleIcons) btnStyleIcons.setAttribute('aria-pressed', String(useFolderIcons));
+  if (btnStyleBoxes) btnStyleBoxes.setAttribute('aria-pressed', String(!useFolderIcons));
+
+  const dockEdge = (state.settings && state.settings.dockEdge) || 'Bottom';
+  const activeAnchor = d.effectiveFolderAnchor || d.folderAnchor || 'Right';
+  const anchorLabels = {
+    Right: tr('➡ 右侧（推荐）', '➡ Right'),
+    Top: tr('⬆ 顶部居中', '⬆ Top Center'),
+    Left: tr('⬅ 左侧独立列', '⬅ Left'),
+    Free: tr('✋ 自由摆放', '✋ Free')
+  };
+  $$('[data-folder-anchor]').forEach(btn => {
+    const a = btn.dataset.folderAnchor;
+    const occupied = a !== 'Free' && a === dockEdge;
+    btn.disabled = occupied;
+    btn.setAttribute('aria-pressed', String(!occupied && activeAnchor === a));
+    btn.textContent = occupied
+      ? `${anchorLabels[a]} · ${tr('PinDock 占用', 'PinDock')}`
+      : anchorLabels[a];
+  });
+
+  const detachedRow = $('#row-desktop-detached');
+  const detachedItems = d.detachedItems || [];
+  if (detachedRow) {
+    detachedRow.hidden = detachedItems.length === 0;
+    if (detachedItems.length > 0) {
+      const names = detachedItems.slice(0, 4).map(x => x.name).join('、');
+      const suffix = detachedItems.length > 4 ? tr(` 等 ${detachedItems.length} 项`, ` and ${detachedItems.length - 4} more`) : '';
+      $('#lbl-desktop-detached').textContent = tr(
+        `已拖出独立显示的桌面图标（${detachedItems.length} 项）`,
+        `Detached Desktop Icons (${detachedItems.length})`);
+      $('#lbl-desktop-detached-desc').textContent = tr(
+        `已放弃整理管理：${names}${suffix}`,
+        `Excluded from organizer: ${names}${suffix}`);
+    }
+  }
+  const keptSet = new Set(d.keptSystemIcons || ['ThisPc', 'RecycleBin']);
+  $$('[data-sys-icon]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(keptSet.has(btn.dataset.sysIcon)));
+    btn.disabled = !keepEnabled;
+  });
+
+  const swClassic = $('#sw-desktop-ctx-classic');
+  const swModern = $('#sw-desktop-ctx-modern');
+  if (swClassic) swClassic.setAttribute('aria-checked', String(!!d.desktopContextMenu));
+  if (swModern) {
+    swModern.setAttribute('aria-checked', String(!!d.win11ModernMenu));
+    swModern.disabled = !!d.win11ModernMenuPackaged || (!d.win11ModernMenu && !d.win11ModernMenuAvailable);
+  }
+
+  const groupRow = $('#row-desktop-project-group');
+  const groupSel = $('#sel-desktop-group');
+  const groups = state.groups || [];
+  if (groupRow && groupSel) {
+    groupRow.hidden = groups.length === 0;
+    const prev = groupSel.value;
+    groupSel.replaceChildren();
+    groups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g;
+      opt.textContent = g;
+      groupSel.append(opt);
+    });
+    if (prev && groups.includes(prev)) groupSel.value = prev;
+  }
+
+  const list = $('#desktop-box-list');
+  if (!list) return;
+  list.replaceChildren();
+
+  const boxes = d.boxes || [];
+  if (boxes.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'notice';
+    empty.style.margin = '4px 0';
+    empty.textContent = tr(
+      '还没有桌面盒子。点击上方「文件夹映射盒」「收藏盒子」或「一键整理桌面」即可开始。',
+      'No desktop boxes yet. Create a Folder Portal, Collection Box, or click One-Click Organize above.');
+    list.append(empty);
+    return;
+  }
+
+  boxes.forEach(box => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.padding = '8px 10px';
+    row.style.border = '1px solid var(--line)';
+    row.style.borderRadius = '10px';
+
+    const icon = box.kind === 'FolderPortal' ? '📁' : box.kind === 'DesktopCategory' ? '🗂' : '⭐';
+    const sub = box.kind === 'FolderPortal'
+      ? (box.folderPath || '')
+      : box.kind === 'DesktopCategory'
+        ? tr('桌面自动分类视图（不移动原文件）', 'Live desktop category view (no files moved)')
+        : box.linkedGroupName
+          ? tr(`同步 PinDock 分组：${box.linkedGroupName}`, `Synced with PinDock group: ${box.linkedGroupName}`)
+          : tr(`自定义收藏盒子 · ${box.itemCount || 0} 项`, `Custom collection · ${box.itemCount || 0} item(s)`);
+
+    const left = document.createElement('span');
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = `${icon} ${box.title || box.kind}`;
+    const descEl = document.createElement('small');
+    descEl.textContent = sub;
+    left.append(titleEl, descEl);
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.gap = '6px';
+    actions.style.alignItems = 'center';
+
+    const isFolderIcon = box.displayStyle === 'FolderIcon';
+    const btnStyle = document.createElement('button');
+    btnStyle.className = 'chip-btn';
+    btnStyle.textContent = isFolderIcon ? tr('🪟 展开窗口', '🪟 Expand') : tr('⊞ 微缩夹', '⊞ Mini');
+    btnStyle.onclick = () => send('desktopSetBoxStyle', {
+      id: box.id,
+      style: isFolderIcon ? 'ExpandedBox' : 'FolderIcon'
+    });
+
+    const btnVis = document.createElement('button');
+    btnVis.className = 'chip-btn';
+    btnVis.textContent = box.visible ? tr('隐藏', 'Hide') : tr('显示', 'Show');
+    btnVis.onclick = () => send('desktopSetBoxVisible', { id: box.id, visible: !box.visible });
+
+    const btnDel = document.createElement('button');
+    btnDel.className = 'mini-btn';
+    btnDel.textContent = tr('移除', 'Remove');
+    btnDel.onclick = () => send('desktopRemoveBox', { id: box.id });
+
+    actions.append(btnStyle, btnVis, btnDel);
+    row.append(left, actions);
+    list.append(row);
+  });
+}
+
 function renderHotkeyUi() {
   const btn = $('#btn-hotkey-record');
   const mod = state.settings.hotkeyModifiers || '';
@@ -1949,6 +2302,7 @@ function applyI18n() {
 
   const navMap = {
     'general': tr('常规', 'General'),
+    'desktop': tr('桌面整理', 'Desktop'),
     'appearance': tr('外观', 'Appearance'),
     'behavior': tr('位置与行为', 'Behavior'),
     'about': tr('数据与关于', 'Data & About')
@@ -1956,6 +2310,91 @@ function applyI18n() {
   $$('.nav').forEach(b => {
     if (navMap[b.dataset.page]) b.textContent = navMap[b.dataset.page];
   });
+  if ($('#desktop-title')) {
+    $('#desktop-title').textContent = tr('轻量桌面收纳盒子', 'Lightweight Desktop Boxes');
+    $('#desktop-subtitle').textContent = tr(
+      '与系统原生桌面和平共存：不移动磁盘文件，关闭模式即刻还原桌面。',
+      'Coexists peacefully with native Windows desktop: never moves your files, restores instantly when disabled.');
+    $('#lbl-desktop-mode').textContent = tr('开启桌面整理模式', 'Enable Desktop Mode');
+    $('#lbl-desktop-mode-desc').textContent = tr(
+      '关闭后立即隐藏所有桌面盒子并释放监听；如曾隐藏原生桌面图标将自动恢复',
+      'Turning off hides all desktop boxes immediately and automatically restores native desktop icons');
+    $('#lbl-desktop-hide-native').textContent = tr('隐藏系统原生桌面图标', 'Hide Native Windows Desktop Icons');
+    $('#lbl-desktop-hide-native-desc').textContent = tr(
+      '仅在桌面模式开启时生效；退出 PinDock 或关闭桌面模式时自动恢复原生图标',
+      'Active only while Desktop Mode is on; automatically restored when exiting PinDock or turning off Desktop Mode');
+    $('#lbl-desktop-keep-sys').textContent = tr('隐藏原生图标时，保留系统图标在桌面不动', 'Keep System Icons on Desktop When Hiding Native Icons');
+    $('#lbl-desktop-keep-sys-desc').textContent = tr(
+      '自动读取原生位置原地保留所选系统图标（支持双击打开、拖动位置、拖文件进回收站与右键清空）',
+      'Preserves selected system icons in place on desktop (double-click, drag to move, drop files to Recycle Bin)');
+    $('#lbl-desktop-sys-list').textContent = tr('选择保留的系统图标', 'System Icons to Keep');
+    $('#lbl-desktop-sys-list-desc').textContent = tr(
+      '勾选的项目在隐藏普通桌面图标后仍留在桌面上',
+      'Selected system icons stay visible on your desktop when regular desktop icons are hidden');
+    const sysIconLabels = {
+      ThisPc: tr('🖥 此电脑', '🖥 This PC'),
+      RecycleBin: tr('🗑 回收站', '🗑 Recycle Bin'),
+      UserFiles: tr('👤 用户文件夹', '👤 User Files'),
+      ControlPanel: tr('⚙ 控制面板', '⚙ Control Panel'),
+      Network: tr('🌐 网络', '🌐 Network')
+    };
+    $$('[data-sys-icon]').forEach(btn => {
+      if (sysIconLabels[btn.dataset.sysIcon]) btn.textContent = sysIconLabels[btn.dataset.sysIcon];
+    });
+    $('#lbl-desktop-context-section').textContent = tr('Windows 桌面右键菜单', 'Windows Desktop Context Menu');
+    $('#lbl-desktop-ctx-classic').textContent = tr('桌面空白处右键菜单（旧版 / “显示更多选项”）', 'Desktop Background Context Menu (Classic / Show More Options)');
+    $('#lbl-desktop-ctx-classic-desc').textContent = tr(
+      '在 Windows 桌面空白处右键即可看到「PinDock 桌面整理」级联菜单（纯用户注册表，无需管理员权限）',
+      'Adds a "PinDock Desktop" submenu on desktop right-click via HKCU registry (no admin required)');
+    $('#lbl-desktop-ctx-modern').textContent = tr('Windows 11 新版一级右键菜单（原生扩展）', 'Windows 11 Modern Top-Level Context Menu (IExplorerCommand)');
+    $('#lbl-desktop-ctx-modern-desc').textContent = tr(
+      '在 Win11 默认新版右键第一级直接显示「PinDock 桌面整理」与「添加到 PinDock」（MSIX 版自动生效；独立版需系统信任签名或开启开发者模式）',
+      'Shows PinDock directly in the Win11 modern menu via native COM extension (built-in for MSIX; standalone requires trusted signature or Developer Mode)');
+    $('#lbl-desktop-actions').textContent = tr('快速操作', 'Quick Actions');
+    $('#lbl-desktop-smart-cat').textContent = tr('按软件用途智能细分应用', 'Smart Categorize Apps by Purpose');
+    $('#lbl-desktop-smart-cat-desc').textContent = tr(
+      '开启后一键整理会自动把软件拆分为「开发与编程」「硬件与嵌入式」「AI 与效率」「社交与协作」「网络与浏览器」「影音与设计」「系统与工具」等分类',
+      'Automatically groups apps into Development, Hardware & EDA, AI & Productivity, Chat & Remote, Browser & Network, Media & Design, and System Tools');
+    $('#lbl-desktop-display-style').textContent = tr('整理分组展示形态', 'Organized Group Display Style');
+    $('#lbl-desktop-display-style-desc').textContent = tr(
+      '微缩文件夹仅占一个图标大小，点击弹出应用；也可随时切换为展开盒子窗口',
+      'Compact mini folders take one icon slot and open on click; switch to expanded boxes anytime');
+    $('#btn-desktop-style-icons').textContent = tr('⊞ 微缩文件夹', '⊞ Mini Folders');
+    $('#btn-desktop-style-boxes').textContent = tr('🪟 展开盒子窗口', '🪟 Expanded Boxes');
+    $('#lbl-desktop-anchor').textContent = tr('收纳文件夹停靠边缘（与 PinDock 自动互斥）', 'Folder Shelf Edge (Auto-Avoids PinDock)');
+    $('#lbl-desktop-anchor-desc').textContent = tr(
+      '与左上角系统图标解耦，中间壁纸完全留白；PinDock 所在边缘会自动禁选并留出安全区',
+      'Separate from top-left system icons so wallpaper stays open; automatically avoids PinDock edge');
+    $('#lbl-desktop-arrange').textContent = tr('排列与排序收纳文件夹', 'Arrange & Sort Folder Icons');
+    $('#lbl-desktop-arrange-desc').textContent = tr(
+      '按所选停靠边缘重新对齐所有微缩文件夹，自动避开 PinDock 悬浮栏',
+      'Aligns all mini folders along the chosen edge while avoiding PinDock');
+    $('#btn-desktop-arrange-default').textContent = tr('📐 默认顺序', '📐 Default');
+    $('#btn-desktop-arrange-name').textContent = tr('🔤 按名称', '🔤 By Name');
+    $('#btn-desktop-arrange-count').textContent = tr('🔢 按数量', '🔢 By Count');
+    $('#btn-desktop-reattach-all').textContent = tr('全部重新纳入整理', 'Re-include All');
+    $('#lbl-desktop-organize').textContent = tr('一键整理桌面（零移动文件）', 'One-Click Organize Desktop (No File Moves)');
+    $('#lbl-desktop-organize-desc').textContent = tr(
+      '自动按应用、文件夹、文档、媒体分类生成桌面盒子，保留您已创建的自定义盒子',
+      'Groups desktop items into Apps, Folders, Documents & Media boxes without moving files');
+    $('#btn-desktop-organize').textContent = tr('✦ 一键整理桌面', '✦ One-Click Organize');
+    $('#btn-desktop-restore').textContent = tr('恢复原生桌面', 'Restore Native Desktop');
+    $('#lbl-desktop-create').textContent = tr('新建独立桌面盒子', 'Create Desktop Box');
+    $('#lbl-desktop-create-desc').textContent = tr(
+      '映射任意磁盘目录实时浏览，或创建虚拟收藏盒子自由拖入常用项',
+      'Map any local folder as a live portal, or create a virtual collection box');
+    $('#btn-desktop-add-folder').textContent = tr('＋ 文件夹映射盒', '＋ Folder Portal');
+    $('#btn-desktop-add-collection').textContent = tr('＋ 收藏盒子', '＋ Collection Box');
+    $('#lbl-desktop-project-group').textContent = tr('将 PinDock 收藏组投射到桌面', 'Project PinDock Group to Desktop');
+    $('#lbl-desktop-project-group-desc').textContent = tr(
+      '实时同步分组内成员，在桌面上直接点击启动',
+      'Stays in sync with group members directly on your desktop');
+    $('#btn-desktop-project-group').textContent = tr('投射到桌面', 'Pin to Desktop');
+    $('#lbl-desktop-box-list').textContent = tr('已有桌面盒子', 'Desktop Boxes');
+    $('#desktop-notice').textContent = tr(
+      '提示：微缩文件夹单击展开、长按拖动位置；可将任意图标拖到弹窗或盒子外放到桌面独立显示（放弃整理）；所有删除操作仅移除盒子配置，绝不删除原文件。',
+      'Tip: Click a mini folder to expand, drag to move; drag any item outside the popup or box onto the desktop to release it from organizing. Deleting a box never deletes your files.');
+  }
   $('#btn-check-update').textContent = tr('检查更新', 'Check Update');
   $('#btn-import').textContent = tr('导入 JSON…', 'Import JSON…');
   $('#btn-export').textContent = tr('导出 JSON…', 'Export JSON…');
@@ -2013,6 +2452,7 @@ function applySettingsToUi() {
   $('#sel-mirror-preset').value = presetOptions.includes(mirrorUrl) ? mirrorUrl : 'custom';
 
   renderHotkeyUi();
+  renderDesktopSettingsUi();
 
   const monList = $('#monitor-list');
   monList.replaceChildren();
@@ -2051,6 +2491,7 @@ if (window.chrome && window.chrome.webview) {
       state.installedApps = msg.installedApps || state.installedApps;
       state.monitors = msg.monitors || state.monitors;
       state.settings = msg.settings || state.settings;
+      state.desktop = msg.desktop || state.desktop;
       state.isDark = !!msg.isDark;
       if (msg.icons) Object.assign(state.icons, msg.icons);
       applySettingsToUi();

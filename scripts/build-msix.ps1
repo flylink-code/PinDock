@@ -21,7 +21,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 
 $FourPartVersion = if ($Version.Split('.').Count -eq 3) { "$Version.0" } else { $Version }
 
-Write-Host "==> [1/3] Publishing PinDock v$Version ($Configuration / $Runtime) for MSIX..." -ForegroundColor Cyan
+Write-Host "==> [1/4] Publishing PinDock v$Version ($Configuration / $Runtime) for MSIX..." -ForegroundColor Cyan
 $MsixStage = Join-Path $RepoRoot "artifacts\msix-stage"
 if (Test-Path $MsixStage) { Remove-Item -Recurse -Force $MsixStage }
 New-Item -ItemType Directory -Force -Path $MsixStage | Out-Null
@@ -36,7 +36,11 @@ dotnet publish $AppProj `
     -o $MsixStage
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for MSIX stage." }
 
-Write-Host "==> [2/3] Staging AppxManifest.xml and Store Visual Assets..." -ForegroundColor Cyan
+Write-Host "==> [2/4] Building Win11 Shell Extension DLL..." -ForegroundColor Cyan
+& (Join-Path $PSScriptRoot "build-shell-extension.ps1") -OutputDir $MsixStage
+if ($LASTEXITCODE -ne 0) { throw "build-shell-extension.ps1 failed." }
+
+Write-Host "==> [3/4] Staging AppxManifest.xml and Store Visual Assets..." -ForegroundColor Cyan
 $StageAssets = Join-Path $MsixStage "Assets"
 New-Item -ItemType Directory -Force -Path $StageAssets | Out-Null
 Copy-Item -Path (Join-Path $AssetsDir "*.png") -Destination $StageAssets -Force

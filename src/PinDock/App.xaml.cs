@@ -20,13 +20,18 @@ public partial class App : Application
         CrashLog.Install();
 
         var addPaths = ExplorerMenuService.ExtractAddPaths(e.Args);
+        string? desktopAction = ExplorerMenuService.TryExtractDesktopAction(e.Args);
         string? firstAddPath = addPaths.Count > 0 ? addPaths[0] : null;
 
         mutex = new Mutex(true, @"Local\PinDock.SingleInstance", out bool created);
         ownsMutex = created;
         if (!created)
         {
-            if (addPaths.Count > 0)
+            if (desktopAction is not null)
+            {
+                SendToRunningInstance(desktopAction);
+            }
+            else if (addPaths.Count > 0)
             {
                 foreach (string p in addPaths)
                     SendToRunningInstance(p);
@@ -44,6 +49,10 @@ public partial class App : Application
         if (addPaths.Count > 1)
         {
             controller.AddPaths(addPaths.Skip(1));
+        }
+        if (desktopAction is not null)
+        {
+            Dispatcher.BeginInvoke(() => controller.HandleDesktopActionCommand(desktopAction));
         }
         pipeCts = new CancellationTokenSource();
         _ = ListenForCommandsAsync(pipeCts.Token);
@@ -80,6 +89,11 @@ public partial class App : Application
                         if (line == "--show")
                         {
                             controller?.RevealDock();
+                            return;
+                        }
+                        if (ExplorerMenuService.IsDesktopActionToken(line))
+                        {
+                            controller?.HandleDesktopActionCommand(line);
                             return;
                         }
                         controller?.AddPaths([line]);

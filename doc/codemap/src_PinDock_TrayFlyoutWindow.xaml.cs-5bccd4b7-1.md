@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/TrayFlyoutWindow.xaml.cs) · page 1/1
 
-Source SHA-256: de622bf26709b1713b47405529e70b2c0b82bf4b8a094f2157d180e5c78b5d2b
+Source SHA-256: f2a1940e6e8f84231358223dc557a1ca25210b464d7a58c3dc5ed1f65a3a9d9d
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -17,22 +17,25 @@ Source SHA-256: de622bf26709b1713b47405529e70b2c0b82bf4b8a094f2157d180e5c78b5d2b
 | PositionNearTray | method_declaration | PinDock::TrayFlyoutWindow | [57](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L57) |
 | T | method_declaration | PinDock::TrayFlyoutWindow | [86](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L86) |
 | RefreshContent | method_declaration | PinDock::TrayFlyoutWindow | [88](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L88) |
-| RenderRecentSection | method_declaration | PinDock::TrayFlyoutWindow | [128](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L128) |
-| RenderTabs | method_declaration | PinDock::TrayFlyoutWindow | [171](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L171) |
-| RenderList | method_declaration | PinDock::TrayFlyoutWindow | [210](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L210) |
-| CreateRowButton | method_declaration | PinDock::TrayFlyoutWindow | [278](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L278) |
-| LoadMiniIconAsync | method_declaration | PinDock::TrayFlyoutWindow | [399](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L399) |
-| SearchBox_TextChanged | method_declaration | PinDock::TrayFlyoutWindow | [417](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L417) |
-| BtnQuickTheme_Click | method_declaration | PinDock::TrayFlyoutWindow | [424](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L424) |
-| BtnQuickLang_Click | method_declaration | PinDock::TrayFlyoutWindow | [430](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L430) |
-| Window_Drop | method_declaration | PinDock::TrayFlyoutWindow | [436](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L436) |
-| BtnToggleDock_Click | method_declaration | PinDock::TrayFlyoutWindow | [445](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L445) |
-| BtnCycleMode_Click | method_declaration | PinDock::TrayFlyoutWindow | [451](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L451) |
-| BtnToggleLock_Click | method_declaration | PinDock::TrayFlyoutWindow | [464](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L464) |
-| BtnAdd_Click | method_declaration | PinDock::TrayFlyoutWindow | [471](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L471) |
-| BtnLibrary_Click | method_declaration | PinDock::TrayFlyoutWindow | [477](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L477) |
-| BtnSettings_Click | method_declaration | PinDock::TrayFlyoutWindow | [483](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L483) |
-| BtnUpdate_Click | method_declaration | PinDock::TrayFlyoutWindow | [489](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L489) |
-| BtnExit_Click | method_declaration | PinDock::TrayFlyoutWindow | [495](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L495) |
-| Window_Deactivated | method_declaration | PinDock::TrayFlyoutWindow | [501](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L501) |
-| Window_PreviewKeyDown | method_declaration | PinDock::TrayFlyoutWindow | [507](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L507) |
+| RenderRecentSection | method_declaration | PinDock::TrayFlyoutWindow | [133](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L133) |
+| RenderTabs | method_declaration | PinDock::TrayFlyoutWindow | [176](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L176) |
+| RenderList | method_declaration | PinDock::TrayFlyoutWindow | [215](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L215) |
+| CreateRowButton | method_declaration | PinDock::TrayFlyoutWindow | [283](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L283) |
+| LoadMiniIconAsync | method_declaration | PinDock::TrayFlyoutWindow | [404](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L404) |
+| SearchBox_TextChanged | method_declaration | PinDock::TrayFlyoutWindow | [422](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L422) |
+| BtnQuickTheme_Click | method_declaration | PinDock::TrayFlyoutWindow | [429](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L429) |
+| BtnQuickLang_Click | method_declaration | PinDock::TrayFlyoutWindow | [435](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L435) |
+| Window_Drop | method_declaration | PinDock::TrayFlyoutWindow | [441](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L441) |
+| BtnToggleDock_Click | method_declaration | PinDock::TrayFlyoutWindow | [450](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L450) |
+| BtnCycleMode_Click | method_declaration | PinDock::TrayFlyoutWindow | [456](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L456) |
+| BtnToggleLock_Click | method_declaration | PinDock::TrayFlyoutWindow | [469](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L469) |
+| BtnToggleDesktopMode_Click | method_declaration | PinDock::TrayFlyoutWindow | [476](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L476) |
+| BtnOrganizeDesktop_Click | method_declaration | PinDock::TrayFlyoutWindow | [482](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L482) |
+| BtnAddDesktopFolder_Click | method_declaration | PinDock::TrayFlyoutWindow | [488](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L488) |
+| BtnAdd_Click | method_declaration | PinDock::TrayFlyoutWindow | [494](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L494) |
+| BtnLibrary_Click | method_declaration | PinDock::TrayFlyoutWindow | [500](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L500) |
+| BtnSettings_Click | method_declaration | PinDock::TrayFlyoutWindow | [506](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L506) |
+| BtnUpdate_Click | method_declaration | PinDock::TrayFlyoutWindow | [512](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L512) |
+| BtnExit_Click | method_declaration | PinDock::TrayFlyoutWindow | [518](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L518) |
+| Window_Deactivated | method_declaration | PinDock::TrayFlyoutWindow | [524](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L524) |
+| Window_PreviewKeyDown | method_declaration | PinDock::TrayFlyoutWindow | [530](../../src/PinDock/TrayFlyoutWindow.xaml.cs#L530) |

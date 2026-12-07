@@ -119,6 +119,11 @@ public partial class TrayFlyoutWindow : Window
         TxtToggleLock.Text = s.LockPosition
             ? T("位置: 已锁定", "Pos: Locked")
             : T("位置: 可拖动", "Pos: Free");
+        TxtToggleDesktopMode.Text = controller.IsDesktopModeEnabled
+            ? T("桌面: 已开启", "Desktop: On")
+            : T("桌面: 已关闭", "Desktop: Off");
+        TxtOrganizeDesktop.Text = T("一键整理", "Organize");
+        TxtAddDesktopFolder.Text = T("＋ 映射目录", "＋ Map Folder");
 
         RenderRecentSection();
         RenderTabs();
@@ -466,6 +471,24 @@ public partial class TrayFlyoutWindow : Window
         controller.Data.Settings.LockPosition = !controller.Data.Settings.LockPosition;
         controller.ApplySettings();
         RefreshContent();
+    }
+
+    private void BtnToggleDesktopMode_Click(object sender, RoutedEventArgs e)
+    {
+        controller.ToggleDesktopMode();
+        RefreshContent();
+    }
+
+    private void BtnOrganizeDesktop_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        controller.RunOneClickOrganizeDesktopInteractive();
+    }
+
+    private void BtnAddDesktopFolder_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        controller.CreateFolderPortalBoxInteractive();
     }
 
     private void BtnAdd_Click(object sender, RoutedEventArgs e)

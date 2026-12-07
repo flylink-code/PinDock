@@ -4,13 +4,13 @@
 
 [Module](app.md) · [Source](../../src/PinDock/App.xaml.cs) · page 1/1
 
-Source SHA-256: 07725e0556550afdc08d5f244ae7db6e4c2df6d91fa3d675c703680ec9767263
+Source SHA-256: 4c0aa299e6166a442ef249b21d634ea64b65e717ad4360386879a43bb0776929
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [6](../../src/PinDock/App.xaml.cs#L6) |
 | App | class_declaration | PinDock | [8](../../src/PinDock/App.xaml.cs#L8) |
 | OnStartup | method_declaration | PinDock::App | [16](../../src/PinDock/App.xaml.cs#L16) |
-| SendToRunningInstance | method_declaration | PinDock::App | [52](../../src/PinDock/App.xaml.cs#L52) |
-| ListenForCommandsAsync | method_declaration | PinDock::App | [66](../../src/PinDock/App.xaml.cs#L66) |
-| OnExit | method_declaration | PinDock::App | [100](../../src/PinDock/App.xaml.cs#L100) |
+| SendToRunningInstance | method_declaration | PinDock::App | [61](../../src/PinDock/App.xaml.cs#L61) |
+| ListenForCommandsAsync | method_declaration | PinDock::App | [75](../../src/PinDock/App.xaml.cs#L75) |
+| OnExit | method_declaration | PinDock::App | [114](../../src/PinDock/App.xaml.cs#L114) |

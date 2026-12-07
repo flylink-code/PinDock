@@ -7,12 +7,14 @@ public sealed class TrayService : IDisposable
     private readonly System.Windows.Forms.NotifyIcon icon;
     private readonly System.Windows.Forms.ToolStripMenuItem itemFlyout;
     private readonly System.Windows.Forms.ToolStripMenuItem itemToggle;
+    private readonly System.Windows.Forms.ToolStripMenuItem itemDesktopOrganizer;
     private readonly System.Windows.Forms.ToolStripMenuItem itemLibrary;
     private readonly System.Windows.Forms.ToolStripMenuItem itemSettings;
     private readonly System.Windows.Forms.ToolStripMenuItem itemExit;
 
     public event Action? FlyoutRequested;
     public event Action? ToggleRequested;
+    public event Action? DesktopOrganizerRequested;
     public event Action? LibraryRequested;
     public event Action? SettingsRequested;
     public event Action? ExitRequested;
@@ -29,11 +31,13 @@ public sealed class TrayService : IDisposable
         var menu = new System.Windows.Forms.ContextMenuStrip();
         itemFlyout = new System.Windows.Forms.ToolStripMenuItem("打开快捷浮窗", null, (_, _) => FlyoutRequested?.Invoke());
         itemToggle = new System.Windows.Forms.ToolStripMenuItem("显示 / 隐藏 Dock", null, (_, _) => ToggleRequested?.Invoke());
+        itemDesktopOrganizer = new System.Windows.Forms.ToolStripMenuItem("桌面整理盒子", null, (_, _) => DesktopOrganizerRequested?.Invoke());
         itemLibrary = new System.Windows.Forms.ToolStripMenuItem("全部收藏", null, (_, _) => LibraryRequested?.Invoke());
         itemSettings = new System.Windows.Forms.ToolStripMenuItem("设置", null, (_, _) => SettingsRequested?.Invoke());
         itemExit = new System.Windows.Forms.ToolStripMenuItem("退出", null, (_, _) => ExitRequested?.Invoke());
         menu.Items.Add(itemFlyout);
         menu.Items.Add(itemToggle);
+        menu.Items.Add(itemDesktopOrganizer);
         menu.Items.Add(itemLibrary);
         menu.Items.Add(itemSettings);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
@@ -51,6 +55,7 @@ public sealed class TrayService : IDisposable
         icon.Text = english ? "PinDock · Left-click for Quick Flyout" : "PinDock · 左键打开快捷浮窗";
         itemFlyout.Text = english ? "Quick Flyout" : "打开快捷浮窗";
         itemToggle.Text = english ? "Show / Hide Dock" : "显示 / 隐藏 Dock";
+        itemDesktopOrganizer.Text = english ? "Desktop Organizer" : "桌面整理盒子";
         itemLibrary.Text = english ? "All Bookmarks" : "全部收藏";
         itemSettings.Text = english ? "Settings" : "设置";
         itemExit.Text = english ? "Exit" : "退出";

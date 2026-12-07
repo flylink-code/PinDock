@@ -4,7 +4,10 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap rescap desktop">
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap rescap desktop desktop4 desktop5 com">
 
   <Identity
     Name="__IDENTITY_NAME__"
@@ -16,7 +19,7 @@
     <DisplayName>PinDock</DisplayName>
     <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <Description>Windows 独立悬浮启动栏。支持应用与文件夹固定、目录悬停多级浏览、分组管理与托盘快捷浮窗，与系统原生任务栏和平共存。</Description>
+    <Description>Windows 独立悬浮启动栏。支持应用与文件夹固定、目录悬停多级浏览、桌面收纳盒子、分组管理与托盘快捷浮窗，与系统原生任务栏和平共存。</Description>
   </Properties>
 
   <Dependencies>
@@ -32,7 +35,7 @@
     <Application Id="PinDockApp" Executable="PinDock.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="PinDock"
-        Description="Windows 独立悬浮启动栏与目录快速预览工具"
+        Description="Windows 独立悬浮启动栏与桌面整理工具"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -42,6 +45,27 @@
         <desktop:Extension Category="windows.startupTask" Executable="PinDock.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="PinDockStartupTask" Enabled="false" DisplayName="PinDock" />
         </desktop:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type="*">
+              <desktop5:Verb Id="PinDockAddFile" Clsid="6C7A3B21-8E4F-4A9D-B5C1-9E2F4A7B1D02" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="PinDockAddDir" Clsid="6C7A3B21-8E4F-4A9D-B5C1-9E2F4A7B1D02" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type="Directory\Background">
+              <desktop5:Verb Id="PinDockDesktop" Clsid="6C7A3B21-8E4F-4A9D-B5C1-9E2F4A7B1D01" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="PinDock Shell Extension">
+              <com:Class Id="6C7A3B21-8E4F-4A9D-B5C1-9E2F4A7B1D01" Path="PinDock.ShellExtension.dll" ThreadingModel="STA" />
+              <com:Class Id="6C7A3B21-8E4F-4A9D-B5C1-9E2F4A7B1D02" Path="PinDock.ShellExtension.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
       </Extensions>
     </Application>
   </Applications>

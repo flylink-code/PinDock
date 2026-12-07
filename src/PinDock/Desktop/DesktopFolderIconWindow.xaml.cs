@@ -1,0 +1,435 @@
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace PinDock.Desktop;
+
+/// <summary>
+/// 手机桌面文件夹形态的桌面收纳图标（2×2 真实缩略图 + 数量角标，单击展开浮窗，拖拽调整桌面位置）。
+/// </summary>
+public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
+{
+    private static readonly Brush HoverFill = CreateFrozenBrush(Color.FromArgb(56, 255, 255, 255));
+    private static readonly Brush HoverStroke = CreateFrozenBrush(Color.FromArgb(110, 255, 255, 255));
+    private static readonly Brush SelectedFill = CreateFrozenBrush(Color.FromArgb(92, 0, 120, 212));
+    private static readonly Brush SelectedStroke = CreateFrozenBrush(Color.FromArgb(205, 96, 205, 255));
+
+    private readonly DesktopBoxManager manager;
+    private readonly AppController controller;
+    private readonly ShellIconService icons;
+
+    private IDisposable? desktopHook;
+    private bool isClosed;
+    private bool isDragging;
+    private bool isGroupDragging;
+    private bool dragMoved;
+    private bool marqueeSelected;
+    private (int X, int Y) dragStartCursor;
+    private ScreenRect dragStartBounds;
+    private ScreenRect groupDragOrigin;
+    private int renderGeneration;
+
+    public DesktopBoxConfig Config { get; }
+    public bool IsMarqueeSelected => marqueeSelected;
+    public bool IsPositionLocked => Config.Locked;
+    public ScreenRect GetPixelBounds() => NativeWindow.GetPixelBounds(this);
+
+    public void SetMarqueeSelected(bool selected)
+    {
+        if (marqueeSelected == selected) return;
+        marqueeSelected = selected;
+        UpdateTileHighlight();
+    }
+
+    public void BeginGroupDrag() => groupDragOrigin = NativeWindow.GetPixelBounds(this);
+
+    public void ApplyGroupDragOffset(int dx, int dy) =>
+        NativeWindow.MoveTo(this, groupDragOrigin.X + dx, groupDragOrigin.Y + dy);
+
+    public void CommitGroupDragPosition()
+    {
+        var bounds = NativeWindow.GetPixelBounds(this);
+        var monitors = MonitorQuery.All();
+        var hitMon = monitors.FirstOrDefault(m => m.Bounds.Contains(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2))
+                     ?? monitors.FirstOrDefault(m => m.IsPrimary);
+        Config.IconX = Math.Round(bounds.X);
+        Config.IconY = Math.Round(bounds.Y);
+        Config.MonitorDeviceName = hitMon?.DeviceName;
+        ApplyPositionFromConfig();
+    }
+
+    private void UpdateTileHighlight()
+    {
+        if (marqueeSelected)
+        {
+            TileBorder.Background = SelectedFill;
+            TileBorder.BorderBrush = SelectedStroke;
+        }
+        else if (IsMouseOver)
+        {
+            TileBorder.Background = HoverFill;
+            TileBorder.BorderBrush = HoverStroke;
+        }
+        else
+        {
+            TileBorder.Background = Brushes.Transparent;
+            TileBorder.BorderBrush = Brushes.Transparent;
+        }
+    }
+
+    public DesktopFolderIconWindow(DesktopBoxConfig config, DesktopBoxManager manager, AppController controller, ShellIconService icons)
+    {
+        Config = config;
+        this.manager = manager;
+        this.controller = controller;
+        this.icons = icons;
+
+        InitializeComponent();
+
+        SourceInitialized += OnSourceInitialized;
+        Closed += OnWindowClosed;
+    }
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        desktopHook = DesktopHostService.AttachToDesktopLayer(this, () =>
+        {
+            Dispatcher.BeginInvoke(() => manager.HandleExplorerRestarted());
+        });
+        ApplyPositionFromConfig();
+        RefreshContent();
+    }
+
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        isClosed = true;
+        desktopHook?.Dispose();
+        desktopHook = null;
+    }
+
+    public void ApplyPositionFromConfig()
+    {
+        var monitors = MonitorQuery.All();
+        var primary = monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
+        var dpi = VisualTreeHelper.GetDpi(this);
+        double pixelW = Math.Round(Width * dpi.DpiScaleX);
+        double pixelH = Math.Round(Height * dpi.DpiScaleY);
+
+        var targetMon = monitors.FirstOrDefault(m =>
+                            !string.IsNullOrWhiteSpace(Config.MonitorDeviceName) &&
+                            string.Equals(m.DeviceName, Config.MonitorDeviceName, StringComparison.OrdinalIgnoreCase))
+                        ?? monitors.FirstOrDefault(m => m.WorkingArea.Contains(Config.IconX + pixelW / 2, Config.IconY + pixelH / 2))
+                        ?? primary;
+
+        var work = targetMon.WorkingArea;
+        Config.IconX = Math.Round(Math.Clamp(Config.IconX, work.X + 4, Math.Max(work.X + 4, work.X + work.Width - pixelW - 4)));
+        Config.IconY = Math.Round(Math.Clamp(Config.IconY, work.Y + 4, Math.Max(work.Y + 4, work.Y + work.Height - pixelH - 4)));
+
+        NativeWindow.MoveTo(this, Config.IconX, Config.IconY);
+        DesktopHostService.ReattachOwnerAndBottom(this);
+    }
+
+    public void RefreshContent()
+    {
+        if (isClosed) return;
+
+        GlassPlate.Opacity = Math.Clamp(Config.Opacity * 0.88, 0.55, 0.92);
+        string title = string.IsNullOrWhiteSpace(Config.Title) ? GetDefaultTitle() : Config.Title;
+        TxtLabel.Text = title;
+
+        var entries = manager.ResolveBoxEntries(Config);
+        TxtCount.Text = entries.Count.ToString();
+        CountPill.Visibility = entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        string previewTip = entries.Count > 0
+            ? $"{title} ({entries.Count})\n" + string.Join("、", entries.Take(6).Select(e => Path.GetFileNameWithoutExtension(e.Name)))
+            : title;
+        TileBorder.ToolTip = previewTip;
+
+        MiniIconsGrid.Children.Clear();
+        int gen = ++renderGeneration;
+        var pending = new List<(Image Img, string Path, bool IsDir)>(4);
+
+        var topFour = entries.Take(4).ToList();
+        for (int i = 0; i < 4; i++)
+        {
+            var slot = new Border
+            {
+                Width = 23,
+                Height = 23,
+                Margin = new Thickness(1),
+                CornerRadius = new CornerRadius(5.5),
+                Background = i < topFour.Count
+                    ? CreateFrozenBrush(Color.FromArgb(46, 255, 255, 255))
+                    : Brushes.Transparent
+            };
+
+            if (i < topFour.Count)
+            {
+                var item = topFour[i];
+                var img = new Image
+                {
+                    Width = 19,
+                    Height = 19,
+                    Stretch = Stretch.Uniform,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+
+                var cached = item.IsDirectory
+                    ? icons.TryGetCached(item.FullPath)
+                    : icons.TryGetCachedFileIcon(item.FullPath);
+                if (cached is not null)
+                    img.Source = cached;
+                else
+                    pending.Add((img, item.FullPath, item.IsDirectory));
+
+                slot.Child = img;
+            }
+
+            MiniIconsGrid.Children.Add(slot);
+        }
+
+        _ = LoadMiniIconsAsync(pending, gen);
+    }
+
+    private async Task LoadMiniIconsAsync(List<(Image Img, string Path, bool IsDir)> targets, int generation)
+    {
+        foreach (var (img, path, isDir) in targets)
+        {
+            if (generation != renderGeneration || isClosed) return;
+            try
+            {
+                var src = isDir ? await icons.GetAsync(path) : await icons.GetFileIconAsync(path);
+                if (generation != renderGeneration || isClosed) return;
+                img.Source = src;
+            }
+            catch (Win32Exception)
+            {
+            }
+        }
+    }
+
+    private void TileBorder_MouseEnter(object sender, MouseEventArgs e) => UpdateTileHighlight();
+
+    private void TileBorder_MouseLeave(object sender, MouseEventArgs e)
+    {
+        if (!isDragging)
+            UpdateTileHighlight();
+    }
+
+    private void TileBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (AutoHideController.TryGetCursorPoint(out var cursor))
+        {
+            isDragging = true;
+            dragMoved = false;
+            isGroupDragging = manager.BeginGroupDragIfMultiSelected(this);
+            dragStartCursor = cursor;
+            dragStartBounds = NativeWindow.GetPixelBounds(this);
+            TileBorder.CaptureMouse();
+            e.Handled = true;
+        }
+    }
+
+    private void TileBorder_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!isDragging) return;
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndLeftInteraction();
+            return;
+        }
+
+        if (Config.Locked && !isGroupDragging) return;
+
+        if (AutoHideController.TryGetCursorPoint(out var cursor))
+        {
+            int dx = cursor.X - dragStartCursor.X;
+            int dy = cursor.Y - dragStartCursor.Y;
+            if (!dragMoved && Math.Abs(dx) < 6 && Math.Abs(dy) < 6)
+                return;
+
+            dragMoved = true;
+            if (isGroupDragging)
+                manager.MoveSelectedGroupBy(dx, dy);
+            else
+                NativeWindow.MoveTo(this, dragStartBounds.X + dx, dragStartBounds.Y + dy);
+        }
+    }
+
+    private void TileBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (isDragging)
+        {
+            EndLeftInteraction();
+            e.Handled = true;
+        }
+    }
+
+    private void EndLeftInteraction()
+    {
+        bool wasGroup = isGroupDragging;
+        isDragging = false;
+        isGroupDragging = false;
+        TileBorder.ReleaseMouseCapture();
+        UpdateTileHighlight();
+
+        if (dragMoved)
+        {
+            if (wasGroup)
+            {
+                manager.CommitSelectedGroupDrag();
+            }
+            else
+            {
+                CommitGroupDragPosition();
+                manager.Save();
+            }
+        }
+        else
+        {
+            // 单击微缩文件夹：清除多选高亮并展开详细应用浮窗
+            manager.ClearMarqueeSelection();
+            manager.OpenFolderFlyout(Config, NativeWindow.GetPixelBounds(this));
+        }
+    }
+
+    private void TileBorder_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        var menu = new ContextMenu();
+
+        var miExpand = new MenuItem { Header = T("展开查看应用", "Open folder") };
+        miExpand.Click += (_, _) => manager.OpenFolderFlyout(Config, NativeWindow.GetPixelBounds(this));
+        menu.Items.Add(miExpand);
+
+        if (Config.Kind == DesktopBoxKind.FolderPortal && Directory.Exists(Config.FolderPath))
+        {
+            var miOpenDir = new MenuItem { Header = T("在资源管理器中打开目录", "Open folder in Explorer") };
+            miOpenDir.Click += (_, _) =>
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{Config.FolderPath}\"") { UseShellExecute = true }); }
+                catch (Win32Exception) { }
+            };
+            menu.Items.Add(miOpenDir);
+        }
+
+        var miToBox = new MenuItem { Header = T("切换为常驻展开窗口盒子", "Switch to expanded desktop box") };
+        miToBox.Click += (_, _) => manager.SetBoxDisplayStyle(Config.Id, DesktopBoxDisplayStyle.ExpandedBox);
+        menu.Items.Add(miToBox);
+
+        var miRename = new MenuItem { Header = T("重命名文件夹…", "Rename folder…") };
+        miRename.Click += (_, _) =>
+        {
+            var prompt = new PromptDialog(
+                T("重命名桌面文件夹", "Rename Desktop Folder"),
+                T("请输入新的文件夹名称：", "Enter a new folder title:"),
+                Config.Title);
+            if (prompt.ShowDialog() == true && !string.IsNullOrWhiteSpace(prompt.Result))
+            {
+                Config.Title = prompt.Result.Trim();
+                RefreshContent();
+                manager.Save();
+                manager.NotifyStateChanged();
+            }
+        };
+        menu.Items.Add(miRename);
+
+        var miLock = new MenuItem
+        {
+            Header = T("锁定图标位置", "Lock position"),
+            IsChecked = Config.Locked
+        };
+        miLock.Click += (_, _) =>
+        {
+            Config.Locked = !Config.Locked;
+            manager.Save();
+        };
+        menu.Items.Add(miLock);
+
+        menu.Items.Add(manager.BuildArrangeIconsMenuItem(controller.Data.Settings.IsEnglish));
+
+        menu.Items.Add(new Separator());
+
+        var miHide = new MenuItem { Header = T("隐藏此文件夹", "Hide folder") };
+        miHide.Click += (_, _) => manager.SetBoxVisible(Config.Id, false);
+        menu.Items.Add(miHide);
+
+        var miDelete = new MenuItem { Header = T("删除此文件夹（不删除原文件）", "Delete folder (keeps files)") };
+        miDelete.Click += (_, _) =>
+        {
+            string confirm = T(
+                $"确定移除桌面文件夹“{TxtLabel.Text}”吗？不会删除磁盘上的任何原文件。",
+                $"Remove desktop folder \"{TxtLabel.Text}\"? Your actual files will not be deleted.");
+            if (MessageBox.Show(confirm, "PinDock", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                manager.RemoveBox(Config.Id);
+        };
+        menu.Items.Add(miDelete);
+
+        menu.PlacementTarget = TileBorder;
+        menu.IsOpen = true;
+    }
+
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        if (Config.Kind == DesktopBoxKind.Collection && e.Data.GetDataPresent(DataFormats.FileDrop))
+            e.Effects = DragDropEffects.Link;
+        else
+            e.Effects = DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void Window_Drop(object sender, DragEventArgs e)
+    {
+        if (Config.Kind != DesktopBoxKind.Collection ||
+            !e.Data.GetDataPresent(DataFormats.FileDrop) ||
+            e.Data.GetData(DataFormats.FileDrop) is not string[] dropped ||
+            dropped.Length == 0)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (!string.IsNullOrWhiteSpace(Config.LinkedGroupName))
+        {
+            controller.AddPathsToGroup(dropped, Config.LinkedGroupName);
+        }
+        else
+        {
+            foreach (string raw in dropped)
+            {
+                string p = raw.Trim();
+                if (p.Length == 0) continue;
+                if (!Config.Items.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase)))
+                    Config.Items.Add(new DesktopBoxItem { Name = BookmarkEditor.SuggestDisplayName(p), Path = p });
+            }
+            manager.Save();
+        }
+        RefreshContent();
+        manager.NotifyStateChanged();
+    }
+
+    private string GetDefaultTitle() => Config.Kind switch
+    {
+        DesktopBoxKind.FolderPortal => BookmarkEditor.SuggestDisplayName(Config.FolderPath),
+        DesktopBoxKind.DesktopCategory => DesktopOrganizerService.GetCategoryTitle(
+            Config.Category, controller.Data.Settings.IsEnglish, manager.Workspace.SmartAppCategorization),
+        _ => !string.IsNullOrWhiteSpace(Config.LinkedGroupName)
+            ? Config.LinkedGroupName
+            : T("收藏文件夹", "Collection Folder")
+    };
+
+    private string T(string zh, string en) => I18n.T(controller.Data.Settings, zh, en);
+
+    private static Brush CreateFrozenBrush(Color color)
+    {
+        var b = new SolidColorBrush(color);
+        b.Freeze();
+        return b;
+    }
+}

@@ -59,6 +59,11 @@ public partial class DockWindow : Window
     public event Action<string[], string?, bool>? FilesDroppedAt;
     public event Action<string[], string>? FilesDroppedToGroup;
     public event Action? SettingsRequested;
+    public event Action? DesktopSettingsRequested;
+    public event Action? ToggleDesktopModeRequested;
+    public event Action? OneClickOrganizeDesktopRequested;
+    public event Action? AddDesktopFolderBoxRequested;
+    public event Action<string>? ProjectGroupToDesktopRequested;
     public event Action? ToggleThemeRequested;
     public event Action? DrawerToggled;
     public event Action? ExitRequested;
@@ -1147,6 +1152,10 @@ public partial class DockWindow : Window
         configGrp.Click += (_, _) => ConfigureGroupRequested?.Invoke(group);
         menu.Items.Add(configGrp);
 
+        var projectGrp = new MenuItem { Tag = "🗂", Header = T("投射为桌面收藏盒子", "Pin group as desktop box") };
+        projectGrp.Click += (_, _) => ProjectGroupToDesktopRequested?.Invoke(group);
+        menu.Items.Add(projectGrp);
+
         menu.Items.Add(new Separator());
 
         var sepBefore = new MenuItem { Tag = "｜", Header = T("在前面插入分隔符", "Insert separator before") };
@@ -1329,6 +1338,26 @@ public partial class DockWindow : Window
         var openSettings = new MenuItem { Tag = "⚙", Header = T("PinDock 设置", "PinDock Settings") };
         openSettings.Click += (_, _) => SettingsRequested?.Invoke();
         menu.Items.Add(openSettings);
+
+        var desktopSub = new MenuItem { Tag = "🗂", Header = T("桌面整理盒子", "Desktop Organizer") };
+        var miToggleDesktop = new MenuItem { Header = T("开启 / 关闭桌面模式", "Toggle Desktop Mode") };
+        miToggleDesktop.Click += (_, _) => ToggleDesktopModeRequested?.Invoke();
+        desktopSub.Items.Add(miToggleDesktop);
+
+        var miOrganizeDesktop = new MenuItem { Header = T("一键整理桌面…", "One-Click Organize Desktop…") };
+        miOrganizeDesktop.Click += (_, _) => OneClickOrganizeDesktopRequested?.Invoke();
+        desktopSub.Items.Add(miOrganizeDesktop);
+
+        var miNewFolderBox = new MenuItem { Header = T("新建文件夹映射盒子…", "New Folder Portal Box…") };
+        miNewFolderBox.Click += (_, _) => AddDesktopFolderBoxRequested?.Invoke();
+        desktopSub.Items.Add(miNewFolderBox);
+
+        desktopSub.Items.Add(new Separator());
+
+        var miDesktopSettings = new MenuItem { Header = T("管理桌面盒子与设置…", "Manage Desktop Boxes…") };
+        miDesktopSettings.Click += (_, _) => DesktopSettingsRequested?.Invoke();
+        desktopSub.Items.Add(miDesktopSettings);
+        menu.Items.Add(desktopSub);
 
         menu.Items.Add(new Separator());
 

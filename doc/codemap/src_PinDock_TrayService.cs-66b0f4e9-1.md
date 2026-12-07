@@ -4,12 +4,12 @@
 
 [Module](app.md) · [Source](../../src/PinDock/TrayService.cs) · page 1/1
 
-Source SHA-256: c99883be13408d766ab2cc5aabef543bceb0e71b6a00325211b1bf2c73c9045b
+Source SHA-256: 6a0e8a9673849c8354468798e999c650b56c7aafd607655d6932455ce758e264
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [3](../../src/PinDock/TrayService.cs#L3) |
 | TrayService | class_declaration | PinDock | [5](../../src/PinDock/TrayService.cs#L5) |
-| TrayService | constructor_declaration | PinDock::TrayService | [20](../../src/PinDock/TrayService.cs#L20) |
-| ApplyLanguage | method_declaration | PinDock::TrayService | [49](../../src/PinDock/TrayService.cs#L49) |
-| Dispose | method_declaration | PinDock::TrayService | [59](../../src/PinDock/TrayService.cs#L59) |
+| TrayService | constructor_declaration | PinDock::TrayService | [22](../../src/PinDock/TrayService.cs#L22) |
+| ApplyLanguage | method_declaration | PinDock::TrayService | [53](../../src/PinDock/TrayService.cs#L53) |
+| Dispose | method_declaration | PinDock::TrayService | [64](../../src/PinDock/TrayService.cs#L64) |

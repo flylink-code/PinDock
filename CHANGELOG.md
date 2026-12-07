@@ -2,6 +2,25 @@
 
 All notable changes to **PinDock** will be documented in this file.
 
+## [0.1.14] - 2026-12-07
+
+### Added
+- **轻量桌面整理系统（方案 A：零移动原文件、随时无损还原）**：
+  - **一键智能分类整理 (`DesktopOrganizerService` / `DesktopOrganizeDialog`)**：支持按软件用途自动识别并细分为「开发与编程」「硬件与嵌入式」「AI 与效率」「社交与协作」「网络与浏览器」「影音与设计」「系统与工具」等分类（名称未命中时自动解析 `.lnk` 目标路径），并配备现代 2×2 应用微缩宫格预览弹窗。
+  - **微缩文件夹与玻璃展开浮窗 (`DesktopFolderIconWindow` / `DesktopFolderFlyoutWindow`)**：每个整理分类在桌面仅占单个图标大小（2×2 真实缩略图 + 数量角标），单击弹出毛玻璃应用网格（支持即时搜索与单击启动），也可随时与常驻展开桌面盒子（`DesktopBoxWindow`）双向切换；另支持新建任意磁盘「文件夹映射盒子」与自定义/分组联动「收藏盒子」。
+  - **拖出桌面放弃整理管理 (`DesktopDetachedIconWindow`)**：在微缩文件夹浮窗或展开分类盒子中，将任意图标直接拖到窗口外（或右键选择移出），即可在不移动原文件的前提下将其脱离整理管理、在松手位置以原生桌面图标形态独立显示，并支持右键随时重新纳入分类。
+  - **隐藏原生图标时保留所选系统图标 (`DesktopSystemIconsService` / `DesktopSystemIconWindow`)**：可勾选保留「此电脑」「回收站」「用户文件夹」「控制面板」「网络」留在桌面原位不动，支持双击打开、拖动位置、拖文件进回收站、动态空/满状态与右键清空；关闭桌面模式或退出 PinDock 时自动恢复原生桌面图标。
+  - **收纳区停靠与 PinDock 悬浮栏自动互斥**：支持将微缩文件夹区停靠在 **屏幕右侧（默认） / 顶部居中 / 左侧独立列 / 自由摆放**，与左上角原生系统区解耦、留白整面壁纸；桌面右键菜单直接提供靠右 / 顶部居中 / 靠左排列入口，PinDock 切换停靠边或显示模式时自动避让并扣除 Dock 安全禁区，浮窗亦按停靠方向智能向左/向下/向右展开。
+  - **桌面空白处左键拖框选择 (`DesktopMarqueeSelector`)**：在隐藏原生桌面图标时以无全局钩子方式恢复桌面左键蓝框多选，实时高亮框内微缩文件夹、保留系统图标与独立桌面图标，并支持整组批量拖动。
+- **Windows 11 新版一级右键菜单 + 经典右键菜单双支持**：
+  - 新增原生 C++ `IExplorerCommand` COM 扩展（`src/PinDock.ShellExtension`）与自动签名稀疏包（`PinDock.Sparse.msix`），同步集成至独立安装包与 Microsoft Store MSIX 包，在 Win11 新版右键第一级直接提供上下文感知的「PinDock 桌面整理」级联菜单与「添加到 PinDock」，同时保留经典右键菜单（`HKCU` 用户注册表）。
+
+### Fixed
+- 修复 `PinDock.ico` 在 Win11 XAML 右键菜单中因 PNG-in-ICO 帧引起的彩虹杂边，为 16–128px 帧生成标准 32 位 BGRA DIB 并在 Win11 Shell 扩展优先返回 `Assets\Square44x44Logo.png`。
+- 修复桌面盒子 `UniformGrid` 列数自适应与 DPI 换算问题，解决高缩放下盒子内图标单列挤压。
+
+---
+
 ## [0.1.13] - 2026-11-20
 
 ### Fixed & Improved
