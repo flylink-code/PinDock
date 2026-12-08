@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopOrganizerService.cs) · page 1/1
 
-Source SHA-256: 27e9891827c7b496d0d04d7140bae6de56852477f18e164d757bd9e45a869284
+Source SHA-256: cffb2568d9279bf1c16a212d6aacea3233e63b68b64fbf90eb05df673219acfd
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -29,5 +29,6 @@ Source SHA-256: 27e9891827c7b496d0d04d7140bae6de56852477f18e164d757bd9e45a869284
 | RectsOverlap | method_declaration | PinDock.Desktop::DesktopOrganizerService | [509](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L509) |
 | ResolveNonOverlappingPosition | method_declaration | PinDock.Desktop::DesktopOrganizerService | [517](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L517) |
 | OverlapsAny | method_declaration | PinDock.Desktop::DesktopOrganizerService | [605](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L605) |
-| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [615](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L615) |
-| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [692](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L692) |
+| ComputeSelectionArrangement | method_declaration | PinDock.Desktop::DesktopOrganizerService | [619](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L619) |
+| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [723](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L723) |
+| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [800](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L800) |

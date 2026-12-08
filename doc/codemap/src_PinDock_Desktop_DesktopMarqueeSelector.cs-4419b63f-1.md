@@ -4,35 +4,38 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs) · page 1/1
 
-Source SHA-256: b6d999b83aecbcd3756ae1ee43ca9178fa3491f9e76240fd2cf19f26bdce2c10
+Source SHA-256: 87ba9c5f575f0d23c75dad778c5c1f48427e0d93c0e67f98192da5207f634919
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock.Desktop | file_scoped_namespace_declaration |  | [9](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L9) |
 | IDesktopSelectableIcon | interface_declaration | PinDock.Desktop | [14](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L14) |
 | GetPixelBounds | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [16](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L16) |
-| IsMarqueeSelected | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [17](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L17) |
-| IsPositionLocked | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [18](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L18) |
-| SetMarqueeSelected | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [19](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L19) |
-| BeginGroupDrag | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [20](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L20) |
-| ApplyGroupDragOffset | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [21](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L21) |
-| CommitGroupDragPosition | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [22](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L22) |
-| DesktopMarqueeSelector | class_declaration | PinDock.Desktop | [32](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L32) |
-| DesktopMarqueeSelector | constructor_declaration | PinDock.Desktop::DesktopMarqueeSelector | [52](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L52) |
-| SetEnabled | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [59](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L59) |
-| RectsIntersect | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [79](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L79) |
-| BuildSelectionRect | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [85](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L85) |
-| OnPollTick | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [94](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L94) |
-| EnsureMarqueeWindow | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [161](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L161) |
-| HideMarquee | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [207](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L207) |
-| IsEmptyDesktopWallpaperPoint | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [214](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L214) |
-| GetWindowClassName | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [233](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L233) |
-| IsKeyDown | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [240](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L240) |
-| Dispose | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [242](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L242) |
-| NativePoint | struct_declaration | PinDock.Desktop::DesktopMarqueeSelector | [256](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L256) |
-| GetAsyncKeyState | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [263](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L263) |
-| WindowFromPoint | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [266](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L266) |
-| GetClassName | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [269](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L269) |
-| GetAncestor | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [272](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L272) |
-| GetWindowLong | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [275](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L275) |
-| SetWindowLong | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [278](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L278) |
+| SortDisplayName | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [17](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L17) |
+| SortItemCount | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [18](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L18) |
+| IsMarqueeSelected | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [19](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L19) |
+| IsPositionLocked | property_declaration | PinDock.Desktop::IDesktopSelectableIcon | [20](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L20) |
+| SetMarqueeSelected | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [21](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L21) |
+| BeginGroupDrag | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [22](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L22) |
+| ApplyGroupDragOffset | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [23](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L23) |
+| CommitGroupDragPosition | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [24](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L24) |
+| MoveAndCommitPosition | method_declaration | PinDock.Desktop::IDesktopSelectableIcon | [25](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L25) |
+| DesktopMarqueeSelector | class_declaration | PinDock.Desktop | [35](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L35) |
+| DesktopMarqueeSelector | constructor_declaration | PinDock.Desktop::DesktopMarqueeSelector | [55](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L55) |
+| SetEnabled | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [62](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L62) |
+| RectsIntersect | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [82](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L82) |
+| BuildSelectionRect | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [88](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L88) |
+| OnPollTick | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [97](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L97) |
+| EnsureMarqueeWindow | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [170](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L170) |
+| HideMarquee | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [216](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L216) |
+| IsEmptyDesktopWallpaperPoint | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [223](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L223) |
+| GetWindowClassName | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [242](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L242) |
+| IsKeyDown | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [249](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L249) |
+| Dispose | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [251](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L251) |
+| NativePoint | struct_declaration | PinDock.Desktop::DesktopMarqueeSelector | [265](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L265) |
+| GetAsyncKeyState | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [272](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L272) |
+| WindowFromPoint | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [275](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L275) |
+| GetClassName | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [278](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L278) |
+| GetAncestor | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [281](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L281) |
+| GetWindowLong | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [284](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L284) |
+| SetWindowLong | method_declaration | PinDock.Desktop::DesktopMarqueeSelector | [287](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs#L287) |

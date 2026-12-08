@@ -33,6 +33,8 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
     private ScreenRect groupDragOrigin;
 
     public DetachedDesktopItem Item { get; }
+    public string SortDisplayName => string.IsNullOrWhiteSpace(LabelText.Text) ? Item.Name : LabelText.Text;
+    public int SortItemCount => 0;
     public bool IsMarqueeSelected => marqueeSelected;
     public bool IsPositionLocked => false;
     public ScreenRect GetPixelBounds() => NativeWindow.GetPixelBounds(this);
@@ -54,8 +56,13 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
         var bounds = NativeWindow.GetPixelBounds(this);
         var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
             this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
-        Item.X = rx;
-        Item.Y = ry;
+        MoveAndCommitPosition(rx, ry);
+    }
+
+    public void MoveAndCommitPosition(double x, double y)
+    {
+        Item.X = Math.Round(x);
+        Item.Y = Math.Round(y);
         ApplyPosition();
     }
 
@@ -269,6 +276,9 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
     private void TileBorder_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        if (manager.TryShowMultiSelectionContextMenu(this, TileBorder))
+            return;
+
         var menu = new ContextMenu();
 
         var miOpen = new MenuItem { Header = T("打开", "Open") };

@@ -612,6 +612,114 @@ public static class DesktopOrganizerService
         return false;
     }
 
+    /// <summary>
+    /// 将一组多选的桌面图标按指定排列模式（靠右 / 靠上居中 / 靠左 / 横向一行 / 纵向一列）批量计算无重叠目标位置。
+    /// 自动避开 PinDock 安全禁区与未选中的其他桌面图标。
+    /// </summary>
+    public static List<(double X, double Y)> ComputeSelectionArrangement(
+        IReadOnlyList<ScreenRect> selectedBounds,
+        DesktopSelectionAlignMode mode,
+        ScreenRect safeWorkArea,
+        IReadOnlyList<ScreenRect> unselectedOccupiedRects,
+        bool reserveLeftSystemColumn = false,
+        double dpiScaleX = 1.0,
+        double dpiScaleY = 1.0)
+    {
+        var results = new List<(double X, double Y)>(selectedBounds.Count);
+        if (selectedBounds.Count == 0)
+            return results;
+
+        double sx = Math.Max(0.75, dpiScaleX);
+        double sy = Math.Max(0.75, dpiScaleY);
+        double stepX = Math.Round(102 * sx);
+        double stepY = Math.Round(114 * sy);
+        double cellW = Math.Round(94 * sx);
+
+        var occupied = new List<ScreenRect>(unselectedOccupiedRects.Count + selectedBounds.Count);
+        occupied.AddRange(unselectedOccupiedRects);
+
+        if (mode is DesktopSelectionAlignMode.DockRight or DesktopSelectionAlignMode.DockTop or DesktopSelectionAlignMode.DockLeft)
+        {
+            var anchor = mode switch
+            {
+                DesktopSelectionAlignMode.DockTop => DesktopFolderAnchor.Top,
+                DesktopSelectionAlignMode.DockLeft => DesktopFolderAnchor.Left,
+                _ => DesktopFolderAnchor.Right
+            };
+
+            for (int i = 0; i < selectedBounds.Count; i++)
+            {
+                var b = selectedBounds[i];
+                double w = b.Width > 0 ? b.Width : cellW;
+                double h = b.Height > 0 ? b.Height : Math.Round(108 * sy);
+                var (slotX, slotY) = ComputeAnchoredFolderSlot(
+                    safeWorkArea, anchor, i, selectedBounds.Count, reserveLeftSystemColumn, sx, sy);
+                double desiredX = slotX + Math.Round((cellW - w) / 2.0);
+                var (rx, ry) = ResolveNonOverlappingPosition(desiredX, slotY, w, h, safeWorkArea, occupied, sx, sy);
+                results.Add((rx, ry));
+                occupied.Add(new ScreenRect(rx, ry, w, h));
+            }
+
+            return results;
+        }
+
+        if (mode == DesktopSelectionAlignMode.HorizontalRow)
+        {
+            double startX = selectedBounds.Min(b => b.X);
+            double rowY = Math.Round(selectedBounds.Average(b => b.Y));
+            double curX = startX;
+            double curY = rowY;
+            double maxRight = safeWorkArea.X + safeWorkArea.Width - 4;
+
+            for (int i = 0; i < selectedBounds.Count; i++)
+            {
+                var b = selectedBounds[i];
+                double w = b.Width > 0 ? b.Width : cellW;
+                double h = b.Height > 0 ? b.Height : Math.Round(108 * sy);
+                if (i > 0 && curX + w > maxRight)
+                {
+                    curX = safeWorkArea.X + Math.Round(16 * sx);
+                    curY += stepY;
+                }
+                var (rx, ry) = ResolveNonOverlappingPosition(curX, curY, w, h, safeWorkArea, occupied, sx, sy);
+                results.Add((rx, ry));
+                occupied.Add(new ScreenRect(rx, ry, w, h));
+                curX = rx + Math.Max(w + Math.Round(10 * sx), stepX);
+                curY = ry;
+            }
+
+            return results;
+        }
+
+        // VerticalColumn
+        {
+            double colX = Math.Round(selectedBounds.Average(b => b.X));
+            double startY = selectedBounds.Min(b => b.Y);
+            double curX = colX;
+            double curY = startY;
+            double maxBottom = safeWorkArea.Y + safeWorkArea.Height - 4;
+
+            for (int i = 0; i < selectedBounds.Count; i++)
+            {
+                var b = selectedBounds[i];
+                double w = b.Width > 0 ? b.Width : cellW;
+                double h = b.Height > 0 ? b.Height : Math.Round(108 * sy);
+                if (i > 0 && curY + h > maxBottom)
+                {
+                    curX += stepX;
+                    curY = safeWorkArea.Y + Math.Round(16 * sy);
+                }
+                var (rx, ry) = ResolveNonOverlappingPosition(curX, curY, w, h, safeWorkArea, occupied, sx, sy);
+                results.Add((rx, ry));
+                occupied.Add(new ScreenRect(rx, ry, w, h));
+                curX = rx;
+                curY = ry + Math.Max(h + Math.Round(10 * sy), stepY);
+            }
+
+            return results;
+        }
+    }
+
     public static List<DesktopBoxConfig> CreateCategoryBoxes(
         DesktopOrganizePreview preview,
         ScreenRect workArea,

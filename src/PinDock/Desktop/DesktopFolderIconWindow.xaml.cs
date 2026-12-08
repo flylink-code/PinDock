@@ -38,6 +38,8 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     private int renderGeneration;
 
     public DesktopBoxConfig Config { get; }
+    public string SortDisplayName => string.IsNullOrWhiteSpace(Config.Title) ? GetDefaultTitle() : Config.Title;
+    public int SortItemCount => int.TryParse(TxtCount.Text, out int c) ? c : 0;
     public bool IsMarqueeSelected => marqueeSelected;
     public bool IsPositionLocked => Config.Locked;
     public ScreenRect GetPixelBounds() => NativeWindow.GetPixelBounds(this);
@@ -97,11 +99,17 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
         var bounds = NativeWindow.GetPixelBounds(this);
         var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
             this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
+        MoveAndCommitPosition(rx, ry);
+    }
+
+    public void MoveAndCommitPosition(double x, double y)
+    {
+        var bounds = NativeWindow.GetPixelBounds(this);
         var monitors = MonitorQuery.All();
-        var hitMon = monitors.FirstOrDefault(m => m.Bounds.Contains(rx + bounds.Width / 2, ry + bounds.Height / 2))
+        var hitMon = monitors.FirstOrDefault(m => m.Bounds.Contains(x + bounds.Width / 2, y + bounds.Height / 2))
                      ?? monitors.FirstOrDefault(m => m.IsPrimary);
-        Config.IconX = rx;
-        Config.IconY = ry;
+        Config.IconX = Math.Round(x);
+        Config.IconY = Math.Round(y);
         Config.MonitorDeviceName = hitMon?.DeviceName;
         ApplyPositionFromConfig();
     }
@@ -356,6 +364,9 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     private void TileBorder_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        if (manager.TryShowMultiSelectionContextMenu(this, TileBorder))
+            return;
+
         var menu = new ContextMenu();
 
         var miExpand = new MenuItem { Header = T("展开查看应用", "Open folder") };

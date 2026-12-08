@@ -36,6 +36,7 @@ public sealed class DesktopBoxManager : IDisposable
     private bool disposed;
 
     public DesktopWorkspaceData Workspace { get; }
+    public bool IsContextMenuOpen { get; private set; }
     public DesktopFolderAnchor EffectiveFolderAnchor =>
         DesktopOrganizerService.ResolveEffectiveFolderAnchor(Workspace.FolderAnchor, controller.Data.Settings.DockEdge);
     public event Action? StateChanged;
@@ -713,6 +714,242 @@ public sealed class DesktopBoxManager : IDisposable
             box.MonitorDeviceName = monitor.DeviceName;
             if (openFolderIconWindows.TryGetValue(box.Id, out var iconWin))
                 iconWin.ApplyPositionFromConfig();
+        }
+
+        Save();
+        NotifyStateChanged();
+    }
+
+    public bool TryShowMultiSelectionContextMenu(IDesktopSelectableIcon clickedIcon, FrameworkElement placementTarget)
+    {
+        if (!clickedIcon.IsMarqueeSelected)
+        {
+            ClearMarqueeSelection();
+            return false;
+        }
+
+        var selected = AllSelectableIcons().Where(i => i.IsMarqueeSelected).ToList();
+        if (selected.Count < 2)
+            return false;
+
+        bool isEn = controller.Data.Settings.IsEnglish;
+        var dockEdge = controller.Data.Settings.DockEdge;
+        var selectedFolders = selected.OfType<DesktopFolderIconWindow>().ToList();
+        var selectedDetached = selected.OfType<DesktopDetachedIconWindow>().ToList();
+        bool coversAllVisibleFolders = openFolderIconWindows.Count > 0 &&
+                                       selectedFolders.Count == openFolderIconWindows.Count &&
+                                       selected.Count == selectedFolders.Count;
+
+        var menu = new ContextMenu();
+        menu.Opened += (_, _) => IsContextMenuOpen = true;
+        menu.Closed += (_, _) => IsContextMenuOpen = false;
+
+        menu.Items.Add(new MenuItem
+        {
+            Header = isEn ? $"{selected.Count} items selected" : $"已选中 {selected.Count} 项",
+            IsEnabled = false
+        });
+        menu.Items.Add(new Separator());
+
+        void AddDockItem(DesktopFolderAnchor anchor, DesktopSelectionAlignMode alignMode, string zh, string en)
+        {
+            bool occupied = DesktopOrganizerService.IsAnchorOccupiedByDock(anchor, dockEdge);
+            string suffix = occupied ? (isEn ? " (Used by PinDock)" : "（PinDock 已占用）") : "";
+            var item = new MenuItem
+            {
+                Header = (isEn ? en : zh) + suffix,
+                IsChecked = coversAllVisibleFolders && Workspace.FolderAnchor == anchor,
+                IsEnabled = !occupied
+            };
+            item.Click += (_, _) =>
+            {
+                if (coversAllVisibleFolders)
+                    SetFolderAnchor(anchor);
+                else
+                    ArrangeSelectedIcons(selected, alignMode);
+            };
+            menu.Items.Add(item);
+        }
+
+        AddDockItem(DesktopFolderAnchor.Right, DesktopSelectionAlignMode.DockRight, "靠右排列（停靠右侧）", "Dock on Right Edge");
+        AddDockItem(DesktopFolderAnchor.Top, DesktopSelectionAlignMode.DockTop, "靠上排列（顶部居中）", "Dock Centered at Top");
+        AddDockItem(DesktopFolderAnchor.Left, DesktopSelectionAlignMode.DockLeft, "靠左排列（左侧独立列）", "Dock on Left Edge");
+
+        if (coversAllVisibleFolders)
+        {
+            var miFree = new MenuItem
+            {
+                Header = isEn ? "Free Placement (No Auto-Arrange)" : "自由摆放（不自动重排）",
+                IsChecked = Workspace.FolderAnchor == DesktopFolderAnchor.Free
+            };
+            miFree.Click += (_, _) => SetFolderAnchor(DesktopFolderAnchor.Free);
+            menu.Items.Add(miFree);
+        }
+
+        menu.Items.Add(new Separator());
+
+        var miRow = new MenuItem { Header = isEn ? "Align in Horizontal Row" : "横向整齐排成一行" };
+        miRow.Click += (_, _) => ArrangeSelectedIcons(selected, DesktopSelectionAlignMode.HorizontalRow);
+        menu.Items.Add(miRow);
+
+        var miCol = new MenuItem { Header = isEn ? "Align in Vertical Column" : "纵向整齐排成一列" };
+        miCol.Click += (_, _) => ArrangeSelectedIcons(selected, DesktopSelectionAlignMode.VerticalColumn);
+        menu.Items.Add(miCol);
+
+        menu.Items.Add(new Separator());
+
+        var miSortName = new MenuItem { Header = isEn ? "Sort Selected: Name (A → Z)" : "排序：按名称 (A → Z)" };
+        miSortName.Click += (_, _) => SortSelectedIcons(selected, DesktopIconSortMode.NameAsc);
+        menu.Items.Add(miSortName);
+
+        if (selectedFolders.Count > 0)
+        {
+            var miSortCount = new MenuItem { Header = isEn ? "Sort Selected: App Count" : "排序：按应用数量（多 → 少）" };
+            miSortCount.Click += (_, _) => SortSelectedIcons(selected, DesktopIconSortMode.ItemCountDesc);
+            menu.Items.Add(miSortCount);
+        }
+
+        if (selectedDetached.Count > 0 || selectedFolders.Count > 0)
+            menu.Items.Add(new Separator());
+
+        if (selectedDetached.Count > 0)
+        {
+            var miReattach = new MenuItem
+            {
+                Header = isEn
+                    ? $"Return {selectedDetached.Count} item(s) to organizer"
+                    : $"将所选 {selectedDetached.Count} 项重新纳入整理分类"
+            };
+            miReattach.Click += (_, _) =>
+            {
+                foreach (var det in selectedDetached)
+                    ReattachItemToOrganizer(det.Item.Path);
+            };
+            menu.Items.Add(miReattach);
+        }
+
+        if (selectedFolders.Count > 0)
+        {
+            bool allLocked = selectedFolders.All(f => f.Config.Locked);
+            var miToggleLock = new MenuItem
+            {
+                Header = allLocked
+                    ? (isEn ? "Unlock Selected Folder Positions" : "解锁所选文件夹位置")
+                    : (isEn ? "Lock Selected Folder Positions" : "锁定所选文件夹位置")
+            };
+            miToggleLock.Click += (_, _) =>
+            {
+                bool nextLocked = !allLocked;
+                foreach (var folder in selectedFolders)
+                    folder.Config.Locked = nextLocked;
+                Save();
+                NotifyStateChanged();
+            };
+            menu.Items.Add(miToggleLock);
+        }
+
+        menu.Items.Add(new Separator());
+
+        var miClear = new MenuItem { Header = isEn ? "Clear Selection" : "取消多选" };
+        miClear.Click += (_, _) => ClearMarqueeSelection();
+        menu.Items.Add(miClear);
+
+        menu.PlacementTarget = placementTarget;
+        menu.IsOpen = true;
+        return true;
+    }
+
+    public void ArrangeSelectedIcons(IReadOnlyList<IDesktopSelectableIcon> selected, DesktopSelectionAlignMode mode)
+    {
+        var movable = selected.Where(i => !i.IsPositionLocked).ToList();
+        if (movable.Count == 0)
+            return;
+
+        var ordered = (mode is DesktopSelectionAlignMode.DockTop or DesktopSelectionAlignMode.HorizontalRow
+            ? movable.OrderBy(i => i.GetPixelBounds().X).ThenBy(i => i.GetPixelBounds().Y)
+            : movable.OrderBy(i => i.GetPixelBounds().Y).ThenBy(i => i.GetPixelBounds().X)).ToList();
+
+        var movableSet = new HashSet<IDesktopSelectableIcon>(ordered);
+        var unselectedOccupied = AllSelectableIcons()
+            .Where(i => !movableSet.Contains(i))
+            .Select(i => i.GetPixelBounds())
+            .Where(r => r.Width > 0 && r.Height > 0)
+            .ToList();
+
+        var monitor = MonitorQuery.Resolve(controller.Data.Settings);
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
+            monitor.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+        bool reserveLeftSys = mode == DesktopSelectionAlignMode.DockLeft &&
+                              openSystemIconWindows.Values.Any(s => !movableSet.Contains(s));
+
+        var slots = DesktopOrganizerService.ComputeSelectionArrangement(
+            ordered.Select(i => i.GetPixelBounds()).ToList(),
+            mode,
+            safeWork,
+            unselectedOccupied,
+            reserveLeftSys,
+            dpiX,
+            dpiY);
+
+        for (int i = 0; i < ordered.Count && i < slots.Count; i++)
+            ordered[i].MoveAndCommitPosition(slots[i].X, slots[i].Y);
+
+        Save();
+        NotifyStateChanged();
+    }
+
+    public void SortSelectedIcons(IReadOnlyList<IDesktopSelectableIcon> selected, DesktopIconSortMode sortMode)
+    {
+        if (openFolderIconWindows.Count > 0 &&
+            selected.Count == openFolderIconWindows.Count &&
+            selected.All(i => i is DesktopFolderIconWindow))
+        {
+            ArrangeAllDesktopIcons(sortMode, arrangeSystemIcons: false);
+            return;
+        }
+
+        var movable = selected.Where(i => !i.IsPositionLocked).ToList();
+        if (movable.Count < 2)
+            return;
+
+        var currentBounds = movable.Select(i => i.GetPixelBounds()).ToList();
+        double spanX = currentBounds.Max(b => b.X) - currentBounds.Min(b => b.X);
+        double spanY = currentBounds.Max(b => b.Y) - currentBounds.Min(b => b.Y);
+
+        var targetSlots = (spanX >= spanY
+            ? currentBounds.OrderBy(b => Math.Round(b.Y / 48.0)).ThenBy(b => b.X)
+            : currentBounds.OrderBy(b => Math.Round(b.X / 48.0)).ThenBy(b => b.Y)).ToList();
+
+        var sortedIcons = (sortMode switch
+        {
+            DesktopIconSortMode.NameDesc => movable.OrderByDescending(i => i.SortDisplayName, StringComparer.CurrentCultureIgnoreCase),
+            DesktopIconSortMode.ItemCountDesc => movable.OrderByDescending(i => i.SortItemCount)
+                .ThenBy(i => i.SortDisplayName, StringComparer.CurrentCultureIgnoreCase),
+            _ => movable.OrderBy(i => i.SortDisplayName, StringComparer.CurrentCultureIgnoreCase)
+        }).ToList();
+
+        var movableSet = new HashSet<IDesktopSelectableIcon>(sortedIcons);
+        var occupied = AllSelectableIcons()
+            .Where(i => !movableSet.Contains(i))
+            .Select(i => i.GetPixelBounds())
+            .Where(r => r.Width > 0 && r.Height > 0)
+            .ToList();
+
+        var monitor = MonitorQuery.Resolve(controller.Data.Settings);
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
+            monitor.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+
+        for (int i = 0; i < sortedIcons.Count && i < targetSlots.Count; i++)
+        {
+            var icon = sortedIcons[i];
+            var cur = icon.GetPixelBounds();
+            var slot = targetSlots[i];
+            var (rx, ry) = DesktopOrganizerService.ResolveNonOverlappingPosition(
+                slot.X, slot.Y, cur.Width, cur.Height, safeWork, occupied, dpiX, dpiY);
+            icon.MoveAndCommitPosition(rx, ry);
+            occupied.Add(new ScreenRect(rx, ry, cur.Width, cur.Height));
         }
 
         Save();

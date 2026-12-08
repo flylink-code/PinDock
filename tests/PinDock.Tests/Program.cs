@@ -360,8 +360,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.17")
-        throw new Exception($"Expected version 0.1.17, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.18")
+        throw new Exception($"Expected version 0.1.18, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -936,6 +936,30 @@ try
         desiredX: 200, desiredY: 300, itemWidth: 84, itemHeight: 94, safeWorkArea: work, occupiedRects: occupiedIcons);
     if (exactX != 200 || exactY != 300)
         throw new Exception("ResolveNonOverlappingPosition must preserve non-overlapping desired coordinates");
+
+    // 多选图标一键靠右/靠上/横向/纵向排列与避让未选图标测试
+    var multiSelected = new List<ScreenRect>
+    {
+        new(180, 260, 94, 108),
+        new(420, 310, 94, 108),
+        new(660, 220, 94, 108)
+    };
+    var rightArranged = DesktopOrganizerService.ComputeSelectionArrangement(
+        multiSelected, DesktopSelectionAlignMode.DockRight, work, unselectedOccupiedRects: occupiedIcons);
+    if (rightArranged.Count != 3 || rightArranged.Any(p => p.X < work.X + work.Width - 150))
+        throw new Exception("ComputeSelectionArrangement DockRight failed");
+    var topArranged = DesktopOrganizerService.ComputeSelectionArrangement(
+        multiSelected, DesktopSelectionAlignMode.DockTop, work, unselectedOccupiedRects: []);
+    if (topArranged.Count != 3 || topArranged[0].Y != topArranged[1].Y || topArranged[1].X <= topArranged[0].X)
+        throw new Exception("ComputeSelectionArrangement DockTop must align horizontally");
+    var rowArranged = DesktopOrganizerService.ComputeSelectionArrangement(
+        multiSelected, DesktopSelectionAlignMode.HorizontalRow, work, unselectedOccupiedRects: occupiedIcons);
+    if (rowArranged.Count != 3 || rowArranged[0].Y != rowArranged[1].Y || rowArranged[1].X <= rowArranged[0].X)
+        throw new Exception("ComputeSelectionArrangement HorizontalRow failed");
+    var colArranged = DesktopOrganizerService.ComputeSelectionArrangement(
+        multiSelected, DesktopSelectionAlignMode.VerticalColumn, work, unselectedOccupiedRects: []);
+    if (colArranged.Count != 3 || colArranged[0].X != colArranged[1].X || colArranged[1].Y <= colArranged[0].Y)
+        throw new Exception("ComputeSelectionArrangement VerticalColumn failed");
 
     Console.WriteLine("PASS: round trip, duplicates, backup recovery, v1 migration, opacity, DockLayout, auto-hide logic, import/export, groups, custom group icons, dock separators, utility hide, startup/close, updater mirror, palettes, AppRecentService, DesktopOrganizer");
 }

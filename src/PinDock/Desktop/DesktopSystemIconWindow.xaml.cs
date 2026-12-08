@@ -38,6 +38,8 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     private bool? lastRecycleHasItems;
 
     public SystemDesktopIconKind Kind { get; }
+    public string SortDisplayName => string.IsNullOrWhiteSpace(LabelText.Text) ? Kind.ToString() : LabelText.Text;
+    public int SortItemCount => 0;
     public bool IsMarqueeSelected => marqueeSelected;
     public bool IsPositionLocked => false;
     public ScreenRect GetPixelBounds() => NativeWindow.GetPixelBounds(this);
@@ -59,10 +61,15 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
         var bounds = NativeWindow.GetPixelBounds(this);
         var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
             this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
+        MoveAndCommitPosition(rx, ry);
+    }
+
+    public void MoveAndCommitPosition(double x, double y)
+    {
         manager.Workspace.SystemIconPositions[Kind] = new DesktopIconPosition
         {
-            X = rx,
-            Y = ry
+            X = Math.Round(x),
+            Y = Math.Round(y)
         };
         ApplyPosition();
     }
@@ -316,6 +323,9 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     private void TileBorder_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
+        if (manager.TryShowMultiSelectionContextMenu(this, TileBorder))
+            return;
+
         var menu = new ContextMenu();
 
         var miOpen = new MenuItem { Header = T("打开", "Open") };

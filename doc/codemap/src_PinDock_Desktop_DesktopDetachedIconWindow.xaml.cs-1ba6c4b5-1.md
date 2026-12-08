@@ -4,35 +4,38 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 77d11249900b32eb2bad2ae7cf0e8760242b270308acf37457a5731a8829d495
+Source SHA-256: e7a859ba38d11691ccb2a0c0d542e5c815d47ed8fd7a2ec63a8016d561c2634c
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock.Desktop | file_scoped_namespace_declaration |  | [9](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L9) |
 | DesktopDetachedIconWindow | class_declaration | PinDock.Desktop | [14](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L14) |
 | Item | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [35](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L35) |
-| IsMarqueeSelected | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [36](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L36) |
-| IsPositionLocked | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [37](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L37) |
-| GetPixelBounds | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [38](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L38) |
-| SetMarqueeSelected | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [40](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L40) |
-| BeginGroupDrag | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [47](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L47) |
-| ApplyGroupDragOffset | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [49](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L49) |
-| CommitGroupDragPosition | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [52](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L52) |
-| UpdateTileHighlight | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [62](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L62) |
-| DesktopDetachedIconWindow | constructor_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [86](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L86) |
-| OnSourceInitialized | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [99](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L99) |
-| OnWindowClosed | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [109](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L109) |
-| RefreshVisual | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [116](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L116) |
-| LoadIconAsync | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [125](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L125) |
-| ApplyPosition | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [139](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L139) |
-| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [157](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L157) |
-| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [159](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L159) |
-| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [165](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L165) |
-| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [186](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L186) |
-| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [225](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L225) |
-| FinishDrag | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [234](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L234) |
-| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [269](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L269) |
-| RecycleWithConfirm | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [312](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L312) |
-| LaunchTarget | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [329](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L329) |
-| T | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [345](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L345) |
-| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [347](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L347) |
+| SortDisplayName | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [36](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L36) |
+| SortItemCount | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [37](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L37) |
+| IsMarqueeSelected | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [38](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L38) |
+| IsPositionLocked | property_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [39](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L39) |
+| GetPixelBounds | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [40](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L40) |
+| SetMarqueeSelected | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [42](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L42) |
+| BeginGroupDrag | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [49](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L49) |
+| ApplyGroupDragOffset | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [51](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L51) |
+| CommitGroupDragPosition | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [54](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L54) |
+| MoveAndCommitPosition | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [62](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L62) |
+| UpdateTileHighlight | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [69](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L69) |
+| DesktopDetachedIconWindow | constructor_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [93](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L93) |
+| OnSourceInitialized | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [106](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L106) |
+| OnWindowClosed | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [116](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L116) |
+| RefreshVisual | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [123](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L123) |
+| LoadIconAsync | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [132](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L132) |
+| ApplyPosition | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [146](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L146) |
+| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [164](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L164) |
+| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [166](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L166) |
+| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [172](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L172) |
+| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [193](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L193) |
+| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [232](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L232) |
+| FinishDrag | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [241](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L241) |
+| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [276](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L276) |
+| RecycleWithConfirm | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [322](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L322) |
+| LaunchTarget | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [339](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L339) |
+| T | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [355](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L355) |
+| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopDetachedIconWindow | [357](../../src/PinDock/Desktop/DesktopDetachedIconWindow.xaml.cs#L357) |

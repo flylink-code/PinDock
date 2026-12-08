@@ -59,6 +59,15 @@ public enum DesktopFolderAnchor
     Free
 }
 
+public enum DesktopSelectionAlignMode
+{
+    DockRight,
+    DockTop,
+    DockLeft,
+    HorizontalRow,
+    VerticalColumn
+}
+
 public sealed class DetachedDesktopItem
 {
     public string Path { get; set; } = "";

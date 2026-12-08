@@ -14,12 +14,15 @@ namespace PinDock.Desktop;
 public interface IDesktopSelectableIcon
 {
     ScreenRect GetPixelBounds();
+    string SortDisplayName { get; }
+    int SortItemCount { get; }
     bool IsMarqueeSelected { get; }
     bool IsPositionLocked { get; }
     void SetMarqueeSelected(bool selected);
     void BeginGroupDrag();
     void ApplyGroupDragOffset(int dx, int dy);
     void CommitGroupDragPosition(IReadOnlySet<IDesktopSelectableIcon>? ignoreOverlapIcons = null);
+    void MoveAndCommitPosition(double x, double y);
 }
 
 /// <summary>
@@ -104,6 +107,12 @@ public sealed class DesktopMarqueeSelector : IDisposable
 
         if (leftDown && !wasLeftDown)
         {
+            if (manager.IsContextMenuOpen)
+            {
+                wasLeftDown = leftDown;
+                return;
+            }
+
             if (AutoHideController.TryGetCursorPoint(out var pt))
             {
                 if (IsEmptyDesktopWallpaperPoint(pt))
