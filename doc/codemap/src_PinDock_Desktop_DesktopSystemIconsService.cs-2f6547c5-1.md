@@ -4,43 +4,59 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopSystemIconsService.cs) · page 1/1
 
-Source SHA-256: a6b61935b62406c1503bef109e2b7b12c43a4faf3dbd529870bb1be99697d669
+Source SHA-256: 20ee4433d2242bed8b111e732104f821c58af9b73e5d021128a721555dfc9f85
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
-| PinDock.Desktop | file_scoped_namespace_declaration |  | [10](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L10) |
-| SystemDesktopIconDescriptor | record_declaration | PinDock.Desktop | [12](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L12) |
-| DesktopSystemIconsService | class_declaration | PinDock.Desktop | [25](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L25) |
-| GetDescriptor | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [36](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L36) |
-| GetDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [39](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L39) |
-| LoadSystemIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [64](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L64) |
-| QueryRecycleBinItemCount | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [97](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L97) |
-| EmptyRecycleBin | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [104](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L104) |
-| Launch | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [109](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L109) |
-| OpenSystemProperties | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [116](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L116) |
-| TryReadNativeSystemIconPositions | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [125](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L125) |
-| GetDefaultPosition | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [220](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L220) |
-| BuildSystemIconNameLookup | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [238](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L238) |
-| TryParseDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [255](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L255) |
-| StructToBytes | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [261](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L261) |
-| BytesToStruct | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [278](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L278) |
-| ShFileInfo | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [311](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L311) |
-| ShQueryRbInfo | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [323](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L323) |
-| LvItemW | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [331](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L331) |
-| NativePoint | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [351](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L351) |
-| Rect | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [358](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L358) |
-| SHParseDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [364](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L364) |
-| SHGetFileInfo | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [367](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L367) |
-| SHQueryRecycleBin | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [370](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L370) |
-| SHEmptyRecycleBin | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [373](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L373) |
-| CoTaskMemFree | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [376](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L376) |
-| DestroyIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [379](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L379) |
-| SendMessage | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [383](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L383) |
-| GetWindowThreadProcessId | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [386](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L386) |
-| GetWindowRect | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [389](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L389) |
-| OpenProcess | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [393](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L393) |
-| CloseHandle | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [396](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L396) |
-| VirtualAllocEx | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [400](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L400) |
-| VirtualFreeEx | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [403](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L403) |
-| WriteProcessMemory | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [407](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L407) |
-| ReadProcessMemory | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [411](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L411) |
+| PinDock.Desktop | file_scoped_namespace_declaration |  | [13](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L13) |
+| SystemDesktopIconDescriptor | record_declaration | PinDock.Desktop | [15](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L15) |
+| DesktopSystemIconsService | class_declaration | PinDock.Desktop | [28](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L28) |
+| GetDescriptor | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [50](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L50) |
+| GetDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [53](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L53) |
+| LoadSystemIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [78](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L78) |
+| LoadRecycleBinIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [89](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L89) |
+| HasRecycleBinItems | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [107](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L107) |
+| HasRecycleBinItemsInDirectories | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [110](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L110) |
+| RegisterRecycleBinChangeNotification | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [131](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L131) |
+| AcknowledgeShellChangeNotification | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [158](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L158) |
+| UnregisterChangeNotification | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [165](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L165) |
+| LoadSystemIconFromShell | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [171](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L171) |
+| CreateFrozenBitmapFromHIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [198](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L198) |
+| ReadRecycleBinIconSpec | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [208](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L208) |
+| LoadIconFromLocation | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [222](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L222) |
+| GetCandidateRecycleBinDirectories | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [246](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L246) |
+| ResolveCurrentUserSid | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [289](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L289) |
+| EmptyRecycleBin | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [295](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L295) |
+| Launch | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [300](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L300) |
+| OpenSystemProperties | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [307](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L307) |
+| TryReadNativeSystemIconPositions | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [316](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L316) |
+| GetDefaultPosition | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [411](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L411) |
+| BuildSystemIconNameLookup | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [429](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L429) |
+| TryParseDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [446](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L446) |
+| StructToBytes | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [452](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L452) |
+| BytesToStruct | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [469](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L469) |
+| ShFileInfo | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [517](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L517) |
+| ShChangeNotifyEntry | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [529](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L529) |
+| LvItemW | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [537](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L537) |
+| NativePoint | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [557](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L557) |
+| Rect | struct_declaration | PinDock.Desktop::DesktopSystemIconsService | [564](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L564) |
+| SHParseDisplayName | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [570](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L570) |
+| SHGetFileInfo | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [573](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L573) |
+| SHEmptyRecycleBin | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [576](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L576) |
+| SHChangeNotifyRegister | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [579](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L579) |
+| SHChangeNotifyDeregister | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [588](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L588) |
+| SHChangeNotification_Lock | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [592](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L592) |
+| SHChangeNotification_Unlock | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [599](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L599) |
+| PathParseIconLocation | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [603](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L603) |
+| PrivateExtractIcons | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [606](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L606) |
+| CoTaskMemFree | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [617](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L617) |
+| DestroyIcon | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [620](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L620) |
+| SendMessage | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [624](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L624) |
+| GetWindowThreadProcessId | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [627](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L627) |
+| GetWindowRect | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [630](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L630) |
+| OpenProcess | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [634](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L634) |
+| CloseHandle | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [637](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L637) |
+| VirtualAllocEx | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [641](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L641) |
+| VirtualFreeEx | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [644](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L644) |
+| WriteProcessMemory | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [648](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L648) |
+| ReadProcessMemory | method_declaration | PinDock.Desktop::DesktopSystemIconsService | [652](../../src/PinDock/Desktop/DesktopSystemIconsService.cs#L652) |

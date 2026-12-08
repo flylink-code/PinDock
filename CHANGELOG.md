@@ -2,6 +2,16 @@
 
 All notable changes to **PinDock** will be documented in this file.
 
+## [0.1.15] - 2026-12-08
+
+### Fixed & Improved
+- **优化桌面「回收站」图标状态检测，彻底消除绿盾等加密/DLP 软件拦截刷屏**：
+  - 移除每 3 秒定时调用 `SHQueryRecycleBin` 的高频轮询（该系统 API 会在 `PinDock.exe` 进程内逐个打开所有磁盘 `$RECYCLE.BIN\<SID>\$I*` 元数据文件，因 `$I*` 保留原文件后缀如 `.py` / `.md` / `.txt` 而被加密软件拦截记录）。
+  - 改用只读目录项枚举（`HasRecycleBinItems`）检测是否存在 `$I*` 条目，不打开任何文件内容且命中首条即短路返回；同时直接按空/满状态从系统 `DefaultIcon` 注册表项提取回收站图标，避免触发 Shell 命名空间文件读取。
+  - 改由 Windows Shell 变更通知（`SHChangeNotifyRegister` + 250ms 防抖）驱动图标刷新，仅在回收站实际变化时更新状态，并在 Explorer 重启后自动重新绑定通知。
+
+---
+
 ## [0.1.14] - 2026-12-07
 
 ### Added

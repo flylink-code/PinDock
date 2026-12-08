@@ -33,8 +33,8 @@
 | [src/PinDock/Desktop/DesktopMarqueeSelector.cs](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs) | 28 | [1](src_PinDock_Desktop_DesktopMarqueeSelector.cs-4419b63f-1.md) |
 | [src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs](../../src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs) | 17 | [1](src_PinDock_Desktop_DesktopOrganizeDialog.xaml.cs-31d5eed8-1.md) |
 | [src/PinDock/Desktop/DesktopOrganizerService.cs](../../src/PinDock/Desktop/DesktopOrganizerService.cs) | 20 | [1](src_PinDock_Desktop_DesktopOrganizerService.cs-555a96df-1.md) |
-| [src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs) | 29 | [1](src_PinDock_Desktop_DesktopSystemIconWindow.xaml.cs-7879b43e-1.md) |
-| [src/PinDock/Desktop/DesktopSystemIconsService.cs](../../src/PinDock/Desktop/DesktopSystemIconsService.cs) | 36 | [1](src_PinDock_Desktop_DesktopSystemIconsService.cs-2f6547c5-1.md) |
+| [src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs) | 32 | [1](src_PinDock_Desktop_DesktopSystemIconWindow.xaml.cs-7879b43e-1.md) |
+| [src/PinDock/Desktop/DesktopSystemIconsService.cs](../../src/PinDock/Desktop/DesktopSystemIconsService.cs) | 52 | [1](src_PinDock_Desktop_DesktopSystemIconsService.cs-2f6547c5-1.md) |
 | [src/PinDock/DirectoryBrowserService.cs](../../src/PinDock/DirectoryBrowserService.cs) | 16 | [1](src_PinDock_DirectoryBrowserService.cs-95816456-1.md) |
 | [src/PinDock/DockLayout.cs](../../src/PinDock/DockLayout.cs) | 10 | [1](src_PinDock_DockLayout.cs-fd425178-1.md) |
 | [src/PinDock/DockWindow.xaml.cs](../../src/PinDock/DockWindow.xaml.cs) | 66 | [1](src_PinDock_DockWindow.xaml.cs-dbd6ee70-1.md) |

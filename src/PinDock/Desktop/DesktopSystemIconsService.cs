@@ -1,7 +1,10 @@
+using Microsoft.Win32;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -24,6 +27,17 @@ public sealed record SystemDesktopIconDescriptor(
 /// </summary>
 public static class DesktopSystemIconsService
 {
+    private const string RecycleBinClsid = "{645FF040-5081-101B-9F08-00AA002F954E}";
+    private const string RecycleBinUserDefaultIconSubKey = $@"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{RecycleBinClsid}\DefaultIcon";
+    private const string RecycleBinClassesDefaultIconSubKey = $@"CLSID\{RecycleBinClsid}\DefaultIcon";
+
+    private static readonly string? CurrentUserSid = ResolveCurrentUserSid();
+    private static readonly EnumerationOptions RecycleBinEnumOptions = new()
+    {
+        AttributesToSkip = FileAttributes.None,
+        IgnoreInaccessible = true
+    };
+
     public static readonly IReadOnlyList<SystemDesktopIconDescriptor> AllDescriptors =
     [
         new(SystemDesktopIconKind.ThisPc, "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "shell:MyComputerFolder", "此电脑", "This PC"),
@@ -63,7 +77,99 @@ public static class DesktopSystemIconsService
 
     public static ImageSource? LoadSystemIcon(SystemDesktopIconKind kind)
     {
-        var desc = GetDescriptor(kind);
+        if (kind == SystemDesktopIconKind.RecycleBin)
+            return LoadRecycleBinIcon(HasRecycleBinItems());
+
+        return LoadSystemIconFromShell(GetDescriptor(kind));
+    }
+
+    /// <summary>
+    /// 按回收站空/满状态直接从系统 DefaultIcon 注册表项提取图标，避免触发 Shell 对 $RECYCLE.BIN 的枚举或文件读取。
+    /// </summary>
+    public static ImageSource? LoadRecycleBinIcon(bool hasItems)
+    {
+        string valueName = hasItems ? "Full" : "Empty";
+        string? iconSpec = ReadRecycleBinIconSpec(valueName);
+        if (!string.IsNullOrWhiteSpace(iconSpec))
+        {
+            var icon = LoadIconFromLocation(iconSpec, 48);
+            if (icon is not null)
+                return icon;
+        }
+
+        return LoadSystemIconFromShell(GetDescriptor(SystemDesktopIconKind.RecycleBin));
+    }
+
+    /// <summary>
+    /// 仅通过只读目录项枚举检查各本地固定磁盘 $RECYCLE.BIN 中是否存在 $I* 元数据条目：
+    /// 不打开任何 $I* 文件内容，避免触发绿盾等加密/DLP 驱动对受控扩展名（.py/.md/.txt 等）的文件打开拦截。
+    /// </summary>
+    public static bool HasRecycleBinItems() =>
+        HasRecycleBinItemsInDirectories(GetCandidateRecycleBinDirectories());
+
+    public static bool HasRecycleBinItemsInDirectories(IEnumerable<string> directories)
+    {
+        foreach (string dir in directories)
+        {
+            if (!Directory.Exists(dir))
+                continue;
+
+            try
+            {
+                using var enumerator = Directory.EnumerateFiles(dir, "$I*", RecycleBinEnumOptions).GetEnumerator();
+                if (enumerator.MoveNext())
+                    return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
+        return false;
+    }
+
+    public static uint RegisterRecycleBinChangeNotification(IntPtr hwnd, uint callbackMessage)
+    {
+        var desc = GetDescriptor(SystemDesktopIconKind.RecycleBin);
+        if (!TryParseDisplayName(desc.ShellClsidPath, out IntPtr pidl))
+            return 0;
+
+        try
+        {
+            var entry = new ShChangeNotifyEntry
+            {
+                pidl = pidl,
+                fRecursive = true
+            };
+            return SHChangeNotifyRegister(
+                hwnd,
+                ShcnrfShellLevel | ShcnrfNewDelivery,
+                RecycleNotifyEvents,
+                callbackMessage,
+                1,
+                ref entry);
+        }
+        finally
+        {
+            CoTaskMemFree(pidl);
+        }
+    }
+
+    public static void AcknowledgeShellChangeNotification(IntPtr wParam, IntPtr lParam)
+    {
+        IntPtr hLock = SHChangeNotification_Lock(wParam, unchecked((uint)lParam.ToInt64()), out _, out _);
+        if (hLock != IntPtr.Zero)
+            SHChangeNotification_Unlock(hLock);
+    }
+
+    public static void UnregisterChangeNotification(uint notifyId)
+    {
+        if (notifyId != 0)
+            _ = SHChangeNotifyDeregister(notifyId);
+    }
+
+    private static ImageSource? LoadSystemIconFromShell(SystemDesktopIconDescriptor desc)
+    {
         if (!TryParseDisplayName(desc.ShellClsidPath, out IntPtr pidl))
             return null;
 
@@ -76,12 +182,7 @@ public static class DesktopSystemIconsService
 
             try
             {
-                var bitmap = Imaging.CreateBitmapSourceFromHIcon(
-                    info.hIcon,
-                    Int32Rect.Empty,
-                    BitmapSizeOptions.FromWidthAndHeight(48, 48));
-                bitmap.Freeze();
-                return bitmap;
+                return CreateFrozenBitmapFromHIcon(info.hIcon, 48);
             }
             finally
             {
@@ -94,11 +195,101 @@ public static class DesktopSystemIconsService
         }
     }
 
-    public static long QueryRecycleBinItemCount()
+    private static ImageSource CreateFrozenBitmapFromHIcon(IntPtr hIcon, int size)
     {
-        var query = new ShQueryRbInfo { cbSize = Marshal.SizeOf<ShQueryRbInfo>() };
-        int hr = SHQueryRecycleBin(null, ref query);
-        return hr == 0 ? query.i64NumItems : 0;
+        var bitmap = Imaging.CreateBitmapSourceFromHIcon(
+            hIcon,
+            Int32Rect.Empty,
+            BitmapSizeOptions.FromWidthAndHeight(size, size));
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    private static string? ReadRecycleBinIconSpec(string valueName)
+    {
+        using (var userKey = Registry.CurrentUser.OpenSubKey(RecycleBinUserDefaultIconSubKey))
+        {
+            if (userKey?.GetValue(valueName) is string userVal && !string.IsNullOrWhiteSpace(userVal))
+                return userVal;
+        }
+
+        using var classesKey = Registry.ClassesRoot.OpenSubKey(RecycleBinClassesDefaultIconSubKey);
+        return classesKey?.GetValue(valueName) is string classesVal && !string.IsNullOrWhiteSpace(classesVal)
+            ? classesVal
+            : null;
+    }
+
+    private static ImageSource? LoadIconFromLocation(string iconSpec, int size)
+    {
+        var buffer = new StringBuilder(iconSpec.Trim(), Math.Max(260, iconSpec.Length + 16));
+        int iconIndex = PathParseIconLocation(buffer);
+        string iconPath = Environment.ExpandEnvironmentVariables(buffer.ToString().Trim());
+        if (string.IsNullOrWhiteSpace(iconPath))
+            return null;
+
+        var icons = new IntPtr[1];
+        var iconIds = new uint[1];
+        uint extracted = PrivateExtractIcons(iconPath, iconIndex, size, size, icons, iconIds, 1, 0);
+        if (extracted == 0 || icons[0] == IntPtr.Zero)
+            return null;
+
+        try
+        {
+            return CreateFrozenBitmapFromHIcon(icons[0], size);
+        }
+        finally
+        {
+            DestroyIcon(icons[0]);
+        }
+    }
+
+    private static IEnumerable<string> GetCandidateRecycleBinDirectories()
+    {
+        DriveInfo[] drives;
+        try
+        {
+            drives = DriveInfo.GetDrives();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            yield break;
+        }
+
+        foreach (var drive in drives)
+        {
+            string? candidate = null;
+            try
+            {
+                if (drive.DriveType != DriveType.Fixed || !drive.IsReady)
+                    continue;
+
+                string recycleRoot = Path.Combine(drive.RootDirectory.FullName, "$RECYCLE.BIN");
+                if (!string.IsNullOrEmpty(CurrentUserSid))
+                {
+                    string userDir = Path.Combine(recycleRoot, CurrentUserSid);
+                    if (Directory.Exists(userDir))
+                        candidate = userDir;
+                    else if (Directory.Exists(recycleRoot))
+                        candidate = recycleRoot;
+                }
+                else if (Directory.Exists(recycleRoot))
+                {
+                    candidate = recycleRoot;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            if (candidate is not null)
+                yield return candidate;
+        }
+    }
+
+    private static string? ResolveCurrentUserSid()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return identity.User?.Value;
     }
 
     public static void EmptyRecycleBin(IntPtr ownerHwnd)
@@ -294,6 +485,21 @@ public static class DesktopSystemIconsService
     private const uint ShgfiDisplayName = 0x000000200;
     private const uint ShgfiLargeIcon = 0x000000000;
 
+    private const int ShcnrfShellLevel = 0x0002;
+    private const int ShcnrfNewDelivery = 0x8000;
+    private const int ShcneRenameItem = 0x00000001;
+    private const int ShcneCreate = 0x00000002;
+    private const int ShcneDelete = 0x00000004;
+    private const int ShcneMkdir = 0x00000008;
+    private const int ShcneRmdir = 0x00000010;
+    private const int ShcneUpdateDir = 0x00001000;
+    private const int ShcneUpdateItem = 0x00002000;
+    private const int ShcneUpdateImage = 0x00008000;
+    private const int ShcneRenameFolder = 0x00020000;
+    private const int RecycleNotifyEvents =
+        ShcneRenameItem | ShcneCreate | ShcneDelete | ShcneMkdir | ShcneRmdir |
+        ShcneUpdateDir | ShcneUpdateItem | ShcneUpdateImage | ShcneRenameFolder;
+
     private const uint ProcessVmOperation = 0x0008;
     private const uint ProcessVmRead = 0x0010;
     private const uint ProcessVmWrite = 0x0020;
@@ -321,11 +527,11 @@ public static class DesktopSystemIconsService
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct ShQueryRbInfo
+    private struct ShChangeNotifyEntry
     {
-        public int cbSize;
-        public long i64Size;
-        public long i64NumItems;
+        public IntPtr pidl;
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool fRecursive;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -368,10 +574,45 @@ public static class DesktopSystemIconsService
     private static extern IntPtr SHGetFileInfo(IntPtr pidl, uint dwFileAttributes, ref ShFileInfo psfi, uint cbFileInfo, uint uFlags);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern int SHQueryRecycleBin(string? pszRootPath, ref ShQueryRbInfo pSHQueryRBInfo);
-
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SHEmptyRecycleBin(IntPtr hwnd, string? pszRootPath, uint dwFlags);
+
+    [DllImport("shell32.dll")]
+    private static extern uint SHChangeNotifyRegister(
+        IntPtr hwnd,
+        int fSources,
+        int fEvents,
+        uint wMsg,
+        int cEntries,
+        ref ShChangeNotifyEntry pfsne);
+
+    [DllImport("shell32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SHChangeNotifyDeregister(uint ulID);
+
+    [DllImport("shell32.dll")]
+    private static extern IntPtr SHChangeNotification_Lock(
+        IntPtr hChange,
+        uint dwProcId,
+        out IntPtr pppidl,
+        out int plEvent);
+
+    [DllImport("shell32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SHChangeNotification_Unlock(IntPtr hLock);
+
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+    private static extern int PathParseIconLocation(StringBuilder pszIconFile);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint PrivateExtractIcons(
+        string szFileName,
+        int nIconIndex,
+        int cxIcon,
+        int cyIcon,
+        [Out] IntPtr[] phicon,
+        [Out] uint[] piconid,
+        uint nIcons,
+        uint flags);
 
     [DllImport("ole32.dll")]
     private static extern void CoTaskMemFree(IntPtr pv);

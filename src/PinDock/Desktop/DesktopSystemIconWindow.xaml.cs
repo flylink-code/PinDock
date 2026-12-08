@@ -19,11 +19,15 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     private static readonly Brush SelectedFill = CreateFrozenBrush(Color.FromArgb(92, 0, 120, 212));
     private static readonly Brush SelectedStroke = CreateFrozenBrush(Color.FromArgb(205, 96, 205, 255));
 
+    private const uint WmRecycleBinNotify = 0x8031;
+
     private readonly DesktopBoxManager manager;
     private readonly AppController controller;
-    private readonly DispatcherTimer? recyclePollTimer;
+    private readonly DispatcherTimer? recycleRefreshDebounceTimer;
 
     private IDisposable? desktopHook;
+    private HwndSource? hwndSource;
+    private uint recycleNotifyId;
     private bool isDragging;
     private bool isGroupDragging;
     private bool dragMoved;
@@ -31,7 +35,7 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     private (int X, int Y) dragStartCursor;
     private ScreenRect dragStartBounds;
     private ScreenRect groupDragOrigin;
-    private long lastRecycleItemCount = -1;
+    private bool? lastRecycleHasItems;
 
     public SystemDesktopIconKind Kind { get; }
     public bool IsMarqueeSelected => marqueeSelected;
@@ -90,8 +94,12 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
 
         if (kind == SystemDesktopIconKind.RecycleBin)
         {
-            recyclePollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
-            recyclePollTimer.Tick += (_, _) => RefreshRecycleIconIfChanged();
+            recycleRefreshDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            recycleRefreshDebounceTimer.Tick += (_, _) =>
+            {
+                recycleRefreshDebounceTimer.Stop();
+                RefreshRecycleIconIfChanged();
+            };
         }
 
         SourceInitialized += OnSourceInitialized;
@@ -102,16 +110,33 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     {
         desktopHook = DesktopHostService.AttachToDesktopLayer(this, () =>
         {
-            Dispatcher.BeginInvoke(() => manager.HandleExplorerRestarted());
+            Dispatcher.BeginInvoke(() =>
+            {
+                RebindRecycleBinNotify();
+                manager.HandleExplorerRestarted();
+            });
         });
+
+        if (Kind == SystemDesktopIconKind.RecycleBin)
+        {
+            hwndSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            hwndSource?.AddHook(WndProc);
+            RebindRecycleBinNotify();
+        }
+
         RefreshVisual();
         ApplyPosition();
-        recyclePollTimer?.Start();
     }
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {
-        recyclePollTimer?.Stop();
+        recycleRefreshDebounceTimer?.Stop();
+        UnregisterRecycleBinNotify();
+        if (hwndSource is not null)
+        {
+            hwndSource.RemoveHook(WndProc);
+            hwndSource = null;
+        }
         desktopHook?.Dispose();
         desktopHook = null;
     }
@@ -119,9 +144,16 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     public void RefreshVisual()
     {
         LabelText.Text = DesktopSystemIconsService.GetDisplayName(Kind, controller.Data.Settings.IsEnglish);
-        IconImage.Source = DesktopSystemIconsService.LoadSystemIcon(Kind);
         if (Kind == SystemDesktopIconKind.RecycleBin)
-            lastRecycleItemCount = DesktopSystemIconsService.QueryRecycleBinItemCount();
+        {
+            bool hasItems = DesktopSystemIconsService.HasRecycleBinItems();
+            lastRecycleHasItems = hasItems;
+            IconImage.Source = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems);
+        }
+        else
+        {
+            IconImage.Source = DesktopSystemIconsService.LoadSystemIcon(Kind);
+        }
     }
 
     public void ApplyPosition()
@@ -151,14 +183,47 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
         DesktopHostService.ReattachOwnerAndBottom(this);
     }
 
+    private void RebindRecycleBinNotify()
+    {
+        if (Kind != SystemDesktopIconKind.RecycleBin) return;
+        UnregisterRecycleBinNotify();
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+            recycleNotifyId = DesktopSystemIconsService.RegisterRecycleBinChangeNotification(hwnd, WmRecycleBinNotify);
+    }
+
+    private void UnregisterRecycleBinNotify()
+    {
+        if (recycleNotifyId != 0)
+        {
+            DesktopSystemIconsService.UnregisterChangeNotification(recycleNotifyId);
+            recycleNotifyId = 0;
+        }
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if ((uint)msg == WmRecycleBinNotify)
+        {
+            DesktopSystemIconsService.AcknowledgeShellChangeNotification(wParam, lParam);
+            if (recycleRefreshDebounceTimer is not null)
+            {
+                recycleRefreshDebounceTimer.Stop();
+                recycleRefreshDebounceTimer.Start();
+            }
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
     private void RefreshRecycleIconIfChanged()
     {
         if (!IsLoaded || Kind != SystemDesktopIconKind.RecycleBin) return;
-        long count = DesktopSystemIconsService.QueryRecycleBinItemCount();
-        if (count != lastRecycleItemCount)
+        bool hasItems = DesktopSystemIconsService.HasRecycleBinItems();
+        if (lastRecycleHasItems != hasItems)
         {
-            lastRecycleItemCount = count;
-            IconImage.Source = DesktopSystemIconsService.LoadSystemIcon(Kind);
+            lastRecycleHasItems = hasItems;
+            IconImage.Source = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems);
         }
     }
 
@@ -257,10 +322,17 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
 
         if (Kind == SystemDesktopIconKind.RecycleBin)
         {
+            bool hasItems = DesktopSystemIconsService.HasRecycleBinItems();
+            if (lastRecycleHasItems != hasItems)
+            {
+                lastRecycleHasItems = hasItems;
+                IconImage.Source = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems);
+            }
+
             var miEmpty = new MenuItem
             {
                 Header = T("清空回收站", "Empty Recycle Bin"),
-                IsEnabled = DesktopSystemIconsService.QueryRecycleBinItemCount() > 0
+                IsEnabled = hasItems
             };
             miEmpty.Click += (_, _) =>
             {

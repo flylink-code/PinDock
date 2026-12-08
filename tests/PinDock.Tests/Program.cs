@@ -360,8 +360,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.14")
-        throw new Exception($"Expected version 0.1.14, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.15")
+        throw new Exception($"Expected version 0.1.15, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -802,10 +802,29 @@ try
 
     var thisPcImg = DesktopSystemIconsService.LoadSystemIcon(SystemDesktopIconKind.ThisPc);
     var recycleImg = DesktopSystemIconsService.LoadSystemIcon(SystemDesktopIconKind.RecycleBin);
-    if (thisPcImg is null || !thisPcImg.IsFrozen || recycleImg is null || !recycleImg.IsFrozen)
+    var recycleEmptyImg = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems: false);
+    var recycleFullImg = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems: true);
+    if (thisPcImg is null || !thisPcImg.IsFrozen || recycleImg is null || !recycleImg.IsFrozen ||
+        recycleEmptyImg is null || !recycleEmptyImg.IsFrozen || recycleFullImg is null || !recycleFullImg.IsFrozen)
         throw new Exception("Failed to load frozen native system desktop icons (This PC / Recycle Bin)");
     if (string.IsNullOrWhiteSpace(DesktopSystemIconsService.GetDisplayName(SystemDesktopIconKind.ThisPc, isEnglish: false)))
         throw new Exception("System icon display name resolution failed");
+
+    // 回收站非侵入式目录枚举检测验证：仅凭目录项判定，不打开 $I*.py 文件内容（即使独占锁定时也能检测）
+    string fakeRecycleDir = Path.Combine(directory, "fake-recycle");
+    Directory.CreateDirectory(fakeRecycleDir);
+    File.WriteAllText(Path.Combine(fakeRecycleDir, "desktop.ini"), "[.ShellClassInfo]");
+    if (DesktopSystemIconsService.HasRecycleBinItemsInDirectories([fakeRecycleDir]))
+        throw new Exception("Recycle bin directory containing only desktop.ini must be treated as empty");
+    string lockedMetaFile = Path.Combine(fakeRecycleDir, "$IABC123.py");
+    using (var lockedMetaStream = new FileStream(lockedMetaFile, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+    {
+        File.SetAttributes(lockedMetaFile, FileAttributes.Hidden | FileAttributes.System);
+        if (!DesktopSystemIconsService.HasRecycleBinItemsInDirectories([fakeRecycleDir]))
+            throw new Exception("Hidden/system locked $I*.py metadata entry must be detected without opening file content");
+    }
+    File.SetAttributes(lockedMetaFile, FileAttributes.Normal);
+    _ = DesktopSystemIconsService.HasRecycleBinItems();
 
     // 手机文件夹图标形态 + 拖出独立桌面项（放弃整理）验证
     var excludedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fakeShortcut };
