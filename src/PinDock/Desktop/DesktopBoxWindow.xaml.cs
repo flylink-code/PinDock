@@ -398,6 +398,11 @@ public partial class DesktopBoxWindow : Window
 
                 itemDragStarted = true;
                 element.Opacity = 0.55;
+                var boxBounds = NativeWindow.GetPixelBounds(this);
+                if (!boxBounds.Contains(pt.X, pt.Y))
+                    manager.UpdateFolderDropHover(pt, Config.Id);
+                else
+                    manager.ClearFolderDropHover();
             }
         };
 
@@ -414,7 +419,8 @@ public partial class DesktopBoxWindow : Window
                 var bounds = NativeWindow.GetPixelBounds(this);
                 if (!bounds.Contains(pt.X, pt.Y))
                 {
-                    manager.DetachItemToDesktop(droppedEntry.FullPath, GetDisplayLabel(droppedEntry), pt.X - 42, pt.Y - 47);
+                    if (!manager.TryDropEntryOnCategoryTarget(droppedEntry.FullPath, pt, Config.Id))
+                        manager.DetachItemToDesktop(droppedEntry.FullPath, GetDisplayLabel(droppedEntry), pt.X - 42, pt.Y - 47);
                     RefreshContent();
                 }
             }
@@ -429,6 +435,7 @@ public partial class DesktopBoxWindow : Window
 
     private void CancelItemDrag()
     {
+        manager.ClearFolderDropHover();
         if (draggingItemElement is not null)
         {
             draggingItemElement.Opacity = 1.0;
@@ -560,7 +567,7 @@ public partial class DesktopBoxWindow : Window
         menu.IsOpen = true;
     }
 
-    private void RecycleEntryWithConfirm(DesktopDisplayEntry entry)
+    private async void RecycleEntryWithConfirm(DesktopDisplayEntry entry)
     {
         string prompt = T(
             $"确定将“{entry.Name}”移至回收站吗？",
@@ -570,23 +577,10 @@ public partial class DesktopBoxWindow : Window
 
         try
         {
-            if (entry.IsDirectory)
-            {
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(
-                    entry.FullPath,
-                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-            }
-            else
-            {
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
-                    entry.FullPath,
-                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-            }
-
+            await DesktopSystemIconsService.SendToRecycleBinAsync(entry.FullPath);
             DirectoryBrowserService.InvalidateCache(Path.GetDirectoryName(entry.FullPath));
-            RefreshContent();
+            if (IsLoaded)
+                RefreshContent();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {

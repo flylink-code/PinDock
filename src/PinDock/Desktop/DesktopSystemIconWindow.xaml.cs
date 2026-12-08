@@ -54,13 +54,15 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
     public void ApplyGroupDragOffset(int dx, int dy) =>
         NativeWindow.MoveTo(this, groupDragOrigin.X + dx, groupDragOrigin.Y + dy);
 
-    public void CommitGroupDragPosition()
+    public void CommitGroupDragPosition(IReadOnlySet<IDesktopSelectableIcon>? ignoreOverlapIcons = null)
     {
         var bounds = NativeWindow.GetPixelBounds(this);
+        var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
+            this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
         manager.Workspace.SystemIconPositions[Kind] = new DesktopIconPosition
         {
-            X = Math.Round(bounds.X),
-            Y = Math.Round(bounds.Y)
+            X = rx,
+            Y = ry
         };
         ApplyPosition();
     }
@@ -329,16 +331,19 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
                 IconImage.Source = DesktopSystemIconsService.LoadRecycleBinIcon(hasItems);
             }
 
+            bool isEmptying = DesktopSystemIconsService.IsEmptyingRecycleBin;
             var miEmpty = new MenuItem
             {
-                Header = T("清空回收站", "Empty Recycle Bin"),
-                IsEnabled = hasItems
+                Header = isEmptying
+                    ? T("正在清空回收站...", "Emptying Recycle Bin...")
+                    : T("清空回收站", "Empty Recycle Bin"),
+                IsEnabled = hasItems && !isEmptying
             };
-            miEmpty.Click += (_, _) =>
+            miEmpty.Click += async (_, _) =>
             {
-                IntPtr hwnd = new WindowInteropHelper(this).Handle;
-                DesktopSystemIconsService.EmptyRecycleBin(hwnd);
-                RefreshVisual();
+                await DesktopSystemIconsService.EmptyRecycleBinAsync();
+                if (IsLoaded)
+                    RefreshVisual();
             };
             menu.Items.Add(miEmpty);
         }
@@ -374,7 +379,7 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
         e.Handled = true;
     }
 
-    private void Window_Drop(object sender, DragEventArgs e)
+    private async void Window_Drop(object sender, DragEventArgs e)
     {
         if (Kind != SystemDesktopIconKind.RecycleBin ||
             !e.Data.GetDataPresent(DataFormats.FileDrop) ||
@@ -385,31 +390,9 @@ public partial class DesktopSystemIconWindow : Window, IDesktopSelectableIcon
         }
 
         e.Handled = true;
-        foreach (string path in paths)
-        {
-            try
-            {
-                if (Directory.Exists(path))
-                {
-                    Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(
-                        path,
-                        Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                        Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-                }
-                else if (File.Exists(path))
-                {
-                    Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
-                        path,
-                        Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                        Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
-            {
-            }
-        }
-
-        RefreshVisual();
+        await DesktopSystemIconsService.SendToRecycleBinAsync(paths);
+        if (IsLoaded)
+            RefreshVisual();
     }
 
     private void LaunchTarget()

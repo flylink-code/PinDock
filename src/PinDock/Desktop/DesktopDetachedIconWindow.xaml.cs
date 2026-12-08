@@ -49,17 +49,24 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
     public void ApplyGroupDragOffset(int dx, int dy) =>
         NativeWindow.MoveTo(this, groupDragOrigin.X + dx, groupDragOrigin.Y + dy);
 
-    public void CommitGroupDragPosition()
+    public void CommitGroupDragPosition(IReadOnlySet<IDesktopSelectableIcon>? ignoreOverlapIcons = null)
     {
         var bounds = NativeWindow.GetPixelBounds(this);
-        Item.X = Math.Round(bounds.X);
-        Item.Y = Math.Round(bounds.Y);
+        var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
+            this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
+        Item.X = rx;
+        Item.Y = ry;
         ApplyPosition();
     }
 
     private void UpdateTileHighlight()
     {
-        if (marqueeSelected)
+        if (isDragging && dragMoved)
+        {
+            TileBorder.Background = Brushes.Transparent;
+            TileBorder.BorderBrush = Brushes.Transparent;
+        }
+        else if (marqueeSelected)
         {
             TileBorder.Background = SelectedFill;
             TileBorder.BorderBrush = SelectedStroke;
@@ -192,11 +199,26 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
             if (!dragMoved && Math.Abs(dx) < 5 && Math.Abs(dy) < 5)
                 return;
 
-            dragMoved = true;
+            if (!dragMoved)
+            {
+                dragMoved = true;
+                UpdateTileHighlight();
+            }
             if (isGroupDragging)
+            {
                 manager.MoveSelectedGroupBy(dx, dy);
+                if (manager.IsGroupAllDetachedIcons())
+                {
+                    var hovered = manager.UpdateFolderDropHover(cursor);
+                    Opacity = hovered is not null ? 0.62 : 1.0;
+                }
+            }
             else
+            {
                 NativeWindow.MoveTo(this, dragStartBounds.X + dx, dragStartBounds.Y + dy);
+                var hovered = manager.UpdateFolderDropHover(cursor);
+                Opacity = hovered is not null ? 0.62 : 1.0;
+            }
         }
     }
 
@@ -214,20 +236,33 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
         bool wasGroup = isGroupDragging;
         isDragging = false;
         isGroupDragging = false;
+        Opacity = 1.0;
         TileBorder.ReleaseMouseCapture();
         UpdateTileHighlight();
 
         if (dragMoved)
         {
+            var bounds = NativeWindow.GetPixelBounds(this);
+            (int X, int Y) dropCursor = AutoHideController.TryGetCursorPoint(out var pt)
+                ? pt
+                : ((int)Math.Round(bounds.X + bounds.Width / 2), (int)Math.Round(bounds.Y + bounds.Height / 2));
+
             if (wasGroup)
             {
-                manager.CommitSelectedGroupDrag();
+                manager.CommitSelectedGroupDrag(dropCursor);
             }
             else
             {
+                if (manager.TryDropDetachedItems([this], dropCursor))
+                    return;
+
                 CommitGroupDragPosition();
                 manager.Save();
             }
+        }
+        else
+        {
+            manager.ClearFolderDropHover();
         }
     }
 
@@ -274,7 +309,7 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
         menu.IsOpen = true;
     }
 
-    private void RecycleWithConfirm()
+    private async void RecycleWithConfirm()
     {
         string prompt = T($"确定将“{LabelText.Text}”移至回收站吗？", $"Move \"{LabelText.Text}\" to the Recycle Bin?");
         if (MessageBox.Show(prompt, "PinDock", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -282,20 +317,7 @@ public partial class DesktopDetachedIconWindow : Window, IDesktopSelectableIcon
 
         try
         {
-            if (Directory.Exists(Item.Path))
-            {
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(
-                    Item.Path,
-                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-            }
-            else if (File.Exists(Item.Path))
-            {
-                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
-                    Item.Path,
-                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
-                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
-            }
+            await DesktopSystemIconsService.SendToRecycleBinAsync(Item.Path);
             manager.ReattachItemToOrganizer(Item.Path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)

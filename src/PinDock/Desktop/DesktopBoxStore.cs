@@ -107,6 +107,18 @@ public sealed class DesktopBoxStore
         }
         data.DetachedDesktopItems = cleanedDetached;
 
+        var cleanedOverrides = new Dictionary<string, DesktopCategoryKind>(StringComparer.OrdinalIgnoreCase);
+        if (data.CategoryOverrides is not null)
+        {
+            foreach (var kv in data.CategoryOverrides)
+            {
+                if (string.IsNullOrWhiteSpace(kv.Key) || !Enum.IsDefined(kv.Value))
+                    continue;
+                cleanedOverrides[kv.Key.Trim()] = kv.Value;
+            }
+        }
+        data.CategoryOverrides = cleanedOverrides;
+
         var seen = new HashSet<Guid>();
         var cleaned = new List<DesktopBoxConfig>(data.Boxes.Count);
         foreach (var box in data.Boxes)

@@ -2,6 +2,20 @@
 
 All notable changes to **PinDock** will be documented in this file.
 
+## [0.1.17] - 2026-12-08
+
+### Added & Improved
+- **支持桌面脱管图标自由拖回收纳文件夹，并全面避免图标重叠**：
+  - **拖回原分类或拖入任意其他分类文件夹**：将已拖出到桌面的独立图标（单选或多选）拖回任意微缩文件夹、展开分类盒子或展开浮窗上方时，目标文件夹的圆角毛玻璃本体与角标会跟随当前主题强调色柔光高亮并轻微放大，松手即可直接收纳进该文件夹（拖入非默认分类时自动记录 `CategoryOverrides`，拖回原分类时自动恢复默认归属）；从浮窗/盒子内拖出图标时也可直接拖入其他分类文件夹。
+  - **全量桌面图标防重叠定位 (`DesktopOrganizerService.ResolveNonOverlappingPosition`)**：独立脱管图标、微缩文件夹图标、系统保留图标在拖出、单拖、框选群拖后均自动避让其他已有桌面图标，优先轻推至碰撞目标四周紧邻空位或全局最近标准网格槽位；启动恢复桌面模式时自动检测并分离历史重叠图标。
+
+### Fixed
+- **修复清空回收站或移入回收站期间 PinDock 界面卡死、无法点击桌面整理图标与 Pin 栏的问题**：
+  - 将 `SHEmptyRecycleBin` 与 `FileSystem.DeleteFile` / `DeleteDirectory` 移至独立后台 STA 线程异步执行（`DesktopSystemIconsService.EmptyRecycleBinAsync` / `SendToRecycleBinAsync`），并以 `IntPtr.Zero` 作为对话框所有者句柄，避免 Windows 删除进度对话框模态锁定或阻塞 PinDock 主 UI 线程。
+  - 清空进行中右键菜单自动显示「正在清空回收站...」并防止重复并发触发，完成后自动刷新回收站图标状态。
+
+---
+
 ## [0.1.15] - 2026-12-08
 
 ### Fixed & Improved

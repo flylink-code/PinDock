@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxStore.cs) · page 1/1
 
-Source SHA-256: fbc0248b445f95fad5b30c03f1bbe323671903aaf611084ac1f0c325ce814552
+Source SHA-256: 8fd8c74b5230afe690b064a82af4eb6486112250cf9d9ad3421259a361738531
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |

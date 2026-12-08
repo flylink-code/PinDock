@@ -360,8 +360,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.15")
-        throw new Exception($"Expected version 0.1.15, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.17")
+        throw new Exception($"Expected version 0.1.17, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -826,6 +826,15 @@ try
     File.SetAttributes(lockedMetaFile, FileAttributes.Normal);
     _ = DesktopSystemIconsService.HasRecycleBinItems();
 
+    // 后台 STA 线程调度验证：确保清空/移入回收站等 Shell 对话框操作在独立后台 STA 线程运行，不阻塞 UI 线程
+    int callerThreadId = Environment.CurrentManagedThreadId;
+    var staInfo = await DesktopSystemIconsService.RunOnStaThreadAsync(() =>
+        (ThreadId: Environment.CurrentManagedThreadId,
+         Apartment: Thread.CurrentThread.GetApartmentState(),
+         IsBackground: Thread.CurrentThread.IsBackground));
+    if (staInfo.ThreadId == callerThreadId || staInfo.Apartment != ApartmentState.STA || !staInfo.IsBackground)
+        throw new Exception($"RunOnStaThreadAsync must execute on a separate background STA thread (got id={staInfo.ThreadId}, apt={staInfo.Apartment}, bg={staInfo.IsBackground})");
+
     // 手机文件夹图标形态 + 拖出独立桌面项（放弃整理）验证
     var excludedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fakeShortcut };
     var previewWithoutDetached = DesktopOrganizerService.BuildPreview(desktopEntries, isEnglish: false, smartAppCategorization: false, excludedPaths: excludedSet);
@@ -888,7 +897,11 @@ try
         [
             new DetachedDesktopItem { Path = fakeShortcut, Name = "工具", X = 420, Y = 260 },
             new DetachedDesktopItem { Path = fakeShortcut.ToUpperInvariant(), Name = "重复项", X = 999, Y = 999 }
-        ]
+        ],
+        CategoryOverrides = new Dictionary<string, DesktopCategoryKind>(StringComparer.OrdinalIgnoreCase)
+        {
+            [fakeShortcut] = DesktopCategoryKind.HardwareEda
+        }
     };
     desktopStore.Save(folderWorkspace);
     var loadedFolderWs = desktopStore.Load();
@@ -896,8 +909,33 @@ try
         loadedFolderWs.FolderAnchor != DesktopFolderAnchor.Top ||
         loadedFolderWs.DetachedDesktopItems.Count != 1 ||
         loadedFolderWs.DetachedDesktopItems[0].X != 420 ||
+        !loadedFolderWs.CategoryOverrides.TryGetValue(fakeShortcut.ToUpperInvariant(), out var loadedOverride) ||
+        loadedOverride != DesktopCategoryKind.HardwareEda ||
         loadedFolderWs.Boxes.Any(b => b.DisplayStyle != DesktopBoxDisplayStyle.FolderIcon))
-        throw new Exception("FolderIcon, FolderAnchor & DetachedDesktopItems persistence/dedup failed");
+        throw new Exception("FolderIcon, FolderAnchor, DetachedDesktopItems & CategoryOverrides persistence/dedup failed");
+
+    // 拖回分类覆盖（CategoryOverrides）与桌面图标防重叠定位测试
+    var overriddenPreview = DesktopOrganizerService.BuildPreview(
+        desktopEntries, isEnglish: false, smartAppCategorization: true, categoryOverrides: loadedFolderWs.CategoryOverrides);
+    var hwBucket = overriddenPreview.Buckets.FirstOrDefault(b => b.Category == DesktopCategoryKind.HardwareEda);
+    if (hwBucket is null || !hwBucket.Items.Any(i => string.Equals(i.FullPath, fakeShortcut, StringComparison.OrdinalIgnoreCase)))
+        throw new Exception("CategoryOverrides did not route item to target category bucket");
+
+    var occupiedIcons = new List<ScreenRect>
+    {
+        new(520, 16, 94, 108),
+        new(622, 16, 94, 108),
+        new(418, 16, 94, 108)
+    };
+    var (freeX, freeY) = DesktopOrganizerService.ResolveNonOverlappingPosition(
+        desiredX: 525, desiredY: 20, itemWidth: 84, itemHeight: 94, safeWorkArea: work, occupiedRects: occupiedIcons);
+    var resolvedRect = new ScreenRect(freeX, freeY, 84, 94);
+    if (occupiedIcons.Any(occ => DesktopOrganizerService.RectsOverlap(resolvedRect, occ)))
+        throw new Exception($"ResolveNonOverlappingPosition returned overlapping rect ({freeX}, {freeY})");
+    var (exactX, exactY) = DesktopOrganizerService.ResolveNonOverlappingPosition(
+        desiredX: 200, desiredY: 300, itemWidth: 84, itemHeight: 94, safeWorkArea: work, occupiedRects: occupiedIcons);
+    if (exactX != 200 || exactY != 300)
+        throw new Exception("ResolveNonOverlappingPosition must preserve non-overlapping desired coordinates");
 
     Console.WriteLine("PASS: round trip, duplicates, backup recovery, v1 migration, opacity, DockLayout, auto-hide logic, import/export, groups, custom group icons, dock separators, utility hide, startup/close, updater mirror, palettes, AppRecentService, DesktopOrganizer");
 }

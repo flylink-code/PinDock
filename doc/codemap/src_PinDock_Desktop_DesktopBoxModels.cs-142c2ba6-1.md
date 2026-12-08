@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxModels.cs) · page 1/1
 
-Source SHA-256: c88e426fbfb340f060ae6c06417b6f25b5f90fdb994a150cf4dc23034fa80fac
+Source SHA-256: 438f1343906ca0b846ee5e7354e318147887bd800b6d6c094b64be9364ece067
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -93,4 +93,5 @@ Source SHA-256: c88e426fbfb340f060ae6c06417b6f25b5f90fdb994a150cf4dc23034fa80fac
 | KeptSystemIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [140](../../src/PinDock/Desktop/DesktopBoxModels.cs#L140) |
 | SystemIconPositions | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [145](../../src/PinDock/Desktop/DesktopBoxModels.cs#L145) |
 | DetachedDesktopItems | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [146](../../src/PinDock/Desktop/DesktopBoxModels.cs#L146) |
-| Boxes | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [147](../../src/PinDock/Desktop/DesktopBoxModels.cs#L147) |
+| CategoryOverrides | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [147](../../src/PinDock/Desktop/DesktopBoxModels.cs#L147) |
+| Boxes | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [148](../../src/PinDock/Desktop/DesktopBoxModels.cs#L148) |

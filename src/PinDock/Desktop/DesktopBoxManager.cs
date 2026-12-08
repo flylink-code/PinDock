@@ -29,6 +29,7 @@ public sealed class DesktopBoxManager : IDisposable
     private readonly List<FileSystemWatcher> desktopWatchers = [];
     private readonly DispatcherTimer desktopRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(260) };
     private DesktopFolderFlyoutWindow? folderFlyout;
+    private DesktopFolderIconWindow? hoveredDropTargetFolder;
     private readonly DesktopMarqueeSelector marqueeSelector;
     private DockEdge lastDockEdge;
     private DisplayMode lastDockDisplayMode;
@@ -110,7 +111,8 @@ public sealed class DesktopBoxManager : IDisposable
             {
                 var allDesktop = DesktopOrganizerService.ScanDesktopEntries(sortMode: config.SortMode);
                 var excluded = GetDetachedPathSet();
-                return DesktopOrganizerService.FilterByCategory(allDesktop, config.Category, Workspace.SmartAppCategorization, excluded)
+                return DesktopOrganizerService.FilterByCategory(
+                        allDesktop, config.Category, Workspace.SmartAppCategorization, excluded, Workspace.CategoryOverrides)
                     .Select(e => new DesktopDisplayEntry(e.Name, e.FullPath, e.IsDirectory, e.LastWriteTime, e.FileSize))
                     .ToList();
             }
@@ -305,12 +307,19 @@ public sealed class DesktopBoxManager : IDisposable
     }
 
     /// <summary>
-    /// 将整理分类中的某个图标拖出到桌面独立显示（放弃对该图标的整理管理，原文件零移动）。
+    /// 将整理分类中的某个图标拖出到桌面独立显示（放弃对该图标的整理管理，原文件零移动），
+    /// 并自动避开已有桌面图标防止重叠。
     /// </summary>
     public void DetachItemToDesktop(string fullPath, string displayName, double dropX, double dropY)
     {
         if (string.IsNullOrWhiteSpace(fullPath)) return;
         string normalized = fullPath.Trim();
+
+        openDetachedIconWindows.TryGetValue(normalized, out var existingWin);
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        double pixelW = Math.Round(84 * dpiX);
+        double pixelH = Math.Round(94 * dpiY);
+        var (resolvedX, resolvedY) = ResolveNonOverlappingPositionFor(existingWin, dropX, dropY, pixelW, pixelH);
 
         var existing = Workspace.DetachedDesktopItems.FirstOrDefault(i =>
             string.Equals(i.Path, normalized, StringComparison.OrdinalIgnoreCase));
@@ -320,14 +329,14 @@ public sealed class DesktopBoxManager : IDisposable
             {
                 Path = normalized,
                 Name = string.IsNullOrWhiteSpace(displayName) ? BookmarkEditor.SuggestDisplayName(normalized) : displayName.Trim(),
-                X = Math.Round(dropX),
-                Y = Math.Round(dropY)
+                X = resolvedX,
+                Y = resolvedY
             });
         }
         else
         {
-            existing.X = Math.Round(dropX);
-            existing.Y = Math.Round(dropY);
+            existing.X = resolvedX;
+            existing.Y = resolvedY;
         }
 
         RefreshCategoryBoxes();
@@ -349,6 +358,212 @@ public sealed class DesktopBoxManager : IDisposable
 
         RefreshCategoryBoxes();
         Save();
+        NotifyStateChanged();
+    }
+
+    /// <summary>
+    /// 将一个或多个图标直接归入指定桌面分类文件夹（支持从桌面拖回原分类，或拖入其他自定义分类）。
+    /// </summary>
+    public void MoveItemsToCategory(IEnumerable<string> fullPaths, DesktopCategoryKind targetCategory)
+    {
+        bool changed = false;
+        foreach (string raw in fullPaths)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) continue;
+            string normalized = raw.Trim();
+
+            if (Workspace.DetachedDesktopItems.RemoveAll(i =>
+                    string.Equals(i.Path, normalized, StringComparison.OrdinalIgnoreCase)) > 0)
+            {
+                changed = true;
+            }
+
+            if (openDetachedIconWindows.Remove(normalized, out var win))
+                win.Close();
+
+            var probe = new DirectoryEntryItem(
+                Path.GetFileName(normalized),
+                normalized,
+                Directory.Exists(normalized),
+                DateTime.MinValue,
+                DateTime.MinValue);
+            var defaultCat = DesktopOrganizerService.Classify(probe, Workspace.SmartAppCategorization);
+            if (defaultCat == targetCategory)
+            {
+                if (Workspace.CategoryOverrides.Remove(normalized))
+                    changed = true;
+            }
+            else if (!Workspace.CategoryOverrides.TryGetValue(normalized, out var prev) || prev != targetCategory)
+            {
+                Workspace.CategoryOverrides[normalized] = targetCategory;
+                changed = true;
+            }
+        }
+
+        if (!changed) return;
+
+        RefreshCategoryBoxes();
+        Save();
+        NotifyStateChanged();
+    }
+
+    public DesktopBoxConfig? UpdateFolderDropHover((int X, int Y) cursor, Guid? excludeBoxId = null)
+    {
+        var hit = FindDropTargetBoxAt(cursor, excludeBoxId, allowCollection: excludeBoxId is null);
+        DesktopFolderIconWindow? nextFolderWin = hit is not null && openFolderIconWindows.TryGetValue(hit.Id, out var fwin)
+            ? fwin
+            : null;
+
+        if (!ReferenceEquals(hoveredDropTargetFolder, nextFolderWin))
+        {
+            hoveredDropTargetFolder?.SetDropTargetHighlight(false);
+            hoveredDropTargetFolder = nextFolderWin;
+            hoveredDropTargetFolder?.SetDropTargetHighlight(true);
+        }
+
+        return hit;
+    }
+
+    public void ClearFolderDropHover()
+    {
+        if (hoveredDropTargetFolder is not null)
+        {
+            hoveredDropTargetFolder.SetDropTargetHighlight(false);
+            hoveredDropTargetFolder = null;
+        }
+    }
+
+    public bool TryDropEntryOnCategoryTarget(string fullPath, (int X, int Y) cursor, Guid excludeBoxId)
+    {
+        ClearFolderDropHover();
+        var target = FindDropTargetBoxAt(cursor, excludeBoxId, allowCollection: false);
+        if (target is null || target.Kind != DesktopBoxKind.DesktopCategory)
+            return false;
+
+        MoveItemsToCategory([fullPath], target.Category);
+        return true;
+    }
+
+    public bool TryDropDetachedItems(IReadOnlyList<DesktopDetachedIconWindow> draggedWindows, (int X, int Y) cursor)
+    {
+        ClearFolderDropHover();
+        if (draggedWindows.Count == 0)
+            return false;
+
+        var target = FindDropTargetBoxAt(cursor, excludeBoxId: null, allowCollection: true);
+        if (target is null && draggedWindows.Count == 1)
+        {
+            var b = draggedWindows[0].GetPixelBounds();
+            target = FindDropTargetBoxAt(((int)Math.Round(b.X + b.Width / 2), (int)Math.Round(b.Y + b.Height / 2)),
+                excludeBoxId: null, allowCollection: true);
+        }
+
+        if (target is null)
+            return false;
+
+        var paths = draggedWindows.Select(w => w.Item.Path).ToList();
+        if (target.Kind == DesktopBoxKind.DesktopCategory)
+        {
+            MoveItemsToCategory(paths, target.Category);
+            return true;
+        }
+
+        if (target.Kind == DesktopBoxKind.Collection)
+        {
+            AddItemsToCollectionBox(target, paths);
+            // 收藏盒不隐藏原桌面图标：把拖动的图标轻推到不与收藏文件夹重叠的最近位置
+            foreach (var win in draggedWindows)
+                win.CommitGroupDragPosition();
+            Save();
+            return true;
+        }
+
+        return false;
+    }
+
+    public (double X, double Y) ResolveNonOverlappingPositionFor(
+        IDesktopSelectableIcon? target,
+        double desiredX,
+        double desiredY,
+        double pixelW,
+        double pixelH,
+        IReadOnlySet<IDesktopSelectableIcon>? ignoreIcons = null)
+    {
+        var monitors = MonitorQuery.All();
+        var primary = monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
+        var targetMon = monitors.FirstOrDefault(m => m.WorkingArea.Contains(desiredX + pixelW / 2, desiredY + pixelH / 2))
+                        ?? primary;
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
+            targetMon.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+
+        var occupied = new List<ScreenRect>();
+        foreach (var icon in AllSelectableIcons())
+        {
+            if (ReferenceEquals(icon, target)) continue;
+            if (ignoreIcons is not null && ignoreIcons.Contains(icon)) continue;
+            var rect = icon.GetPixelBounds();
+            if (rect.Width > 0 && rect.Height > 0)
+                occupied.Add(rect);
+        }
+
+        return DesktopOrganizerService.ResolveNonOverlappingPosition(
+            desiredX, desiredY, pixelW, pixelH, safeWork, occupied, dpiX, dpiY);
+    }
+
+    private DesktopBoxConfig? FindDropTargetBoxAt((int X, int Y) point, Guid? excludeBoxId, bool allowCollection)
+    {
+        bool Accepts(DesktopBoxConfig cfg) =>
+            (excludeBoxId is null || cfg.Id != excludeBoxId.Value) &&
+            (cfg.Kind == DesktopBoxKind.DesktopCategory || (allowCollection && cfg.Kind == DesktopBoxKind.Collection));
+
+        if (folderFlyout is not null && folderFlyout.IsVisible &&
+            folderFlyout.CurrentConfig is { } flyoutCfg &&
+            Accepts(flyoutCfg) &&
+            NativeWindow.GetPixelBounds(folderFlyout).Contains(point.X, point.Y))
+        {
+            return flyoutCfg;
+        }
+
+        foreach (var iconWin in openFolderIconWindows.Values)
+        {
+            if (Accepts(iconWin.Config) && iconWin.GetPixelBounds().Contains(point.X, point.Y))
+                return iconWin.Config;
+        }
+
+        foreach (var boxWin in openWindows.Values)
+        {
+            if (Accepts(boxWin.Config) && NativeWindow.GetPixelBounds(boxWin).Contains(point.X, point.Y))
+                return boxWin.Config;
+        }
+
+        return null;
+    }
+
+    private void AddItemsToCollectionBox(DesktopBoxConfig box, IReadOnlyList<string> paths)
+    {
+        if (!string.IsNullOrWhiteSpace(box.LinkedGroupName))
+        {
+            controller.AddPathsToGroup(paths, box.LinkedGroupName);
+        }
+        else
+        {
+            bool changed = false;
+            foreach (string raw in paths)
+            {
+                string p = raw.Trim();
+                if (p.Length == 0) continue;
+                if (!box.Items.Any(i => string.Equals(i.Path, p, StringComparison.OrdinalIgnoreCase)))
+                {
+                    box.Items.Add(new DesktopBoxItem { Name = BookmarkEditor.SuggestDisplayName(p), Path = p });
+                    changed = true;
+                }
+            }
+            if (changed)
+                Save();
+        }
+        RefreshCollectionBoxes();
+        folderFlyout?.RefreshIfOpenFor(box.Id);
         NotifyStateChanged();
     }
 
@@ -573,7 +788,8 @@ public sealed class DesktopBoxManager : IDisposable
             entries,
             controller.Data.Settings.IsEnglish,
             Workspace.SmartAppCategorization,
-            GetDetachedPathSet());
+            GetDetachedPathSet(),
+            Workspace.CategoryOverrides);
     }
 
     /// <summary>
@@ -876,8 +1092,54 @@ public sealed class DesktopBoxManager : IDisposable
 
         SyncSystemIconWindows();
         SyncDetachedIconWindows();
+        ResolveExistingOverlaps();
         SyncDesktopWatchers();
         marqueeSelector.SetEnabled(Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons);
+    }
+
+    /// <summary>
+    /// 启动或恢复桌面模式时检查已有独立图标是否与收纳文件夹、系统图标或其它独立图标重叠，
+    /// 若存在重叠则自动轻推至最近无重叠空位，避免历史重叠状态无法点击。
+    /// </summary>
+    private void ResolveExistingOverlaps()
+    {
+        if (openDetachedIconWindows.Count == 0)
+            return;
+
+        bool movedAny = false;
+        foreach (var detWin in openDetachedIconWindows.Values.ToList())
+        {
+            var cur = detWin.GetPixelBounds();
+            if (cur.Width <= 0 || cur.Height <= 0)
+                continue;
+
+            bool overlaps = false;
+            foreach (var other in AllSelectableIcons())
+            {
+                if (ReferenceEquals(other, detWin)) continue;
+                var o = other.GetPixelBounds();
+                if (o.Width > 0 && o.Height > 0 && DesktopOrganizerService.RectsOverlap(cur, o))
+                {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            if (!overlaps)
+                continue;
+
+            var (rx, ry) = ResolveNonOverlappingPositionFor(detWin, cur.X, cur.Y, cur.Width, cur.Height);
+            if (Math.Abs(rx - detWin.Item.X) > 0.5 || Math.Abs(ry - detWin.Item.Y) > 0.5)
+            {
+                detWin.Item.X = rx;
+                detWin.Item.Y = ry;
+                detWin.ApplyPosition();
+                movedAny = true;
+            }
+        }
+
+        if (movedAny)
+            Save();
     }
 
     public bool HasMarqueeSelection => AllSelectableIcons().Any(i => i.IsMarqueeSelected);
@@ -923,12 +1185,31 @@ public sealed class DesktopBoxManager : IDisposable
         }
     }
 
-    public void CommitSelectedGroupDrag()
+    public bool IsGroupAllDetachedIcons()
     {
-        foreach (var icon in AllSelectableIcons())
+        var selected = AllSelectableIcons().Where(i => i.IsMarqueeSelected && !i.IsPositionLocked).ToList();
+        return selected.Count > 0 && selected.All(i => i is DesktopDetachedIconWindow);
+    }
+
+    public void CommitSelectedGroupDrag((int X, int Y)? dropCursor = null)
+    {
+        ClearFolderDropHover();
+        var selected = AllSelectableIcons().Where(i => i.IsMarqueeSelected && !i.IsPositionLocked).ToList();
+        if (selected.Count == 0)
+            return;
+
+        if (dropCursor.HasValue && selected.All(i => i is DesktopDetachedIconWindow))
         {
-            if (icon.IsMarqueeSelected && !icon.IsPositionLocked)
-                icon.CommitGroupDragPosition();
+            var detachedList = selected.OfType<DesktopDetachedIconWindow>().ToList();
+            if (TryDropDetachedItems(detachedList, dropCursor.Value))
+                return;
+        }
+
+        var remaining = new HashSet<IDesktopSelectableIcon>(selected);
+        foreach (var icon in selected)
+        {
+            remaining.Remove(icon);
+            icon.CommitGroupDragPosition(remaining);
         }
         Save();
     }

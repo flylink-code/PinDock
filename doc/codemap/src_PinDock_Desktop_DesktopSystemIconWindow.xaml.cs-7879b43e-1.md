@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 1c3e7bc6ef17d78f3ca6bce35b21c23099926c65a27e23c5fafe309eed37b5fc
+Source SHA-256: c6b4b16ac695af0eec80de890c47ba9e97478ac7badd4a077ff17ff83fee536e
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -18,25 +18,25 @@ Source SHA-256: 1c3e7bc6ef17d78f3ca6bce35b21c23099926c65a27e23c5fafe309eed37b5fc
 | BeginGroupDrag | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [52](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L52) |
 | ApplyGroupDragOffset | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [54](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L54) |
 | CommitGroupDragPosition | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [57](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L57) |
-| UpdateTileHighlight | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [68](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L68) |
-| DesktopSystemIconWindow | constructor_declaration | PinDock.Desktop::DesktopSystemIconWindow | [87](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L87) |
-| OnSourceInitialized | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [109](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L109) |
-| OnWindowClosed | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [131](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L131) |
-| RefreshVisual | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [144](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L144) |
-| ApplyPosition | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [159](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L159) |
-| RebindRecycleBinNotify | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [186](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L186) |
-| UnregisterRecycleBinNotify | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [195](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L195) |
-| WndProc | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [204](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L204) |
-| RefreshRecycleIconIfChanged | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [219](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L219) |
-| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [230](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L230) |
-| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [232](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L232) |
-| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [238](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L238) |
-| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [259](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L259) |
-| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [283](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L283) |
-| FinishDrag | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [292](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L292) |
-| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [314](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L314) |
-| Window_DragOver | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [368](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L368) |
-| Window_Drop | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [377](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L377) |
-| LaunchTarget | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [415](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L415) |
-| T | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [431](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L431) |
-| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [433](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L433) |
+| UpdateTileHighlight | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [70](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L70) |
+| DesktopSystemIconWindow | constructor_declaration | PinDock.Desktop::DesktopSystemIconWindow | [89](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L89) |
+| OnSourceInitialized | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [111](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L111) |
+| OnWindowClosed | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [133](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L133) |
+| RefreshVisual | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [146](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L146) |
+| ApplyPosition | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [161](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L161) |
+| RebindRecycleBinNotify | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [188](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L188) |
+| UnregisterRecycleBinNotify | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [197](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L197) |
+| WndProc | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [206](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L206) |
+| RefreshRecycleIconIfChanged | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [221](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L221) |
+| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [232](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L232) |
+| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [234](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L234) |
+| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [240](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L240) |
+| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [261](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L261) |
+| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [285](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L285) |
+| FinishDrag | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [294](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L294) |
+| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [316](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L316) |
+| Window_DragOver | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [373](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L373) |
+| Window_Drop | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [382](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L382) |
+| LaunchTarget | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [398](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L398) |
+| T | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [414](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L414) |
+| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopSystemIconWindow | [416](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs#L416) |

@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs) · page 1/1
 
-Source SHA-256: 54b4def60bf0d4ad778880bfe24f9b40722516cc26a45322ad8a400e2ddb5f96
+Source SHA-256: b6d999b83aecbcd3756ae1ee43ca9178fa3491f9e76240fd2cf19f26bdce2c10
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |

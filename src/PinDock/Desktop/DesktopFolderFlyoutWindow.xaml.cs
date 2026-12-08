@@ -19,6 +19,7 @@ public partial class DesktopFolderFlyoutWindow : Window
     private readonly ShellIconService icons;
 
     private DesktopBoxConfig? currentConfig;
+    public DesktopBoxConfig? CurrentConfig => currentConfig;
     private List<DesktopDisplayEntry> allEntries = [];
     private int renderGeneration;
     private bool isContextMenuOpen;
@@ -196,13 +197,27 @@ public partial class DesktopFolderFlyoutWindow : Window
                 bool outside = !winBounds.Contains(pt.X, pt.Y);
                 if (outside && CanDetachEntry())
                 {
-                    TxtFooterTip.Text = T(
-                        $"松手将“{GetDisplayLabel(draggingEntry)}”放到桌面独立显示（放弃整理管理）",
-                        $"Drop here to place \"{GetDisplayLabel(draggingEntry)}\" directly on desktop");
+                    var hoveredFolder = manager.UpdateFolderDropHover(pt, currentConfig?.Id);
+                    if (hoveredFolder is not null && hoveredFolder.Kind == DesktopBoxKind.DesktopCategory)
+                    {
+                        string folderName = string.IsNullOrWhiteSpace(hoveredFolder.Title)
+                            ? DesktopOrganizerService.GetCategoryTitle(hoveredFolder.Category, controller.Data.Settings.IsEnglish, manager.Workspace.SmartAppCategorization)
+                            : hoveredFolder.Title;
+                        TxtFooterTip.Text = T(
+                            $"松手将“{GetDisplayLabel(draggingEntry)}”移入“{folderName}”",
+                            $"Drop to move \"{GetDisplayLabel(draggingEntry)}\" into \"{folderName}\"");
+                    }
+                    else
+                    {
+                        TxtFooterTip.Text = T(
+                            $"松手将“{GetDisplayLabel(draggingEntry)}”放到桌面独立显示（放弃整理管理）",
+                            $"Drop here to place \"{GetDisplayLabel(draggingEntry)}\" directly on desktop");
+                    }
                     TxtFooterTip.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
                 }
                 else
                 {
+                    manager.ClearFolderDropHover();
                     TxtFooterTip.Text = T(
                         "继续拖到弹窗外面松手，即可移出到桌面独立显示",
                         "Drag outside this popup to release onto the desktop");
@@ -237,6 +252,7 @@ public partial class DesktopFolderFlyoutWindow : Window
         dragCaptureElement = null;
         dragStarted = false;
         el?.ReleaseMouseCapture();
+        manager.ClearFolderDropHover();
         ResetFooterTip();
 
         if (cancelled || entry is null)
@@ -244,12 +260,13 @@ public partial class DesktopFolderFlyoutWindow : Window
 
         if (wasDragging)
         {
-            if (CanDetachEntry() && AutoHideController.TryGetCursorPoint(out var pt))
+            if (CanDetachEntry() && currentConfig is not null && AutoHideController.TryGetCursorPoint(out var pt))
             {
                 var winBounds = NativeWindow.GetPixelBounds(this);
                 if (!winBounds.Contains(pt.X, pt.Y))
                 {
-                    manager.DetachItemToDesktop(entry.FullPath, GetDisplayLabel(entry), pt.X - 42, pt.Y - 47);
+                    if (!manager.TryDropEntryOnCategoryTarget(entry.FullPath, pt, currentConfig.Id))
+                        manager.DetachItemToDesktop(entry.FullPath, GetDisplayLabel(entry), pt.X - 42, pt.Y - 47);
                     ReloadEntries();
                 }
             }

@@ -144,5 +144,6 @@ public sealed class DesktopWorkspaceData
     ];
     public Dictionary<SystemDesktopIconKind, DesktopIconPosition> SystemIconPositions { get; set; } = [];
     public List<DetachedDesktopItem> DetachedDesktopItems { get; set; } = [];
+    public Dictionary<string, DesktopCategoryKind> CategoryOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<DesktopBoxConfig> Boxes { get; set; } = [];
 }

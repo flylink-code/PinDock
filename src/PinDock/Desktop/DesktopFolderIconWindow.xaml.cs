@@ -16,6 +16,10 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     private static readonly Brush HoverStroke = CreateFrozenBrush(Color.FromArgb(110, 255, 255, 255));
     private static readonly Brush SelectedFill = CreateFrozenBrush(Color.FromArgb(92, 0, 120, 212));
     private static readonly Brush SelectedStroke = CreateFrozenBrush(Color.FromArgb(205, 96, 205, 255));
+    private static readonly Brush DropTargetVeilFill = CreateFrozenBrush(Color.FromArgb(26, 255, 255, 255));
+    private static readonly Brush DropTargetVeilStroke = CreateFrozenBrush(Color.FromArgb(88, 255, 255, 255));
+    private static readonly ScaleTransform DropTargetScale = CreateFrozenScale(1.09);
+    private static readonly System.Windows.Media.Effects.DropShadowEffect DefaultPlateShadow = CreateFrozenShadow(Colors.Black, 12, 2, 0.26);
 
     private readonly DesktopBoxManager manager;
     private readonly AppController controller;
@@ -27,6 +31,7 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     private bool isGroupDragging;
     private bool dragMoved;
     private bool marqueeSelected;
+    private bool dropTargetHighlighted;
     private (int X, int Y) dragStartCursor;
     private ScreenRect dragStartBounds;
     private ScreenRect groupDragOrigin;
@@ -44,39 +49,88 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
         UpdateTileHighlight();
     }
 
+    public void SetDropTargetHighlight(bool active)
+    {
+        if (dropTargetHighlighted == active) return;
+        dropTargetHighlighted = active;
+
+        GlassPlate.RenderTransformOrigin = new Point(0.5, 0.5);
+        CountPill.RenderTransformOrigin = new Point(0.5, 0.5);
+
+        if (active)
+        {
+            Color accent = TryFindResource("AccentBrush") is SolidColorBrush accentBrush
+                ? accentBrush.Color
+                : Color.FromRgb(71, 91, 109);
+            Color ringColor = Color.FromArgb(
+                232,
+                (byte)Math.Round(accent.R + (255 - accent.R) * 0.26),
+                (byte)Math.Round(accent.G + (255 - accent.G) * 0.26),
+                (byte)Math.Round(accent.B + (255 - accent.B) * 0.26));
+            GlassPlate.RenderTransform = DropTargetScale;
+            CountPill.RenderTransform = DropTargetScale;
+            GlassPlate.Opacity = 0.96;
+            GlassPlate.BorderThickness = new Thickness(2);
+            GlassPlate.BorderBrush = CreateFrozenBrush(ringColor);
+            GlassPlate.Effect = CreateFrozenShadow(accent, 16, 0, 0.42);
+        }
+        else
+        {
+            GlassPlate.RenderTransform = Transform.Identity;
+            CountPill.RenderTransform = Transform.Identity;
+            GlassPlate.Opacity = Math.Clamp(Config.Opacity * 0.88, 0.55, 0.92);
+            GlassPlate.BorderThickness = new Thickness(1);
+            GlassPlate.SetResourceReference(Border.BorderBrushProperty, "GlassBorderBrush");
+            GlassPlate.Effect = DefaultPlateShadow;
+        }
+
+        UpdateTileHighlight();
+    }
+
     public void BeginGroupDrag() => groupDragOrigin = NativeWindow.GetPixelBounds(this);
 
     public void ApplyGroupDragOffset(int dx, int dy) =>
         NativeWindow.MoveTo(this, groupDragOrigin.X + dx, groupDragOrigin.Y + dy);
 
-    public void CommitGroupDragPosition()
+    public void CommitGroupDragPosition(IReadOnlySet<IDesktopSelectableIcon>? ignoreOverlapIcons = null)
     {
         var bounds = NativeWindow.GetPixelBounds(this);
+        var (rx, ry) = manager.ResolveNonOverlappingPositionFor(
+            this, bounds.X, bounds.Y, bounds.Width, bounds.Height, ignoreOverlapIcons);
         var monitors = MonitorQuery.All();
-        var hitMon = monitors.FirstOrDefault(m => m.Bounds.Contains(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2))
+        var hitMon = monitors.FirstOrDefault(m => m.Bounds.Contains(rx + bounds.Width / 2, ry + bounds.Height / 2))
                      ?? monitors.FirstOrDefault(m => m.IsPrimary);
-        Config.IconX = Math.Round(bounds.X);
-        Config.IconY = Math.Round(bounds.Y);
+        Config.IconX = rx;
+        Config.IconY = ry;
         Config.MonitorDeviceName = hitMon?.DeviceName;
         ApplyPositionFromConfig();
     }
 
     private void UpdateTileHighlight()
     {
-        if (marqueeSelected)
+        if (dropTargetHighlighted)
+        {
+            TileBorder.Background = DropTargetVeilFill;
+            TileBorder.BorderBrush = DropTargetVeilStroke;
+            TileBorder.BorderThickness = new Thickness(1);
+        }
+        else if (marqueeSelected)
         {
             TileBorder.Background = SelectedFill;
             TileBorder.BorderBrush = SelectedStroke;
+            TileBorder.BorderThickness = new Thickness(1);
         }
         else if (IsMouseOver)
         {
             TileBorder.Background = HoverFill;
             TileBorder.BorderBrush = HoverStroke;
+            TileBorder.BorderThickness = new Thickness(1);
         }
         else
         {
             TileBorder.Background = Brushes.Transparent;
             TileBorder.BorderBrush = Brushes.Transparent;
+            TileBorder.BorderThickness = new Thickness(1);
         }
     }
 
@@ -431,5 +485,25 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
         var b = new SolidColorBrush(color);
         b.Freeze();
         return b;
+    }
+
+    private static ScaleTransform CreateFrozenScale(double scale)
+    {
+        var t = new ScaleTransform(scale, scale);
+        t.Freeze();
+        return t;
+    }
+
+    private static System.Windows.Media.Effects.DropShadowEffect CreateFrozenShadow(Color color, double blurRadius, double shadowDepth, double opacity)
+    {
+        var s = new System.Windows.Media.Effects.DropShadowEffect
+        {
+            Color = color,
+            BlurRadius = blurRadius,
+            ShadowDepth = shadowDepth,
+            Opacity = opacity
+        };
+        s.Freeze();
+        return s;
     }
 }

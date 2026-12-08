@@ -19,7 +19,7 @@ public interface IDesktopSelectableIcon
     void SetMarqueeSelected(bool selected);
     void BeginGroupDrag();
     void ApplyGroupDragOffset(int dx, int dy);
-    void CommitGroupDragPosition();
+    void CommitGroupDragPosition(IReadOnlySet<IDesktopSelectableIcon>? ignoreOverlapIcons = null);
 }
 
 /// <summary>

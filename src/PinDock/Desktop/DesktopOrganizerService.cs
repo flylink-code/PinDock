@@ -259,14 +259,18 @@ public static class DesktopOrganizerService
         IReadOnlyList<DirectoryEntryItem> entries,
         DesktopCategoryKind category,
         bool smartAppCategorization = true,
-        IReadOnlySet<string>? excludedPaths = null)
+        IReadOnlySet<string>? excludedPaths = null,
+        IReadOnlyDictionary<string, DesktopCategoryKind>? categoryOverrides = null)
     {
         var list = new List<DirectoryEntryItem>();
         foreach (var entry in entries)
         {
             if (excludedPaths is not null && excludedPaths.Contains(entry.FullPath))
                 continue;
-            if (Classify(entry, smartAppCategorization) == category)
+            var effective = categoryOverrides is not null && categoryOverrides.TryGetValue(entry.FullPath, out var overridden)
+                ? overridden
+                : Classify(entry, smartAppCategorization);
+            if (effective == category)
                 list.Add(entry);
         }
         return list;
@@ -294,14 +298,15 @@ public static class DesktopOrganizerService
         IReadOnlyList<DirectoryEntryItem> entries,
         bool isEnglish,
         bool smartAppCategorization = true,
-        IReadOnlySet<string>? excludedPaths = null)
+        IReadOnlySet<string>? excludedPaths = null,
+        IReadOnlyDictionary<string, DesktopCategoryKind>? categoryOverrides = null)
     {
         var order = smartAppCategorization ? SmartCategoryOrder : SimpleCategoryOrder;
         var buckets = new List<DesktopCategoryBucket>();
         int totalIncluded = 0;
         foreach (var cat in order)
         {
-            var matched = FilterByCategory(entries, cat, smartAppCategorization, excludedPaths);
+            var matched = FilterByCategory(entries, cat, smartAppCategorization, excludedPaths, categoryOverrides);
             if (matched.Count > 0)
             {
                 buckets.Add(new DesktopCategoryBucket(cat, GetCategoryTitle(cat, isEnglish, smartAppCategorization), matched));
@@ -499,6 +504,112 @@ public static class DesktopOrganizerService
         x = Math.Clamp(x, workArea.X + 4, Math.Max(workArea.X + 4, workArea.X + workArea.Width - itemPixelW - 4));
         y = Math.Clamp(y, workArea.Y + 4, Math.Max(workArea.Y + 4, workArea.Y + workArea.Height - itemPixelH - 4));
         return (Math.Round(x), Math.Round(y));
+    }
+
+    public static bool RectsOverlap(ScreenRect a, ScreenRect b) =>
+        a.X < b.X + b.Width && a.X + a.Width > b.X &&
+        a.Y < b.Y + b.Height && a.Y + a.Height > b.Y;
+
+    /// <summary>
+    /// 给定目标图标期望坐标与其它已占用桌面图标矩形，若发生重叠则在安全工作区内寻找距离目标位置最近的无重叠空位。
+    /// 优先检查碰撞图标四周紧邻位置及标准网格槽位，确保任意两个桌面图标不会互相遮挡。
+    /// </summary>
+    public static (double X, double Y) ResolveNonOverlappingPosition(
+        double desiredX,
+        double desiredY,
+        double itemWidth,
+        double itemHeight,
+        ScreenRect safeWorkArea,
+        IReadOnlyList<ScreenRect> occupiedRects,
+        double dpiScaleX = 1.0,
+        double dpiScaleY = 1.0)
+    {
+        double w = Math.Max(1, Math.Round(itemWidth));
+        double h = Math.Max(1, Math.Round(itemHeight));
+        double minX = safeWorkArea.X + 4;
+        double minY = safeWorkArea.Y + 4;
+        double maxX = Math.Max(minX, safeWorkArea.X + safeWorkArea.Width - w - 4);
+        double maxY = Math.Max(minY, safeWorkArea.Y + safeWorkArea.Height - h - 4);
+
+        double cx = Math.Round(Math.Clamp(desiredX, minX, maxX));
+        double cy = Math.Round(Math.Clamp(desiredY, minY, maxY));
+
+        if (occupiedRects.Count == 0 || !OverlapsAny(new ScreenRect(cx, cy, w, h), occupiedRects))
+            return (cx, cy);
+
+        double sx = Math.Max(0.75, dpiScaleX);
+        double sy = Math.Max(0.75, dpiScaleY);
+        double gapX = Math.Round(10 * sx);
+        double gapY = Math.Round(10 * sy);
+        double stepX = Math.Max(w + gapX, Math.Round(102 * sx));
+        double stepY = Math.Max(h + gapY, Math.Round(114 * sy));
+        double marginX = Math.Round(14 * sx);
+        double marginY = Math.Round(14 * sy);
+
+        double bestX = cx;
+        double bestY = cy;
+        double bestDistSq = double.PositiveInfinity;
+        bool found = false;
+
+        void Consider(double candX, double candY)
+        {
+            double nx = Math.Round(Math.Clamp(candX, minX, maxX));
+            double ny = Math.Round(Math.Clamp(candY, minY, maxY));
+            if (OverlapsAny(new ScreenRect(nx, ny, w, h), occupiedRects))
+                return;
+
+            double dx = nx - cx;
+            double dy = ny - cy;
+            double distSq = dx * dx + dy * dy;
+            if (!found || distSq < bestDistSq)
+            {
+                found = true;
+                bestDistSq = distSq;
+                bestX = nx;
+                bestY = ny;
+            }
+        }
+
+        // 1. 优先尝试紧邻重叠目标的四方向落点（手感最自然，松手即轻推到旁边）
+        foreach (var occ in occupiedRects)
+        {
+            if (!RectsOverlap(new ScreenRect(cx, cy, w, h), occ))
+                continue;
+            Consider(occ.X - w - gapX, cy);
+            Consider(occ.X + occ.Width + gapX, cy);
+            Consider(cx, occ.Y + occ.Height + gapY);
+            Consider(cx, occ.Y - h - gapY);
+            Consider(occ.X - w - gapX, occ.Y);
+            Consider(occ.X + occ.Width + gapX, occ.Y);
+            Consider(occ.X, occ.Y + occ.Height + gapY);
+            Consider(occ.X, occ.Y - h - gapY);
+        }
+
+        // 2. 全工作区标准网格槽位扫查，确保无论图标多密集都能找到全局最近空位
+        double startX = safeWorkArea.X + marginX;
+        double startY = safeWorkArea.Y + marginY;
+        int cols = Math.Max(1, (int)Math.Floor((maxX - startX) / stepX) + 1);
+        int rows = Math.Max(1, (int)Math.Floor((maxY - startY) / stepY) + 1);
+        for (int col = 0; col < cols; col++)
+        {
+            double gx = startX + col * stepX;
+            for (int row = 0; row < rows; row++)
+            {
+                Consider(gx, startY + row * stepY);
+            }
+        }
+
+        return found ? (bestX, bestY) : (cx, cy);
+    }
+
+    private static bool OverlapsAny(ScreenRect candidate, IReadOnlyList<ScreenRect> occupiedRects)
+    {
+        for (int i = 0; i < occupiedRects.Count; i++)
+        {
+            if (RectsOverlap(candidate, occupiedRects[i]))
+                return true;
+        }
+        return false;
     }
 
     public static List<DesktopBoxConfig> CreateCategoryBoxes(

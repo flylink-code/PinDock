@@ -292,9 +292,109 @@ public static class DesktopSystemIconsService
         return identity.User?.Value;
     }
 
-    public static void EmptyRecycleBin(IntPtr ownerHwnd)
+    private static int emptyRecycleBinInProgress;
+
+    public static bool IsEmptyingRecycleBin => Volatile.Read(ref emptyRecycleBinInProgress) != 0;
+
+    /// <summary>
+    /// 在独立后台 STA 线程执行清空回收站（以 IntPtr.Zero 作为 owner），
+    /// 避免 Windows 确认/进度对话框模态锁定或阻塞 PinDock 主 UI 线程。
+    /// </summary>
+    public static Task<bool> EmptyRecycleBinAsync()
     {
-        _ = SHEmptyRecycleBin(ownerHwnd, null, 0);
+        if (Interlocked.CompareExchange(ref emptyRecycleBinInProgress, 1, 0) != 0)
+            return Task.FromResult(false);
+
+        return RunOnStaThreadAsync(() =>
+        {
+            try
+            {
+                _ = SHEmptyRecycleBin(IntPtr.Zero, null, 0);
+                return true;
+            }
+            finally
+            {
+                Volatile.Write(ref emptyRecycleBinInProgress, 0);
+            }
+        });
+    }
+
+    /// <summary>
+    /// 在独立后台 STA 线程将单个文件或目录移入回收站，避免大目录删除进度框阻塞 PinDock UI。
+    /// </summary>
+    public static Task SendToRecycleBinAsync(string path) =>
+        RunOnStaThreadAsync(() =>
+        {
+            if (Directory.Exists(path))
+            {
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(
+                    path,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            }
+            else if (File.Exists(path))
+            {
+                Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
+                    path,
+                    Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                    Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            }
+            return true;
+        });
+
+    /// <summary>
+    /// 在独立后台 STA 线程批量将拖入的文件/目录移入回收站。
+    /// </summary>
+    public static Task SendToRecycleBinAsync(IReadOnlyList<string> paths) =>
+        RunOnStaThreadAsync(() =>
+        {
+            foreach (string path in paths)
+            {
+                try
+                {
+                    if (Directory.Exists(path))
+                    {
+                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(
+                            path,
+                            Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+                    }
+                    else if (File.Exists(path))
+                    {
+                        Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(
+                            path,
+                            Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs,
+                            Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+                {
+                }
+            }
+            return true;
+        });
+
+    public static Task<T> RunOnStaThreadAsync<T>(Func<T> work)
+    {
+        var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                tcs.SetResult(work());
+            }
+            catch (Exception ex)
+            {
+                tcs.SetException(ex);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "PinDock.ShellStaWorker"
+        };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return tcs.Task;
     }
 
     public static void Launch(SystemDesktopIconKind kind)

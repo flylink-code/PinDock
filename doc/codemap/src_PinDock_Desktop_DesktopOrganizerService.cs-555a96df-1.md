@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopOrganizerService.cs) · page 1/1
 
-Source SHA-256: d2ea088a337aed9224ca17bf70ea4acf3ef6e9b8eab94e4949052bb9bf90cb7e
+Source SHA-256: 27e9891827c7b496d0d04d7140bae6de56852477f18e164d757bd9e45a869284
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -19,12 +19,15 @@ Source SHA-256: d2ea088a337aed9224ca17bf70ea4acf3ef6e9b8eab94e4949052bb9bf90cb7e
 | TryMatchSmartRule | method_declaration | PinDock.Desktop::DesktopOrganizerService | [218](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L218) |
 | GetCachedShortcutTarget | method_declaration | PinDock.Desktop::DesktopOrganizerService | [239](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L239) |
 | FilterByCategory | method_declaration | PinDock.Desktop::DesktopOrganizerService | [258](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L258) |
-| GetCategoryTitle | method_declaration | PinDock.Desktop::DesktopOrganizerService | [275](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L275) |
-| BuildPreview | method_declaration | PinDock.Desktop::DesktopOrganizerService | [293](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L293) |
-| ResolveEffectiveFolderAnchor | method_declaration | PinDock.Desktop::DesktopOrganizerService | [319](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L319) |
-| IsAnchorOccupiedByDock | method_declaration | PinDock.Desktop::DesktopOrganizerService | [335](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L335) |
-| GetSafeDesktopWorkArea | method_declaration | PinDock.Desktop::DesktopOrganizerService | [344](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L344) |
-| ComputeAnchoredFolderSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [397](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L397) |
-| ComputeDesktopIconSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [471](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L471) |
-| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [504](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L504) |
-| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [581](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L581) |
+| GetCategoryTitle | method_declaration | PinDock.Desktop::DesktopOrganizerService | [279](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L279) |
+| BuildPreview | method_declaration | PinDock.Desktop::DesktopOrganizerService | [297](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L297) |
+| ResolveEffectiveFolderAnchor | method_declaration | PinDock.Desktop::DesktopOrganizerService | [324](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L324) |
+| IsAnchorOccupiedByDock | method_declaration | PinDock.Desktop::DesktopOrganizerService | [340](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L340) |
+| GetSafeDesktopWorkArea | method_declaration | PinDock.Desktop::DesktopOrganizerService | [349](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L349) |
+| ComputeAnchoredFolderSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [402](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L402) |
+| ComputeDesktopIconSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [476](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L476) |
+| RectsOverlap | method_declaration | PinDock.Desktop::DesktopOrganizerService | [509](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L509) |
+| ResolveNonOverlappingPosition | method_declaration | PinDock.Desktop::DesktopOrganizerService | [517](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L517) |
+| OverlapsAny | method_declaration | PinDock.Desktop::DesktopOrganizerService | [605](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L605) |
+| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [615](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L615) |
+| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [692](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L692) |
