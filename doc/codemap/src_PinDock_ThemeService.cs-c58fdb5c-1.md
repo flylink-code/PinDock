@@ -4,19 +4,22 @@
 
 [Module](app.md) · [Source](../../src/PinDock/ThemeService.cs) · page 1/1
 
-Source SHA-256: b3ce8b5812fe0eb7e3a69340f3018f07d5d4cf5c4f8eb60320d3c7d74328923e
+Source SHA-256: 6f47c127842565e72dbd329714721df7fb60742d4165f1d923148703bd5c1444
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [5](../../src/PinDock/ThemeService.cs#L5) |
 | ThemeService | class_declaration | PinDock | [7](../../src/PinDock/ThemeService.cs#L7) |
-| Current | property_declaration | PinDock::ThemeService | [14](../../src/PinDock/ThemeService.cs#L14) |
-| ThemeService | constructor_declaration | PinDock::ThemeService | [16](../../src/PinDock/ThemeService.cs#L16) |
-| Apply | method_declaration | PinDock::ThemeService | [21](../../src/PinDock/ThemeService.cs#L21) |
-| Dispose | method_declaration | PinDock::ThemeService | [28](../../src/PinDock/ThemeService.cs#L28) |
-| OnUserPreferenceChanged | method_declaration | PinDock::ThemeService | [33](../../src/PinDock/ThemeService.cs#L33) |
-| Refresh | method_declaration | PinDock::ThemeService | [39](../../src/PinDock/ThemeService.cs#L39) |
-| SetBrush | method_declaration | PinDock::ThemeService | [64](../../src/PinDock/ThemeService.cs#L64) |
-| SetGlassBrush | method_declaration | PinDock::ThemeService | [74](../../src/PinDock/ThemeService.cs#L74) |
-| Blend | method_declaration | PinDock::ThemeService | [84](../../src/PinDock/ThemeService.cs#L84) |
-| IsSystemDark | method_declaration | PinDock::ThemeService | [90](../../src/PinDock/ThemeService.cs#L90) |
+| Current | property_declaration | PinDock::ThemeService | [16](../../src/PinDock/ThemeService.cs#L16) |
+| ThemeService | constructor_declaration | PinDock::ThemeService | [18](../../src/PinDock/ThemeService.cs#L18) |
+| Apply | method_declaration | PinDock::ThemeService | [23](../../src/PinDock/ThemeService.cs#L23) |
+| Apply | method_declaration | PinDock::ThemeService | [26](../../src/PinDock/ThemeService.cs#L26) |
+| Dispose | method_declaration | PinDock::ThemeService | [35](../../src/PinDock/ThemeService.cs#L35) |
+| OnUserPreferenceChanged | method_declaration | PinDock::ThemeService | [40](../../src/PinDock/ThemeService.cs#L40) |
+| Refresh | method_declaration | PinDock::ThemeService | [46](../../src/PinDock/ThemeService.cs#L46) |
+| SetBrush | method_declaration | PinDock::ThemeService | [73](../../src/PinDock/ThemeService.cs#L73) |
+| SetGlassBrush | method_declaration | PinDock::ThemeService | [83](../../src/PinDock/ThemeService.cs#L83) |
+| SetGlassBorderBrush | method_declaration | PinDock::ThemeService | [102](../../src/PinDock/ThemeService.cs#L102) |
+| SetDockEnhancementBrushes | method_declaration | PinDock::ThemeService | [114](../../src/PinDock/ThemeService.cs#L114) |
+| Blend | method_declaration | PinDock::ThemeService | [182](../../src/PinDock/ThemeService.cs#L182) |
+| IsSystemDark | method_declaration | PinDock::ThemeService | [188](../../src/PinDock/ThemeService.cs#L188) |

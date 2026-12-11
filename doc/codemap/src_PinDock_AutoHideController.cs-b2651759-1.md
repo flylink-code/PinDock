@@ -4,22 +4,33 @@
 
 [Module](app.md) · [Source](../../src/PinDock/AutoHideController.cs) · page 1/1
 
-Source SHA-256: 1145d28a8705b1861c51c602c1dfbcf50d9ead4b1a699e66d5ecc616b00de943
+Source SHA-256: e29c082d5db3a7fab5c692c1655dc7ce26d53e4145bbeae759ce2380499b3831
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [4](../../src/PinDock/AutoHideController.cs#L4) |
 | AutoHideController | class_declaration | PinDock | [6](../../src/PinDock/AutoHideController.cs#L6) |
-| State | property_declaration | PinDock::AutoHideController | [24](../../src/PinDock/AutoHideController.cs#L24) |
-| AutoHideController | constructor_declaration | PinDock::AutoHideController | [27](../../src/PinDock/AutoHideController.cs#L27) |
-| Configure | method_declaration | PinDock::AutoHideController | [38](../../src/PinDock/AutoHideController.cs#L38) |
-| SetEnabled | method_declaration | PinDock::AutoHideController | [58](../../src/PinDock/AutoHideController.cs#L58) |
-| Reveal | method_declaration | PinDock::AutoHideController | [78](../../src/PinDock/AutoHideController.cs#L78) |
-| HideNow | method_declaration | PinDock::AutoHideController | [89](../../src/PinDock/AutoHideController.cs#L89) |
-| Dispose | method_declaration | PinDock::AutoHideController | [101](../../src/PinDock/AutoHideController.cs#L101) |
-| Evaluate | method_declaration | PinDock::AutoHideController | [107](../../src/PinDock/AutoHideController.cs#L107) |
-| SetState | method_declaration | PinDock::AutoHideController | [149](../../src/PinDock/AutoHideController.cs#L149) |
-| IsCursorOver | method_declaration | PinDock::AutoHideController | [156](../../src/PinDock/AutoHideController.cs#L156) |
-| TryGetCursorPoint | method_declaration | PinDock::AutoHideController | [159](../../src/PinDock/AutoHideController.cs#L159) |
-| Point32 | struct_declaration | PinDock::AutoHideController | [170](../../src/PinDock/AutoHideController.cs#L170) |
-| GetCursorPos | method_declaration | PinDock::AutoHideController | [173](../../src/PinDock/AutoHideController.cs#L173) |
+| State | property_declaration | PinDock::AutoHideController | [39](../../src/PinDock/AutoHideController.cs#L39) |
+| IsEdgeSuppressedByMaximized | property_declaration | PinDock::AutoHideController | [40](../../src/PinDock/AutoHideController.cs#L40) |
+| IsHoverFeedbackActive | property_declaration | PinDock::AutoHideController | [41](../../src/PinDock/AutoHideController.cs#L41) |
+| AutoHideController | constructor_declaration | PinDock::AutoHideController | [46](../../src/PinDock/AutoHideController.cs#L46) |
+| Configure | method_declaration | PinDock::AutoHideController | [57](../../src/PinDock/AutoHideController.cs#L57) |
+| SetEnabled | method_declaration | PinDock::AutoHideController | [89](../../src/PinDock/AutoHideController.cs#L89) |
+| RefreshConfig | method_declaration | PinDock::AutoHideController | [114](../../src/PinDock/AutoHideController.cs#L114) |
+| NotifyEdgeHovered | method_declaration | PinDock::AutoHideController | [122](../../src/PinDock/AutoHideController.cs#L122) |
+| Reveal | method_declaration | PinDock::AutoHideController | [129](../../src/PinDock/AutoHideController.cs#L129) |
+| HideNow | method_declaration | PinDock::AutoHideController | [143](../../src/PinDock/AutoHideController.cs#L143) |
+| Dispose | method_declaration | PinDock::AutoHideController | [158](../../src/PinDock/AutoHideController.cs#L158) |
+| Evaluate | method_declaration | PinDock::AutoHideController | [165](../../src/PinDock/AutoHideController.cs#L165) |
+| EvaluateMaximizedContext | method_declaration | PinDock::AutoHideController | [248](../../src/PinDock/AutoHideController.cs#L248) |
+| SetMaximizedEdgeSuppressed | method_declaration | PinDock::AutoHideController | [274](../../src/PinDock/AutoHideController.cs#L274) |
+| SetHoverFeedback | method_declaration | PinDock::AutoHideController | [281](../../src/PinDock/AutoHideController.cs#L281) |
+| ExpandRect | method_declaration | PinDock::AutoHideController | [288](../../src/PinDock/AutoHideController.cs#L288) |
+| SetState | method_declaration | PinDock::AutoHideController | [293](../../src/PinDock/AutoHideController.cs#L293) |
+| ContainsPoint | method_declaration | PinDock::AutoHideController | [300](../../src/PinDock/AutoHideController.cs#L300) |
+| IsCursorOver | method_declaration | PinDock::AutoHideController | [303](../../src/PinDock/AutoHideController.cs#L303) |
+| IsAnyMouseButtonDown | method_declaration | PinDock::AutoHideController | [308](../../src/PinDock/AutoHideController.cs#L308) |
+| TryGetCursorPoint | method_declaration | PinDock::AutoHideController | [313](../../src/PinDock/AutoHideController.cs#L313) |
+| Point32 | struct_declaration | PinDock::AutoHideController | [324](../../src/PinDock/AutoHideController.cs#L324) |
+| GetCursorPos | method_declaration | PinDock::AutoHideController | [327](../../src/PinDock/AutoHideController.cs#L327) |
+| GetAsyncKeyState | method_declaration | PinDock::AutoHideController | [331](../../src/PinDock/AutoHideController.cs#L331) |

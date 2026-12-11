@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/WebPanelWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 56be2bdc50073d737fdc0e204907353ef20ad94ca9f7a4542cde2ae4436594fa
+Source SHA-256: add3b6fb07fdce42b05778fc778f35bf2f77398b5a9b4527f26713a65eeede36
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -22,23 +22,24 @@ Source SHA-256: 56be2bdc50073d737fdc0e204907353ef20ad94ca9f7a4542cde2ae4436594fa
 | EnsureInitializedAsync | method_declaration | PinDock::WebPanelWindow | [127](../../src/PinDock/WebPanelWindow.xaml.cs#L127) |
 | InitializeCoreAsync | method_declaration | PinDock::WebPanelWindow | [129](../../src/PinDock/WebPanelWindow.xaml.cs#L129) |
 | OnWebMessageReceived | method_declaration | PinDock::WebPanelWindow | [153](../../src/PinDock/WebPanelWindow.xaml.cs#L153) |
-| HandleLaunch | method_declaration | PinDock::WebPanelWindow | [629](../../src/PinDock/WebPanelWindow.xaml.cs#L629) |
-| HandleSaveBookmark | method_declaration | PinDock::WebPanelWindow | [642](../../src/PinDock/WebPanelWindow.xaml.cs#L642) |
-| HandlePickPathForEditor | method_declaration | PinDock::WebPanelWindow | [684](../../src/PinDock/WebPanelWindow.xaml.cs#L684) |
-| HandlePickIconForBookmark | method_declaration | PinDock::WebPanelWindow | [715](../../src/PinDock/WebPanelWindow.xaml.cs#L715) |
-| HandlePickIconForGroup | method_declaration | PinDock::WebPanelWindow | [733](../../src/PinDock/WebPanelWindow.xaml.cs#L733) |
-| HandleCheckUpdateAsync | method_declaration | PinDock::WebPanelWindow | [751](../../src/PinDock/WebPanelWindow.xaml.cs#L751) |
-| HandleDownloadAndInstallUpdateAsync | method_declaration | PinDock::WebPanelWindow | [784](../../src/PinDock/WebPanelWindow.xaml.cs#L784) |
-| HandleUpdateSettings | method_declaration | PinDock::WebPanelWindow | [804](../../src/PinDock/WebPanelWindow.xaml.cs#L804) |
-| HandleImport | method_declaration | PinDock::WebPanelWindow | [871](../../src/PinDock/WebPanelWindow.xaml.cs#L871) |
-| HandleExport | method_declaration | PinDock::WebPanelWindow | [887](../../src/PinDock/WebPanelWindow.xaml.cs#L887) |
-| LoadIconsAsync | method_declaration | PinDock::WebPanelWindow | [902](../../src/PinDock/WebPanelWindow.xaml.cs#L902) |
-| TryFindBookmark | method_declaration | PinDock::WebPanelWindow | [916](../../src/PinDock/WebPanelWindow.xaml.cs#L916) |
-| PushState | method_declaration | PinDock::WebPanelWindow | [931](../../src/PinDock/WebPanelWindow.xaml.cs#L931) |
-| PostToast | method_declaration | PinDock::WebPanelWindow | [1109](../../src/PinDock/WebPanelWindow.xaml.cs#L1109) |
-| PostJson | method_declaration | PinDock::WebPanelWindow | [1111](../../src/PinDock/WebPanelWindow.xaml.cs#L1111) |
-| BeginNativeDrag | method_declaration | PinDock::WebPanelWindow | [1117](../../src/PinDock/WebPanelWindow.xaml.cs#L1117) |
-| Window_Drop | method_declaration | PinDock::WebPanelWindow | [1124](../../src/PinDock/WebPanelWindow.xaml.cs#L1124) |
-| OnClosing | method_declaration | PinDock::WebPanelWindow | [1134](../../src/PinDock/WebPanelWindow.xaml.cs#L1134) |
-| ReleaseCapture | method_declaration | PinDock::WebPanelWindow | [1146](../../src/PinDock/WebPanelWindow.xaml.cs#L1146) |
-| SendMessage | method_declaration | PinDock::WebPanelWindow | [1149](../../src/PinDock/WebPanelWindow.xaml.cs#L1149) |
+| HandleLaunch | method_declaration | PinDock::WebPanelWindow | [658](../../src/PinDock/WebPanelWindow.xaml.cs#L658) |
+| HandleSaveBookmark | method_declaration | PinDock::WebPanelWindow | [671](../../src/PinDock/WebPanelWindow.xaml.cs#L671) |
+| HandlePickPathForEditor | method_declaration | PinDock::WebPanelWindow | [713](../../src/PinDock/WebPanelWindow.xaml.cs#L713) |
+| HandlePickIconForBookmark | method_declaration | PinDock::WebPanelWindow | [744](../../src/PinDock/WebPanelWindow.xaml.cs#L744) |
+| HandlePickIconForGroup | method_declaration | PinDock::WebPanelWindow | [762](../../src/PinDock/WebPanelWindow.xaml.cs#L762) |
+| HandleCheckUpdateAsync | method_declaration | PinDock::WebPanelWindow | [780](../../src/PinDock/WebPanelWindow.xaml.cs#L780) |
+| HandleDownloadAndInstallUpdateAsync | method_declaration | PinDock::WebPanelWindow | [813](../../src/PinDock/WebPanelWindow.xaml.cs#L813) |
+| HandleUpdateSettings | method_declaration | PinDock::WebPanelWindow | [833](../../src/PinDock/WebPanelWindow.xaml.cs#L833) |
+| HandleSaveCustomTheme | method_declaration | PinDock::WebPanelWindow | [910](../../src/PinDock/WebPanelWindow.xaml.cs#L910) |
+| HandleImport | method_declaration | PinDock::WebPanelWindow | [956](../../src/PinDock/WebPanelWindow.xaml.cs#L956) |
+| HandleExport | method_declaration | PinDock::WebPanelWindow | [972](../../src/PinDock/WebPanelWindow.xaml.cs#L972) |
+| LoadIconsAsync | method_declaration | PinDock::WebPanelWindow | [987](../../src/PinDock/WebPanelWindow.xaml.cs#L987) |
+| TryFindBookmark | method_declaration | PinDock::WebPanelWindow | [1001](../../src/PinDock/WebPanelWindow.xaml.cs#L1001) |
+| PushState | method_declaration | PinDock::WebPanelWindow | [1016](../../src/PinDock/WebPanelWindow.xaml.cs#L1016) |
+| PostToast | method_declaration | PinDock::WebPanelWindow | [1220](../../src/PinDock/WebPanelWindow.xaml.cs#L1220) |
+| PostJson | method_declaration | PinDock::WebPanelWindow | [1222](../../src/PinDock/WebPanelWindow.xaml.cs#L1222) |
+| BeginNativeDrag | method_declaration | PinDock::WebPanelWindow | [1228](../../src/PinDock/WebPanelWindow.xaml.cs#L1228) |
+| Window_Drop | method_declaration | PinDock::WebPanelWindow | [1235](../../src/PinDock/WebPanelWindow.xaml.cs#L1235) |
+| OnClosing | method_declaration | PinDock::WebPanelWindow | [1245](../../src/PinDock/WebPanelWindow.xaml.cs#L1245) |
+| ReleaseCapture | method_declaration | PinDock::WebPanelWindow | [1257](../../src/PinDock/WebPanelWindow.xaml.cs#L1257) |
+| SendMessage | method_declaration | PinDock::WebPanelWindow | [1260](../../src/PinDock/WebPanelWindow.xaml.cs#L1260) |

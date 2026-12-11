@@ -13,6 +13,7 @@ public static class ExplorerMenuService
     public const string CmdDesktopToggle = "--desktop-toggle";
     public const string CmdDesktopAnchorRight = "--desktop-anchor-right";
     public const string CmdDesktopAnchorTop = "--desktop-anchor-top";
+    public const string CmdDesktopAnchorBottom = "--desktop-anchor-bottom";
     public const string CmdDesktopAnchorLeft = "--desktop-anchor-left";
     public const string CmdDesktopArrange = "--desktop-arrange";
     public const string CmdDesktopSortName = "--desktop-sort-name";
@@ -34,7 +35,7 @@ public static class ExplorerMenuService
     private const string MenuTextEn = "Add to PinDock";
 
     public static bool IsDesktopActionToken(string? token) => token?.ToLowerInvariant() is
-        CmdDesktopOrganize or CmdDesktopToggle or CmdDesktopAnchorRight or CmdDesktopAnchorTop or CmdDesktopAnchorLeft or
+        CmdDesktopOrganize or CmdDesktopToggle or CmdDesktopAnchorRight or CmdDesktopAnchorTop or CmdDesktopAnchorBottom or CmdDesktopAnchorLeft or
         CmdDesktopArrange or CmdDesktopSortName or CmdDesktopSortCount or
         CmdDesktopAddFolder or CmdDesktopAddCollection or CmdDesktopSettings;
 
@@ -91,6 +92,9 @@ public static class ExplorerMenuService
         WriteDesktopSubVerb(rootKey, "03_AnchorTop",
             english ? "Align Mini Folders to Top Center" : "微缩文件夹顶部居中排列",
             executablePath, CmdDesktopAnchorTop);
+        WriteDesktopSubVerb(rootKey, "03b_AnchorBottom",
+            english ? "Align Mini Folders to Bottom Center" : "微缩文件夹底部居中排列",
+            executablePath, CmdDesktopAnchorBottom);
         WriteDesktopSubVerb(rootKey, "04_AnchorLeft",
             english ? "Align Mini Folders to Left" : "微缩文件夹靠左排列",
             executablePath, CmdDesktopAnchorLeft);

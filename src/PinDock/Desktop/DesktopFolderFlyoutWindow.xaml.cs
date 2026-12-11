@@ -401,6 +401,10 @@ public partial class DesktopFolderFlyoutWindow : Window
                          (anchor.Y - work.Y < 80 * dpi.DpiScaleY &&
                           anchor.X > work.X + 160 * dpi.DpiScaleX &&
                           anchor.X + anchor.Width < work.X + work.Width - 160 * dpi.DpiScaleX);
+        bool openAbove = !openBelow && (manager.EffectiveFolderAnchor == DesktopFolderAnchor.Bottom ||
+                         (work.Y + work.Height - (anchor.Y + anchor.Height) < 80 * dpi.DpiScaleY &&
+                          anchor.X > work.X + 160 * dpi.DpiScaleX &&
+                          anchor.X + anchor.Width < work.X + work.Width - 160 * dpi.DpiScaleX));
 
         if (openBelow)
         {
@@ -409,6 +413,14 @@ public partial class DesktopFolderFlyoutWindow : Window
             y = anchor.Y + anchor.Height + 10;
             if (y + h > work.Y + work.Height - 10)
                 y = anchor.Y - h - 10;
+        }
+        else if (openAbove)
+        {
+            // 底部停靠时：水平居中于图标正上方展开
+            x = anchor.X + (anchor.Width - w) / 2.0;
+            y = anchor.Y - h - 10;
+            if (y < work.Y + 10)
+                y = anchor.Y + anchor.Height + 10;
         }
         else
         {

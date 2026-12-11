@@ -6,123 +6,172 @@
 <title>PinDock</title>
 <style>
 :root {
-  --ink: #233b38;
-  --muted: #6c7d76;
-  --paper: #f7f8f2;
-  --line: #dce3da;
-  --accent: #236950;
-  --soft: #e4eddf;
-  --selected: #edf3e7;
-  --input-bg: #ffffffb8;
-  --focus-ring: #bc843e;
+  --ink: #13302a;
+  --muted: #57736b;
+  --paper: #f4fbf8;
+  --line: #d3e7df;
+  --accent: #10b981;
+  --soft: #e2f5ed;
+  --selected: #d6f4e8;
+  --input-bg: #ffffffd6;
+  --focus-ring: #10b981;
   --badge-bg: transparent;
 }
+/* 人气现代主题（浅色） */
+body[data-palette="catppuccin"] {
+  --ink: #4c4f69; --muted: #6c6f85; --paper: #eff1f5; --line: #ccd0da;
+  --accent: #8839ef; --soft: #e6e9ef; --selected: #e9dffa; --focus-ring: #8839ef;
+}
+body[data-palette="tokyonight"] {
+  --ink: #343b58; --muted: #6172b0; --paper: #e8eaf2; --line: #cbd0e3;
+  --accent: #2e7de9; --soft: #dce0ee; --selected: #d6e4fb; --focus-ring: #2e7de9;
+}
+body[data-palette="nord"] {
+  --ink: #2e3440; --muted: #5c677d; --paper: #eceff4; --line: #d8dee9;
+  --accent: #5e81ac; --soft: #e5e9f0; --selected: #dce6f2; --focus-ring: #5e81ac;
+}
+body[data-palette="linear"] {
+  --ink: #18181b; --muted: #71717a; --paper: #fafafc; --line: #e4e4e7;
+  --accent: #5e6ad2; --soft: #f1f1f6; --selected: #e9ebfa; --focus-ring: #5e6ad2;
+}
+body[data-palette="rosepine"] {
+  --ink: #575279; --muted: #797593; --paper: #faf4ed; --line: #dfdad9;
+  --accent: #d7827e; --soft: #f2e9e1; --selected: #f4dfdc; --focus-ring: #d7827e;
+}
+body[data-palette="dracula"] {
+  --ink: #282a36; --muted: #6272a4; --paper: #f7f7fb; --line: #dddde8;
+  --accent: #7c3aed; --soft: #eeebf8; --selected: #eae2fd; --focus-ring: #7c3aed;
+}
+/* 自然极简（现代清透浅色） */
 body[data-palette="ocean"] {
-  --ink: #24384b; --muted: #667b8c; --accent: #2b6cb0; --paper: #f4f8fb;
-  --line: #d6e1eb; --soft: #dcebf5; --selected: #e8f2f9;
+  --ink: #132d42; --muted: #56748c; --accent: #0284c7; --paper: #f2f9fd;
+  --line: #d0e3f0; --soft: #e0f0fa; --selected: #d4ecfa; --focus-ring: #0284c7;
 }
 body[data-palette="sand"] {
-  --ink: #463a2b; --muted: #847561; --accent: #966932; --paper: #faf6ee;
-  --line: #e6ddcc; --soft: #efe3ce; --selected: #f5eddf;
+  --ink: #382b19; --muted: #7f6d54; --accent: #d97706; --paper: #fdf9f2;
+  --line: #e8dec9; --soft: #f5ecdc; --selected: #fbebd0; --focus-ring: #d97706;
 }
 body[data-palette="clay"] {
-  --ink: #4b332d; --muted: #8c7269; --accent: #b05a43; --paper: #fcf4ef;
-  --line: #ead8ce; --soft: #f1ddd1; --selected: #f7e7de;
+  --ink: #3d1e26; --muted: #87616b; --accent: #e11d48; --paper: #fff4f6;
+  --line: #edd4da; --soft: #fce6eb; --selected: #fddce3; --focus-ring: #e11d48;
 }
 body[data-palette="graphite"] {
-  --ink: #2d343a; --muted: #707b84; --accent: #4c5f70; --paper: #f5f6f8;
-  --line: #dce0e4; --soft: #e2e7eb; --selected: #eceff2;
+  --ink: #1e293b; --muted: #64748b; --accent: #475569; --paper: #f4f6f9;
+  --line: #d8e0ea; --soft: #e6ecf2; --selected: #dce4ee; --focus-ring: #475569;
 }
-
-/* macOS 系统强调色：中性灰底 + 系统圆角风格强调色 */
+/* macOS 液态玻璃系列（浅色） */
 body[data-palette="macblue"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #007aff; --soft: #ececf1; --selected: #e3efff;
-  --input-bg: #ffffffcc; --focus-ring: #007aff;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f7fa; --line: #d6dce6;
+  --accent: #007aff; --soft: #eaf0f8; --selected: #dfeeff;
+  --input-bg: #ffffffd6; --focus-ring: #007aff;
 }
 body[data-palette="macpurple"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #af52de; --soft: #ececf1; --selected: #f3e9fb;
-  --input-bg: #ffffffcc; --focus-ring: #af52de;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f8f5fa; --line: #dfd6e8;
+  --accent: #9333ea; --soft: #f1ebf8; --selected: #efe4fc;
+  --input-bg: #ffffffd6; --focus-ring: #9333ea;
 }
 body[data-palette="macpink"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #ff2d55; --soft: #ececf1; --selected: #ffe7ec;
-  --input-bg: #ffffffcc; --focus-ring: #ff2d55;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #faf5f7; --line: #e8d6dc;
+  --accent: #ff2d55; --soft: #f8ebef; --selected: #ffe4eb;
+  --input-bg: #ffffffd6; --focus-ring: #ff2d55;
 }
 body[data-palette="macorange"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #ff9500; --soft: #ececf1; --selected: #fff0dc;
-  --input-bg: #ffffffcc; --focus-ring: #e08200;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #faf7f3; --line: #e8ded2;
+  --accent: #f97316; --soft: #f7efe6; --selected: #ffedd8;
+  --input-bg: #ffffffd6; --focus-ring: #ea580c;
 }
 body[data-palette="macgreen"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #34c759; --soft: #ececf1; --selected: #e5f8ea;
-  --input-bg: #ffffffcc; --focus-ring: #1f9e44;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f4faf6; --line: #d4e6da;
+  --accent: #16a34a; --soft: #e8f4ec; --selected: #def7e6;
+  --input-bg: #ffffffd6; --focus-ring: #16a34a;
 }
 body[data-palette="macgraphite"] {
-  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #d8d8de;
-  --accent: #8e8e93; --soft: #ececf1; --selected: #ececef;
-  --input-bg: #ffffffcc; --focus-ring: #8e8e93;
+  --ink: #1d1d1f; --muted: #6e6e73; --paper: #f5f5f7; --line: #dcdce0;
+  --accent: #52525b; --soft: #eaeaef; --selected: #e6e6ec;
+  --input-bg: #ffffffd6; --focus-ring: #52525b;
 }
 
-/* 深色主题：对齐 preview-v2 清爽现代深色蓝灰/曜石基底 + 主题强调色 */
+/* 深色主题 */
 body.dark {
-  --ink: #e6eef4;
-  --muted: #93a3b1;
-  --paper: #1e2933;
-  --line: #31414f;
-  --soft: #2a3947;
-  --selected: #273644;
-  --accent: #68b688;
-  --input-bg: #172028;
-  --focus-ring: #cf964e;
+  --ink: #ecf7f3;
+  --muted: #8aa89e;
+  --paper: #121d1a;
+  --line: #243832;
+  --soft: #1b2c27;
+  --selected: #19382e;
+  --accent: #34d399;
+  --input-bg: #0e1714;
+  --focus-ring: #34d399;
+}
+body.dark[data-palette="catppuccin"] {
+  --ink: #cdd6f4; --muted: #a6adc8; --paper: #1e1e2e; --line: #313244;
+  --soft: #27273a; --selected: #322a46; --accent: #cba6f7; --input-bg: #181825; --focus-ring: #cba6f7;
+}
+body.dark[data-palette="tokyonight"] {
+  --ink: #c0caf5; --muted: #828bb8; --paper: #1a1b26; --line: #2f334d;
+  --soft: #24283b; --selected: #283457; --accent: #7aa2f7; --input-bg: #14151f; --focus-ring: #7aa2f7;
+}
+body.dark[data-palette="nord"] {
+  --ink: #eceff4; --muted: #9aa7bc; --paper: #242933; --line: #3b4252;
+  --soft: #2e3440; --selected: #2c3e4a; --accent: #88c0d0; --input-bg: #1c2129; --focus-ring: #88c0d0;
+}
+body.dark[data-palette="linear"] {
+  --ink: #f4f4f5; --muted: #a1a1aa; --paper: #111217; --line: #27272e;
+  --soft: #1c1d24; --selected: #232542; --accent: #818cf8; --input-bg: #0c0d11; --focus-ring: #818cf8;
+}
+body.dark[data-palette="rosepine"] {
+  --ink: #e0def4; --muted: #908caa; --paper: #191724; --line: #2e2b3e;
+  --soft: #232033; --selected: #362835; --accent: #ebbcba; --input-bg: #13111c; --focus-ring: #ebbcba;
+}
+body.dark[data-palette="dracula"] {
+  --ink: #f8f8f2; --muted: #9ea8c7; --paper: #21222c; --line: #383a4c;
+  --soft: #2c2e3e; --selected: #372e4e; --accent: #bd93f9; --input-bg: #191a22; --focus-ring: #bd93f9;
 }
 body.dark[data-palette="ocean"] {
-  --ink: #e6eff7; --muted: #95a8b8; --paper: #1e2933; --line: #324352;
-  --soft: #2b3c4d; --selected: #283848; --accent: #6cb0de;
+  --ink: #ecf5fc; --muted: #8aa6be; --paper: #111c26; --line: #233647;
+  --soft: #1a2a38; --selected: #163348; --accent: #38bdf8; --input-bg: #0d161e; --focus-ring: #38bdf8;
 }
 body.dark[data-palette="sand"] {
-  --ink: #f0eadf; --muted: #ab9f8e; --paper: #23221f; --line: #3a3731;
-  --soft: #332f29; --selected: #2e2a24; --accent: #d6ae6c;
+  --ink: #f7f1e6; --muted: #ada08d; --paper: #1e1a14; --line: #383024;
+  --soft: #2b251c; --selected: #3a2e1a; --accent: #fbbf24; --input-bg: #17140f; --focus-ring: #fbbf24;
 }
 body.dark[data-palette="clay"] {
-  --ink: #f3e8e4; --muted: #b39d95; --paper: #25201f; --line: #3e3330;
-  --soft: #382c29; --selected: #322724; --accent: #e28f75;
+  --ink: #faedf0; --muted: #b5959d; --paper: #211519; --line: #3b262d;
+  --soft: #2e1e24; --selected: #3e1f29; --accent: #fb7185; --input-bg: #1a1013; --focus-ring: #fb7185;
 }
 body.dark[data-palette="graphite"] {
-  --ink: #e8ecef; --muted: #9aa4ad; --paper: #1f2327; --line: #333940;
-  --soft: #2b3137; --selected: #272c32; --accent: #9cb4c9;
+  --ink: #f1f5f9; --muted: #94a3b8; --paper: #151921; --line: #2a3241;
+  --soft: #1e2530; --selected: #253041; --accent: #94a3b8; --input-bg: #10131a; --focus-ring: #94a3b8;
 }
 body.dark[data-palette="macblue"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #0a84ff; --soft: #2c2c2e; --selected: #17293f;
-  --input-bg: #2c2c2e; --focus-ring: #0a84ff;
+  --ink: #f5f5f7; --muted: #9ea5b0; --paper: #181c23; --line: #2e3542;
+  --accent: #0a84ff; --soft: #232a36; --selected: #162c46;
+  --input-bg: #13171d; --focus-ring: #0a84ff;
 }
 body.dark[data-palette="macpurple"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #bf5af2; --soft: #2c2c2e; --selected: #281c33;
-  --input-bg: #2c2c2e; --focus-ring: #bf5af2;
+  --ink: #f5f5f7; --muted: #a79fb0; --paper: #1c1822; --line: #352d40;
+  --accent: #bf5af2; --soft: #292233; --selected: #311e42;
+  --input-bg: #16131b; --focus-ring: #bf5af2;
 }
 body.dark[data-palette="macpink"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #ff375f; --soft: #2c2c2e; --selected: #331a22;
-  --input-bg: #2c2c2e; --focus-ring: #ff375f;
+  --ink: #f5f5f7; --muted: #b09ea4; --paper: #20171b; --line: #3d2b32;
+  --accent: #ff375f; --soft: #302127; --selected: #3d1b27;
+  --input-bg: #191215; --focus-ring: #ff375f;
 }
 body.dark[data-palette="macorange"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #ff9f0a; --soft: #2c2c2e; --selected: #332416;
-  --input-bg: #2c2c2e; --focus-ring: #ff9f0a;
+  --ink: #f5f5f7; --muted: #b0a69a; --paper: #201b16; --line: #3d3328;
+  --accent: #ff9f0a; --soft: #30271e; --selected: #3d2a16;
+  --input-bg: #191511; --focus-ring: #ff9f0a;
 }
 body.dark[data-palette="macgreen"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #30d158; --soft: #2c2c2e; --selected: #162a1d;
-  --input-bg: #2c2c2e; --focus-ring: #30d158;
+  --ink: #f5f5f7; --muted: #9bb0a3; --paper: #161f1a; --line: #2a3b31;
+  --accent: #30d158; --soft: #202e26; --selected: #173322;
+  --input-bg: #111814; --focus-ring: #30d158;
 }
 body.dark[data-palette="macgraphite"] {
-  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1c1c1e; --line: #38383a;
-  --accent: #98989d; --soft: #2c2c2e; --selected: #2a2a2d;
-  --input-bg: #2c2c2e; --focus-ring: #98989d;
+  --ink: #f5f5f7; --muted: #a1a1a6; --paper: #1a1a1e; --line: #323238;
+  --accent: #a1a1aa; --soft: #26262c; --selected: #2f2f36;
+  --input-bg: #141418; --focus-ring: #a1a1aa;
 }
 
 * { box-sizing: border-box; user-select: none; -webkit-user-drag: none; }
@@ -242,14 +291,23 @@ body:not(.dark) .nav.active { color: var(--accent); }
 .switch[aria-checked="true"] { background: var(--accent); }
 .switch[aria-checked="true"]::after { transform: translateX(14px); }
 
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 .swatch {
-  display: flex; align-items: center; gap: 7px; padding: 9px 11px;
-  border: 1px solid var(--line); border-radius: 8px; font-size: 12px;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; font-size: 12px;
+  background: color-mix(in srgb, var(--paper) 75%, var(--soft));
+  transition: border-color .15s ease, background .15s ease, transform .12s ease;
 }
-.swatch:hover { border-color: var(--accent); }
-.swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); font-weight: 600; }
-.swatch i { width: 14px; height: 14px; border-radius: 50%; background: var(--chip); display: inline-block; }
+.swatch:hover { border-color: var(--accent); transform: translateY(-1px); }
+.swatch[aria-pressed="true"] {
+  border-color: var(--accent); background: var(--selected); font-weight: 600;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.swatch i {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; display: inline-block;
+  background: linear-gradient(135deg, var(--bg, var(--chip)) 46%, var(--chip) 54%);
+  box-shadow: inset 0 0 0 1px rgba(128,128,128,0.28);
+}
 
 select {
   background: var(--paper); color: var(--ink); border: 1px solid var(--line);
@@ -260,6 +318,153 @@ input[type="range"] {
   accent-color: var(--accent); width: 150px; cursor: pointer;
 }
 .range-val { font: 11px Consolas, monospace; color: var(--muted); width: 36px; text-align: right; }
+.range-pill {
+  font: 600 11px Consolas, monospace; color: var(--ink); min-width: 48px; text-align: center;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 65%, var(--soft));
+}
+
+/* T3 Code 风格外观画廊：配色模式三连卡 + 双光球主题卡片 + 界面分组卡 */
+.appearance-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 18px 0 10px;
+}
+.appearance-head .section-label { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+.theme-head-actions { display: flex; gap: 6px; }
+.theme-mode-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 6px;
+}
+.mode-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 9px 9px 10px; border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, var(--soft));
+  transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+.mode-card:hover { border-color: color-mix(in srgb, var(--accent) 65%, var(--line)); transform: translateY(-1px); }
+.mode-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.mode-card-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.mode-card[aria-pressed="true"] .mode-card-label { color: var(--ink); font-weight: 600; }
+.mode-mini {
+  width: 100%; height: 66px; border-radius: 8px; overflow: hidden; position: relative;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  display: grid; grid-template-columns: 28% 72%;
+}
+.mode-mini.light { background: #ffffff; }
+.mode-mini.light .mm-side { background: #f4f5f8; border-right: 1px solid #e5e7eb; }
+.mode-mini.light .mm-bar { background: #e5e7eb; }
+.mode-mini.light .mm-dock { background: #f3f4f6; border: 1px solid #e2e5ea; }
+.mode-mini.dark { background: #0f1117; }
+.mode-mini.dark .mm-side { background: #161922; border-right: 1px solid #262b38; }
+.mode-mini.dark .mm-bar { background: #2a3040; }
+.mode-mini.dark .mm-dock { background: #1a1e29; border: 1px solid #2d3344; }
+.mode-mini.system { background: linear-gradient(90deg, #ffffff 0 50%, #0f1117 50% 100%); }
+.mode-mini.system .mm-side { background: #f4f5f8; border-right: 1px solid #e5e7eb; }
+.mode-mini.system .mm-bar { background: linear-gradient(90deg, #dfe3ea 0 36%, #2a3040 36% 100%); }
+.mode-mini.system .mm-dock { background: linear-gradient(90deg, #eef0f4 0 34%, #1a1e29 34% 100%); border: 1px solid #353b4a; }
+.mm-side { padding: 7px 5px; display: flex; flex-direction: column; gap: 5px; }
+.mm-side i { display: block; height: 4px; border-radius: 3px; background: currentColor; opacity: .22; }
+.mm-main { padding: 8px 8px 6px; display: flex; flex-direction: column; justify-content: space-between; }
+.mm-lines { display: flex; flex-direction: column; gap: 5px; }
+.mm-bar { height: 5px; border-radius: 3px; width: 72%; }
+.mm-bar.short { width: 46%; }
+.mm-dock {
+  height: 14px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5px;
+}
+.mm-dock-dots { display: flex; gap: 3px; }
+.mm-dock-dots i { width: 6px; height: 6px; border-radius: 2px; background: var(--muted); opacity: .45; display: block; }
+.mm-dock-accent { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: block; }
+
+.theme-gallery {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 14px;
+}
+.theme-card {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 12px 11px 10px; border-radius: 12px; min-height: 98px;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 72%, var(--soft));
+  cursor: pointer; text-align: left;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+.theme-card:hover { border-color: color-mix(in srgb, var(--accent) 65%, var(--line)); transform: translateY(-1px); }
+.theme-card.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--selected) 58%, var(--paper));
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.theme-orbs {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0 10px;
+}
+.theme-orb {
+  position: relative; width: 38px; height: 38px; border-radius: 50%;
+  border: 1.5px solid rgba(128,128,128,0.28); cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.28), 0 3px 10px rgba(0,0,0,0.22);
+}
+.theme-orb:hover { transform: scale(1.08); }
+.theme-orb.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 2px 6px rgba(255,255,255,0.32);
+}
+.theme-orb-badge {
+  position: absolute; right: -3px; bottom: -3px;
+  width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 9px; line-height: 1;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  opacity: 0; transition: opacity .14s ease;
+}
+.theme-card.active .theme-orb-badge,
+.theme-card:hover .theme-orb-badge { opacity: 1; }
+.theme-card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+}
+.theme-card-name {
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.theme-card-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.theme-icon-btn {
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font-size: 11px; color: var(--muted); border: 1px solid transparent;
+}
+.theme-icon-btn:hover { color: var(--ink); background: var(--soft); border-color: var(--line); }
+
+.ui-card-group {
+  border: 1px solid var(--line); border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 74%, var(--soft));
+  padding: 2px 14px; margin-top: 8px;
+}
+.ui-card-group .row:last-child { border-bottom: none; }
+
+.color-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+}
+.color-field {
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 10px; border-radius: 10px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, var(--soft));
+}
+.color-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.color-input-row { display: flex; align-items: center; gap: 8px; }
+.color-input-row input[type="color"] {
+  width: 30px; height: 28px; padding: 0; border: 1px solid var(--line);
+  border-radius: 7px; background: transparent; cursor: pointer;
+}
+.color-input-row input[type="text"] {
+  flex: 1; min-width: 0; font: 12px Consolas, monospace;
+  padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--ink);
+}
+.theme-json-area {
+  width: 100%; min-height: 126px; resize: vertical;
+  font: 12px/1.5 Consolas, monospace; padding: 10px;
+  border-radius: 9px; border: 1px solid var(--line);
+  background: var(--input-bg); color: var(--ink);
+}
 
 .hotkey-group { display: flex; align-items: center; gap: 6px; }
 .key-btn {
@@ -583,6 +788,30 @@ input[type="range"] {
               <span><strong>贴边自动隐藏</strong><small>鼠标靠近屏幕边缘时展开</small></span>
             </button>
           </div>
+          <div id="autohide-options" hidden>
+            <div class="row">
+              <span>
+                <span id="lbl-autohide-delay-title">边缘悬停唤醒延时</span>
+                <small id="lbl-autohide-delay-desc">光标停留在屏幕边缘满此时长才展开；按住鼠标拖动或框选时自动抑制误触</small>
+              </span>
+              <div class="range-wrap">
+                <input type="range" id="rng-autohide-delay" min="0" max="1000" step="50" value="200">
+                <span class="range-val" id="lbl-autohide-delay" style="width:58px">200 ms</span>
+              </div>
+            </div>
+            <div class="row">
+              <span>
+                <span id="lbl-max-autohide-title">全屏 / 最大化窗口时的边缘唤醒</span>
+                <small id="lbl-max-autohide-desc">前台窗口最大化或全屏时，推屏幕物理底边可快速展开；稳停在隐藏条片刻或轻点隐藏条也可展开，划过任务栏不误触</small>
+              </span>
+              <select id="sel-max-autohide" aria-label="全屏与最大化边缘唤醒策略">
+                <option value="EdgePush">推边压力唤出（macOS 风格）</option>
+                <option value="DoubleTouch">二次触边唤出</option>
+                <option value="HotkeyOnly">仅快捷键呼出</option>
+                <option value="Normal">普通悬停延时</option>
+              </select>
+            </div>
+          </div>
           <div class="row">
             <span>
               显示 / 隐藏快捷键
@@ -705,6 +934,7 @@ input[type="range"] {
             <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:340px">
               <button class="chip-btn" data-folder-anchor="Right" aria-pressed="true">➡ 右侧（推荐）</button>
               <button class="chip-btn" data-folder-anchor="Top" aria-pressed="false">⬆ 顶部居中</button>
+              <button class="chip-btn" data-folder-anchor="Bottom" aria-pressed="false">⬇ 底部居中</button>
               <button class="chip-btn" data-folder-anchor="Left" aria-pressed="false">⬅ 左侧独立列</button>
               <button class="chip-btn" data-folder-anchor="Free" aria-pressed="false">✋ 自由摆放</button>
             </div>
@@ -768,69 +998,105 @@ input[type="range"] {
 
         <!-- 外观 -->
         <section data-panel="appearance" hidden>
-          <h2>安静，也有自己的样子</h2>
-          <p class="subtitle">少一点装饰，多一点清晰。修改后可直接观察 Dock。</p>
-          <div class="section-label">配色方案 · 可搭配浅色 / 深色</div>
-          <div class="swatches" role="group" aria-label="配色方案">
-            <button class="swatch" data-palette-choice="Forest" style="--chip:#527649"><i></i>苔原绿</button>
-            <button class="swatch" data-palette-choice="Ocean" style="--chip:#568dad"><i></i>海盐蓝</button>
-            <button class="swatch" data-palette-choice="Sand" style="--chip:#b5925e"><i></i>暖砂</button>
-            <button class="swatch" data-palette-choice="Clay" style="--chip:#bc7a60"><i></i>陶土</button>
-            <button class="swatch" data-palette-choice="Graphite" style="--chip:#6b7a86"><i></i>石墨</button>
+          <h2 id="appearance-title">安静，也有自己的样子</h2>
+          <p class="subtitle" id="appearance-subtitle">修改配色、对比度与毛玻璃效果后，可直接实时观察 Dock。</p>
+
+          <div class="appearance-head" style="margin-top:8px">
+            <div class="section-label" id="lbl-color-mode">配色模式</div>
           </div>
-          <div class="section-label">macOS 风格 · 系统强调色</div>
-          <div class="swatches" role="group" aria-label="macOS 配色方案">
-            <button class="swatch" data-palette-choice="MacBlue" style="--chip:#007aff" title="macOS 系统蓝"><i></i>系统蓝</button>
-            <button class="swatch" data-palette-choice="MacPurple" style="--chip:#af52de" title="macOS 系统紫"><i></i>梦幻紫</button>
-            <button class="swatch" data-palette-choice="MacPink" style="--chip:#ff2d55" title="macOS 系统粉"><i></i>樱花粉</button>
-            <button class="swatch" data-palette-choice="MacOrange" style="--chip:#ff9500" title="macOS 系统橙"><i></i>活力橙</button>
-            <button class="swatch" data-palette-choice="MacGreen" style="--chip:#34c759" title="macOS 系统绿"><i></i>清爽绿</button>
-            <button class="swatch" data-palette-choice="MacGraphite" style="--chip:#8e8e93" title="macOS 石墨灰"><i></i>中性灰</button>
+          <div class="theme-mode-grid" role="group" aria-label="配色模式">
+            <button class="mode-card" data-theme-mode="System" aria-pressed="false">
+              <div class="mode-mini system">
+                <div class="mm-side"><i></i><i></i><i></i></div>
+                <div class="mm-main">
+                  <div class="mm-lines"><div class="mm-bar"></div><div class="mm-bar short"></div></div>
+                  <div class="mm-dock"><span class="mm-dock-dots"><i></i><i></i><i></i></span><i class="mm-dock-accent"></i></div>
+                </div>
+              </div>
+              <span class="mode-card-label" id="lbl-mode-system">跟随系统</span>
+            </button>
+            <button class="mode-card" data-theme-mode="Light" aria-pressed="false">
+              <div class="mode-mini light">
+                <div class="mm-side"><i></i><i></i><i></i></div>
+                <div class="mm-main">
+                  <div class="mm-lines"><div class="mm-bar"></div><div class="mm-bar short"></div></div>
+                  <div class="mm-dock"><span class="mm-dock-dots"><i></i><i></i><i></i></span><i class="mm-dock-accent"></i></div>
+                </div>
+              </div>
+              <span class="mode-card-label" id="lbl-mode-light">浅色</span>
+            </button>
+            <button class="mode-card" data-theme-mode="Dark" aria-pressed="false">
+              <div class="mode-mini dark">
+                <div class="mm-side"><i></i><i></i><i></i></div>
+                <div class="mm-main">
+                  <div class="mm-lines"><div class="mm-bar"></div><div class="mm-bar short"></div></div>
+                  <div class="mm-dock"><span class="mm-dock-dots"><i></i><i></i><i></i></span><i class="mm-dock-accent"></i></div>
+                </div>
+              </div>
+              <span class="mode-card-label" id="lbl-mode-dark">深色</span>
+            </button>
           </div>
-          <div class="row">
-            <span>主题</span>
-            <select id="sel-theme" aria-label="主题">
-              <option value="Light">浅色</option>
-              <option value="Dark">深色</option>
-              <option value="System">跟随系统</option>
-            </select>
-          </div>
-          <div class="row">
-            <span>图标大小</span>
-            <select id="sel-size" aria-label="图标大小">
-              <option value="Compact">紧凑 (38px)</option>
-              <option value="Standard">标准 (46px)</option>
-              <option value="Comfortable">宽松 (56px)</option>
-            </select>
-          </div>
-          <div class="row">
-            <span>
-              透明度
-              <small>作用于 Dock 与收藏组弹层，最低 40%</small>
-            </span>
-            <div class="range-wrap">
-              <input type="range" id="rng-opacity" min="40" max="100" step="5" value="94">
-              <span class="range-val" id="lbl-opacity">94%</span>
+
+          <div class="appearance-head">
+            <div class="section-label" id="lbl-theme-gallery">主题</div>
+            <div class="theme-head-actions">
+              <button class="chip-btn" id="btn-create-theme">🖌 创建主题</button>
+              <button class="chip-btn" id="btn-import-theme">＋ 添加主题</button>
             </div>
           </div>
-          <div class="row">
-            <span>
-              Dock 图标显示样式
-              <small>支持纯图标（macOS 风格）或图标+底部文字（手机桌面风格，Dock 右键也可切换）</small>
-            </span>
-            <select id="sel-icon-label-mode" aria-label="图标显示样式">
-              <option value="false">纯图标显示</option>
-              <option value="true">图标 + 文字显示</option>
-            </select>
+          <div class="theme-gallery" id="theme-gallery" role="group" aria-label="主题画廊"></div>
+
+          <div class="appearance-head">
+            <div class="section-label" id="lbl-ui-tuning">界面</div>
           </div>
-          <div class="row">
-            <span>
-              折叠 Dock 右侧功能按钮（全部收藏 / 添加 / 设置）
-              <small>可以直接在 Dock 右侧末端点击「‹ / ›」展开或折叠按钮区</small>
-            </span>
-            <button class="switch" id="sw-utility-collapsed" role="switch" aria-checked="false"></button>
+          <div class="ui-card-group">
+            <div class="row">
+              <span>
+                <span id="lbl-contrast-title">对比度</span>
+                <small id="lbl-contrast-desc">调整边框、分隔竖条与辅助文字的对比度</small>
+              </span>
+              <div class="range-wrap">
+                <span class="range-pill" id="lbl-contrast">100%</span>
+                <input type="range" id="rng-contrast" min="60" max="140" step="5" value="100">
+              </div>
+            </div>
+            <div class="row">
+              <span>
+                <span id="lbl-opacity-title">毛玻璃不透明度</span>
+                <small id="lbl-opacity-desc">数值越高，Dock 与收藏组弹层越不透明（最低 40%）</small>
+              </span>
+              <div class="range-wrap">
+                <span class="range-pill" id="lbl-opacity">94%</span>
+                <input type="range" id="rng-opacity" min="40" max="100" step="5" value="94">
+              </div>
+            </div>
+            <div class="row">
+              <span id="lbl-icon-size-title">图标大小</span>
+              <select id="sel-size" aria-label="图标大小">
+                <option value="Compact">紧凑 (38px)</option>
+                <option value="Standard">标准 (46px)</option>
+                <option value="Comfortable">宽松 (56px)</option>
+              </select>
+            </div>
+            <div class="row">
+              <span>
+                <span id="lbl-icon-style-title">Dock 图标显示样式</span>
+                <small id="lbl-icon-style-desc">支持纯图标（macOS 风格）或图标+底部文字（手机桌面风格，Dock 右键也可切换）</small>
+              </span>
+              <select id="sel-icon-label-mode" aria-label="图标显示样式">
+                <option value="false">纯图标显示</option>
+                <option value="true">图标 + 文字显示</option>
+              </select>
+            </div>
+            <div class="row">
+              <span>
+                <span id="lbl-utility-collapse-title">折叠 Dock 右侧功能按钮（全部收藏 / 添加 / 设置）</span>
+                <small id="lbl-utility-collapse-desc">可以直接在 Dock 右侧末端点击「‹ / ›」展开或折叠按钮区</small>
+              </span>
+              <button class="switch" id="sw-utility-collapsed" role="switch" aria-checked="false"></button>
+            </div>
           </div>
-          <p class="notice">自动提取应用与快捷方式 48×48 高清系统图标，文件夹使用原型定制双层矢量图标。</p>
+          <p class="notice" id="appearance-notice">提示：点击主题卡片左侧光球直接切换浅色版，点击右侧光球切换深色版；点击右下角复制按钮可导出主题 JSON 分享给他人。</p>
         </section>
 
         <!-- 位置与行为 -->
@@ -1129,6 +1395,94 @@ input[type="range"] {
       <button class="danger-btn" type="button" id="btn-delete-group" hidden>删除此分组</button>
       <button class="chip-btn" type="button" id="btn-cancel-group">取消</button>
       <button class="primary-btn" type="button" id="btn-save-group">保存分组配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 创建 / 编辑自定义主题弹窗 -->
+<div class="modal-backdrop" id="modal-custom-theme">
+  <div class="modal-card" style="width:min(460px,calc(100vw - 44px))">
+    <div class="modal-header">
+      <div>
+        <h3 id="custom-theme-modal-title">创建自定义主题</h3>
+        <small id="custom-theme-modal-sub">自由搭配浅色与深色的基底色和强调色，自动派生全套界面与 Dock 玻璃色板</small>
+      </div>
+      <button class="icon-btn" type="button" id="btn-close-custom-theme" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="theme-orbs" style="margin:2px 0 8px">
+        <div class="theme-orb" id="ct-preview-light" style="width:48px;height:48px">
+          <span class="theme-orb-badge" style="opacity:1">☀</span>
+        </div>
+        <div class="theme-orb" id="ct-preview-dark" style="width:48px;height:48px">
+          <span class="theme-orb-badge" style="opacity:1">🌙</span>
+        </div>
+      </div>
+      <div class="field-label">
+        <span id="lbl-ct-name">主题名称</span>
+        <input class="field-input" id="ct-name" placeholder="例如：Midnight Cyan、霓虹夜空…" maxlength="24">
+      </div>
+      <div class="color-grid">
+        <div class="color-field">
+          <label id="lbl-ct-lp">浅色基底色</label>
+          <div class="color-input-row">
+            <input type="color" id="ct-lp-pick" value="#F5F7FA">
+            <input type="text" id="ct-lp-hex" value="#F5F7FA" maxlength="7">
+          </div>
+        </div>
+        <div class="color-field">
+          <label id="lbl-ct-la">浅色强调色</label>
+          <div class="color-input-row">
+            <input type="color" id="ct-la-pick" value="#007AFF">
+            <input type="text" id="ct-la-hex" value="#007AFF" maxlength="7">
+          </div>
+        </div>
+        <div class="color-field">
+          <label id="lbl-ct-dp">深色基底色</label>
+          <div class="color-input-row">
+            <input type="color" id="ct-dp-pick" value="#151821">
+            <input type="text" id="ct-dp-hex" value="#151821" maxlength="7">
+          </div>
+        </div>
+        <div class="color-field">
+          <label id="lbl-ct-da">深色强调色</label>
+          <div class="color-input-row">
+            <input type="color" id="ct-da-pick" value="#60A5FA">
+            <input type="text" id="ct-da-hex" value="#60A5FA" maxlength="7">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="danger-btn" type="button" id="btn-delete-custom-theme" hidden>删除主题</button>
+      <button class="chip-btn" type="button" id="btn-cancel-custom-theme">取消</button>
+      <button class="primary-btn" type="button" id="btn-save-custom-theme">保存并应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入主题 JSON 弹窗 -->
+<div class="modal-backdrop" id="modal-import-theme">
+  <div class="modal-card" style="width:min(460px,calc(100vw - 44px))">
+    <div class="modal-header">
+      <div>
+        <h3 id="import-theme-modal-title">添加 / 导入主题 JSON</h3>
+        <small id="import-theme-modal-sub">粘贴从任意主题卡片复制的 JSON 即可导入并应用</small>
+      </div>
+      <button class="icon-btn" type="button" id="btn-close-import-theme" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea class="theme-json-area" id="import-theme-json" placeholder='{
+  "name": "My Theme",
+  "lightPaper": "#F5F7FA",
+  "lightAccent": "#007AFF",
+  "darkPaper": "#151821",
+  "darkAccent": "#60A5FA"
+}'></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="chip-btn" type="button" id="btn-cancel-import-theme">取消</button>
+      <button class="primary-btn" type="button" id="btn-confirm-import-theme">导入并应用</button>
     </div>
   </div>
 </div>
@@ -1870,8 +2224,8 @@ $$('[data-mode]').forEach(btn => btn.onclick = () => {
   send('updateSettings', { settings: state.settings });
 });
 
-$$('[data-palette-choice]').forEach(btn => btn.onclick = () => {
-  state.settings.palette = btn.dataset.paletteChoice;
+$$('[data-theme-mode]').forEach(btn => btn.onclick = () => {
+  state.settings.themeMode = btn.dataset.themeMode;
   applySettingsToUi();
   send('updateSettings', { settings: state.settings });
 });
@@ -1882,10 +2236,248 @@ $$('[data-edge-choice]').forEach(btn => btn.onclick = () => {
   send('updateSettings', { settings: state.settings });
 });
 
-$('#sel-theme').onchange = e => {
-  state.settings.themeMode = e.target.value;
-  send('updateSettings', { settings: state.settings });
+const BUILT_IN_THEMES = [
+  { id: 'Linear',      nameZh: 'Linear 极简',   nameEn: 'Linear',        lightPaper: '#FAFAFC', lightAccent: '#5E6AD2', darkPaper: '#111217', darkAccent: '#818CF8' },
+  { id: 'Catppuccin',  nameZh: 'Catppuccin',    nameEn: 'Catppuccin',    lightPaper: '#EFF1F5', lightAccent: '#8839EF', darkPaper: '#1E1E2E', darkAccent: '#CBA6F7' },
+  { id: 'TokyoNight',  nameZh: 'Tokyo Night',   nameEn: 'Tokyo Night',   lightPaper: '#E8EAF2', lightAccent: '#2E7DE9', darkPaper: '#1A1B26', darkAccent: '#7AA2F7' },
+  { id: 'Nord',        nameZh: '北欧极光 Nord', nameEn: 'Nord',          lightPaper: '#ECEFF4', lightAccent: '#5E81AC', darkPaper: '#242933', darkAccent: '#88C0D0' },
+  { id: 'RosePine',    nameZh: '玫瑰松 Rosé',   nameEn: 'Rosé Pine',     lightPaper: '#FAF4ED', lightAccent: '#D7827E', darkPaper: '#191724', darkAccent: '#EBBCBA' },
+  { id: 'Dracula',     nameZh: 'Dracula',       nameEn: 'Dracula',       lightPaper: '#F7F7FB', lightAccent: '#7C3AED', darkPaper: '#21222C', darkAccent: '#BD93F9' },
+  { id: 'MacBlue',     nameZh: 'macOS 系统蓝',  nameEn: 'macOS Blue',    lightPaper: '#F5F7FA', lightAccent: '#007AFF', darkPaper: '#181C23', darkAccent: '#0A84FF' },
+  { id: 'MacPurple',   nameZh: 'macOS 梦幻紫',  nameEn: 'macOS Purple',  lightPaper: '#F8F5FA', lightAccent: '#9333EA', darkPaper: '#1C1822', darkAccent: '#BF5AF2' },
+  { id: 'MacPink',     nameZh: 'macOS 樱花粉',  nameEn: 'macOS Pink',    lightPaper: '#FAF5F7', lightAccent: '#FF2D55', darkPaper: '#20171B', darkAccent: '#FF375F' },
+  { id: 'MacOrange',   nameZh: 'macOS 活力橙',  nameEn: 'macOS Orange',  lightPaper: '#FAF7F3', lightAccent: '#F97316', darkPaper: '#201B16', darkAccent: '#FF9F0A' },
+  { id: 'MacGreen',    nameZh: 'macOS 清爽绿',  nameEn: 'macOS Green',   lightPaper: '#F4FAF6', lightAccent: '#16A34A', darkPaper: '#161F1A', darkAccent: '#30D158' },
+  { id: 'MacGraphite', nameZh: 'macOS 星光灰',  nameEn: 'macOS Graphite',lightPaper: '#F5F5F7', lightAccent: '#52525B', darkPaper: '#1A1A1E', darkAccent: '#A1A1AA' },
+  { id: 'Forest',      nameZh: '翡翠青 Grove',  nameEn: 'Grove',         lightPaper: '#F4FBF8', lightAccent: '#10B981', darkPaper: '#121D1A', darkAccent: '#34D399' },
+  { id: 'Ocean',       nameZh: '晴空蓝 Ocean',  nameEn: 'Ocean',         lightPaper: '#F2F9FD', lightAccent: '#0284C7', darkPaper: '#111C26', darkAccent: '#38BDF8' },
+  { id: 'Sand',        nameZh: '香槟金 Ember',  nameEn: 'Ember',         lightPaper: '#FDF9F2', lightAccent: '#D97706', darkPaper: '#1E1A14', darkAccent: '#FBBF24' },
+  { id: 'Clay',        nameZh: '珊瑚绯 Coral',  nameEn: 'Coral',         lightPaper: '#FFF4F6', lightAccent: '#E11D48', darkPaper: '#211519', darkAccent: '#FB7185' },
+  { id: 'Graphite',    nameZh: '钛金属 Slate',  nameEn: 'Titanium',      lightPaper: '#F4F6F9', lightAccent: '#475569', darkPaper: '#151921', darkAccent: '#94A3B8' }
+];
+
+let editingCustomThemeId = null;
+
+function orbGradient(paper, accent, isDarkOrb) {
+  return isDarkOrb
+    ? `radial-gradient(circle at 32% 28%, ${accent} 0%, ${paper} 78%)`
+    : `radial-gradient(circle at 28% 26%, #FFFFFF 0%, ${paper} 34%, ${accent} 100%)`;
+}
+
+function renderThemeGallery() {
+  const host = $('#theme-gallery');
+  if (!host) return;
+  const s = state.settings || {};
+  const activeCustomId = s.activeCustomThemeId || null;
+  const customList = Array.isArray(s.customThemes) ? s.customThemes : [];
+
+  const cards = [
+    ...customList.map(t => ({
+      isCustom: true,
+      id: t.id,
+      name: t.name,
+      lightPaper: t.lightPaper,
+      lightAccent: t.lightAccent,
+      darkPaper: t.darkPaper,
+      darkAccent: t.darkAccent
+    })),
+    ...BUILT_IN_THEMES.map(t => ({
+      isCustom: false,
+      id: t.id,
+      name: isEn() ? t.nameEn : t.nameZh,
+      lightPaper: t.lightPaper,
+      lightAccent: t.lightAccent,
+      darkPaper: t.darkPaper,
+      darkAccent: t.darkAccent
+    }))
+  ];
+
+  host.replaceChildren();
+  cards.forEach(item => {
+    const isActive = item.isCustom
+      ? (!!activeCustomId && activeCustomId.toLowerCase() === item.id.toLowerCase())
+      : (!activeCustomId && s.palette === item.id);
+
+    const card = document.createElement('div');
+    card.className = 'theme-card' + (isActive ? ' active' : '');
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+
+    const selectTheme = forcedMode => {
+      if (item.isCustom) {
+        state.settings.activeCustomThemeId = item.id;
+      } else {
+        state.settings.activeCustomThemeId = null;
+        state.settings.palette = item.id;
+      }
+      if (forcedMode) state.settings.themeMode = forcedMode;
+      send('updateSettings', { settings: state.settings });
+    };
+
+    card.onclick = () => selectTheme(null);
+
+    const orbs = document.createElement('div');
+    orbs.className = 'theme-orbs';
+
+    const lightOrb = document.createElement('button');
+    lightOrb.type = 'button';
+    lightOrb.className = 'theme-orb' + (isActive && !state.isDark ? ' active' : '');
+    lightOrb.style.background = orbGradient(item.lightPaper, item.lightAccent, false);
+    lightOrb.title = tr(`${item.name} · 浅色版`, `${item.name} · Light`);
+    lightOrb.innerHTML = '<span class="theme-orb-badge">☀</span>';
+    lightOrb.onclick = e => { e.stopPropagation(); selectTheme('Light'); };
+
+    const darkOrb = document.createElement('button');
+    darkOrb.type = 'button';
+    darkOrb.className = 'theme-orb' + (isActive && state.isDark ? ' active' : '');
+    darkOrb.style.background = orbGradient(item.darkPaper, item.darkAccent, true);
+    darkOrb.title = tr(`${item.name} · 深色版`, `${item.name} · Dark`);
+    darkOrb.innerHTML = '<span class="theme-orb-badge">🌙</span>';
+    darkOrb.onclick = e => { e.stopPropagation(); selectTheme('Dark'); };
+
+    orbs.append(lightOrb, darkOrb);
+
+    const foot = document.createElement('div');
+    foot.className = 'theme-card-foot';
+
+    const title = document.createElement('span');
+    title.className = 'theme-card-name';
+    title.textContent = item.name;
+
+    const tools = document.createElement('div');
+    tools.className = 'theme-card-tools';
+
+    if (item.isCustom) {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'theme-icon-btn';
+      editBtn.title = tr('编辑自定义主题', 'Edit theme');
+      editBtn.textContent = '✎';
+      editBtn.onclick = e => { e.stopPropagation(); openCustomThemeModal(item); };
+      tools.append(editBtn);
+    }
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'theme-icon-btn';
+    copyBtn.title = tr('复制主题 JSON', 'Copy theme JSON');
+    copyBtn.textContent = '❐';
+    copyBtn.onclick = e => {
+      e.stopPropagation();
+      const json = JSON.stringify({
+        name: item.name,
+        lightPaper: item.lightPaper,
+        lightAccent: item.lightAccent,
+        darkPaper: item.darkPaper,
+        darkAccent: item.darkAccent
+      }, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(
+          () => notify(tr(`已复制主题 JSON：${item.name}`, `Copied theme JSON: ${item.name}`)),
+          () => notify(tr('复制失败，请重试', 'Copy failed'))
+        );
+      }
+    };
+    tools.append(copyBtn);
+
+    foot.append(title, tools);
+    card.append(orbs, foot);
+    host.append(card);
+  });
+}
+
+function syncColorPair(pickId, hexId) {
+  const pick = $(pickId), hex = $(hexId);
+  if (!pick || !hex) return;
+  pick.oninput = () => { hex.value = pick.value.toUpperCase(); updateCustomThemePreview(); };
+  hex.oninput = () => {
+    const v = hex.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) { pick.value = v; updateCustomThemePreview(); }
+  };
+}
+syncColorPair('#ct-lp-pick', '#ct-lp-hex');
+syncColorPair('#ct-la-pick', '#ct-la-hex');
+syncColorPair('#ct-dp-pick', '#ct-dp-hex');
+syncColorPair('#ct-da-pick', '#ct-da-hex');
+
+function updateCustomThemePreview() {
+  const lp = $('#ct-lp-pick').value, la = $('#ct-la-pick').value;
+  const dp = $('#ct-dp-pick').value, da = $('#ct-da-pick').value;
+  $('#ct-preview-light').style.background = orbGradient(lp, la, false);
+  $('#ct-preview-dark').style.background = orbGradient(dp, da, true);
+}
+
+function openCustomThemeModal(existing) {
+  editingCustomThemeId = existing ? existing.id : null;
+  $('#custom-theme-modal-title').textContent = existing
+    ? tr('编辑自定义主题', 'Edit Custom Theme')
+    : tr('创建自定义主题', 'Create Custom Theme');
+  $('#ct-name').value = existing ? existing.name : '';
+  const lp = existing ? existing.lightPaper : '#F5F7FA';
+  const la = existing ? existing.lightAccent : '#6366F1';
+  const dp = existing ? existing.darkPaper : '#12141C';
+  const da = existing ? existing.darkAccent : '#818CF8';
+  $('#ct-lp-pick').value = lp; $('#ct-lp-hex').value = lp;
+  $('#ct-la-pick').value = la; $('#ct-la-hex').value = la;
+  $('#ct-dp-pick').value = dp; $('#ct-dp-hex').value = dp;
+  $('#ct-da-pick').value = da; $('#ct-da-hex').value = da;
+  $('#btn-delete-custom-theme').hidden = !existing;
+  updateCustomThemePreview();
+  $('#modal-custom-theme').classList.add('open');
+  setTimeout(() => $('#ct-name').focus(), 40);
+}
+
+if ($('#btn-create-theme')) $('#btn-create-theme').onclick = () => openCustomThemeModal(null);
+if ($('#btn-close-custom-theme')) $('#btn-close-custom-theme').onclick = () => $('#modal-custom-theme').classList.remove('open');
+if ($('#btn-cancel-custom-theme')) $('#btn-cancel-custom-theme').onclick = () => $('#modal-custom-theme').classList.remove('open');
+if ($('#btn-delete-custom-theme')) $('#btn-delete-custom-theme').onclick = () => {
+  if (!editingCustomThemeId) return;
+  send('deleteCustomTheme', { id: editingCustomThemeId });
+  $('#modal-custom-theme').classList.remove('open');
 };
+if ($('#btn-save-custom-theme')) $('#btn-save-custom-theme').onclick = () => {
+  const name = $('#ct-name').value.trim();
+  if (!name) { notify(tr('请输入主题名称', 'Please enter a theme name')); return; }
+  send('saveCustomTheme', {
+    id: editingCustomThemeId,
+    name,
+    lightPaper: $('#ct-lp-hex').value.trim(),
+    lightAccent: $('#ct-la-hex').value.trim(),
+    darkPaper: $('#ct-dp-hex').value.trim(),
+    darkAccent: $('#ct-da-hex').value.trim(),
+    activate: true
+  });
+  $('#modal-custom-theme').classList.remove('open');
+};
+
+if ($('#btn-import-theme')) $('#btn-import-theme').onclick = () => {
+  $('#import-theme-json').value = '';
+  $('#modal-import-theme').classList.add('open');
+  setTimeout(() => $('#import-theme-json').focus(), 40);
+};
+if ($('#btn-close-import-theme')) $('#btn-close-import-theme').onclick = () => $('#modal-import-theme').classList.remove('open');
+if ($('#btn-cancel-import-theme')) $('#btn-cancel-import-theme').onclick = () => $('#modal-import-theme').classList.remove('open');
+if ($('#btn-confirm-import-theme')) $('#btn-confirm-import-theme').onclick = () => {
+  try {
+    const obj = JSON.parse($('#import-theme-json').value.trim());
+    if (!obj || !obj.name || !obj.lightPaper || !obj.lightAccent || !obj.darkPaper || !obj.darkAccent) {
+      notify(tr('JSON 缺少必要字段（name / lightPaper / lightAccent / darkPaper / darkAccent）', 'Missing required theme JSON fields'));
+      return;
+    }
+    send('saveCustomTheme', {
+      name: String(obj.name).trim(),
+      lightPaper: String(obj.lightPaper).trim(),
+      lightAccent: String(obj.lightAccent).trim(),
+      darkPaper: String(obj.darkPaper).trim(),
+      darkAccent: String(obj.darkAccent).trim(),
+      activate: true
+    });
+    $('#modal-import-theme').classList.remove('open');
+  } catch {
+    notify(tr('主题 JSON 格式解析失败，请检查语法', 'Invalid JSON format'));
+  }
+};
+
 $('#sel-size').onchange = e => {
   state.settings.iconSize = e.target.value;
   send('updateSettings', { settings: state.settings });
@@ -1942,6 +2534,45 @@ $('#rng-opacity').oninput = e => {
   state.settings.opacity = val / 100.0;
   send('updateOpacity', { opacity: state.settings.opacity });
 };
+
+if ($('#rng-contrast')) {
+  $('#rng-contrast').oninput = e => {
+    const val = parseInt(e.target.value, 10);
+    $('#lbl-contrast').textContent = val + '%';
+    state.settings.themeContrast = val / 100.0;
+  };
+  $('#rng-contrast').onchange = e => {
+    const val = parseInt(e.target.value, 10);
+    $('#lbl-contrast').textContent = val + '%';
+    state.settings.themeContrast = val / 100.0;
+    send('updateContrast', { contrast: state.settings.themeContrast });
+  };
+}
+
+function formatAutoHideDelay(ms) {
+  return ms <= 0 ? tr('即时', 'Instant') : `${ms} ms`;
+}
+
+if ($('#rng-autohide-delay')) {
+  $('#rng-autohide-delay').oninput = e => {
+    const ms = parseInt(e.target.value, 10) || 0;
+    $('#lbl-autohide-delay').textContent = formatAutoHideDelay(ms);
+    state.settings.autoHideRevealDelayMs = ms;
+  };
+  $('#rng-autohide-delay').onchange = e => {
+    const ms = parseInt(e.target.value, 10) || 0;
+    state.settings.autoHideRevealDelayMs = ms;
+    $('#lbl-autohide-delay').textContent = formatAutoHideDelay(ms);
+    send('updateSettings', { settings: state.settings });
+  };
+}
+if ($('#sel-max-autohide')) {
+  $('#sel-max-autohide').onchange = e => {
+    state.settings.maximizedAutoHideMode = e.target.value;
+    applySettingsToUi();
+    send('updateSettings', { settings: state.settings });
+  };
+}
 
 function bindSwitch(id, prop, cmdName = 'updateSettings') {
   const el = $(id);
@@ -2132,6 +2763,7 @@ function renderDesktopSettingsUi() {
   const anchorLabels = {
     Right: tr('➡ 右侧（推荐）', '➡ Right'),
     Top: tr('⬆ 顶部居中', '⬆ Top Center'),
+    Bottom: tr('⬇ 底部居中', '⬇ Bottom Center'),
     Left: tr('⬅ 左侧独立列', '⬅ Left'),
     Free: tr('✋ 自由摆放', '✋ Free')
   };
@@ -2399,6 +3031,80 @@ function applyI18n() {
   $('#btn-import').textContent = tr('导入 JSON…', 'Import JSON…');
   $('#btn-export').textContent = tr('导出 JSON…', 'Export JSON…');
   $('#btn-exit-app').textContent = tr('⏻ 退出 PinDock', '⏻ Exit PinDock');
+
+  if ($('#lbl-autohide-delay-title')) {
+    $('#lbl-autohide-delay-title').textContent = tr('边缘悬停唤醒延时', 'Edge Hover Reveal Delay');
+    $('#lbl-autohide-delay-desc').textContent = tr(
+      '光标停留在屏幕边缘满此时长才展开；按住鼠标拖动或框选时自动抑制误触',
+      'Cursor must dwell at the screen edge for this duration; suppressed while a mouse button is held');
+    $('#lbl-max-autohide-title').textContent = tr('全屏 / 最大化窗口时的边缘唤醒', 'Edge Reveal in Maximized / Fullscreen');
+    const maxSel = $('#sel-max-autohide');
+    if (maxSel && maxSel.options.length >= 4) {
+      maxSel.options[0].textContent = tr('推边压力唤出（macOS 风格）', 'Edge Push Pressure (macOS Style)');
+      maxSel.options[1].textContent = tr('二次触边唤出', 'Double-Touch Edge');
+      maxSel.options[2].textContent = tr('仅快捷键呼出', 'Hotkey Only');
+      maxSel.options[3].textContent = tr('普通悬停延时', 'Standard Hover Delay');
+    }
+    const mode = (state.settings && state.settings.maximizedAutoHideMode) || 'EdgePush';
+    const descMap = {
+      EdgePush: tr(
+        '前台窗口最大化或全屏时，推屏幕物理底边可快速展开；稳停在隐藏条片刻或轻点隐藏条也可展开，划过任务栏不误触',
+        'When maximized or fullscreen, push the physical screen edge for quick reveal, or dwell/click on the visible handle; passing to taskbar never mis-triggers'),
+      DoubleTouch: tr(
+        '前台窗口最大化或全屏时，光标先贴紧屏幕物理边缘一次，移开后在 0.8 秒内再次贴边即可展开',
+        'When maximized or fullscreen, touch the physical screen edge, move away, then touch again within 0.8s to reveal'),
+      HotkeyOnly: tr(
+        '前台窗口最大化或全屏时隐藏边缘触发条并禁用边缘唤醒，随时可用快捷键或托盘呼出',
+        'Hides edge trigger and disables edge reveal while maximized or fullscreen; use hotkey or tray icon instead'),
+      Normal: tr(
+        '最大化窗口时仍按上方悬停延时与鼠标按下抑制规则唤出',
+        'Uses the standard hover delay and mouse-button suppression while maximized')
+    };
+    $('#lbl-max-autohide-desc').textContent = descMap[mode] || descMap.EdgePush;
+  }
+
+  if ($('#lbl-color-mode')) {
+    $('#appearance-title').textContent = tr('安静，也有自己的样子', 'Calm, Yet Distinctly Yours');
+    $('#appearance-subtitle').textContent = tr('修改配色、对比度与毛玻璃效果后，可直接实时观察 Dock。', 'Adjust palette, contrast, and glass translucency with live Dock preview.');
+    $('#lbl-color-mode').textContent = tr('配色模式', 'Color Mode');
+    $('#lbl-mode-system').textContent = tr('跟随系统', 'System');
+    $('#lbl-mode-light').textContent = tr('浅色', 'Light');
+    $('#lbl-mode-dark').textContent = tr('深色', 'Dark');
+    $('#lbl-theme-gallery').textContent = tr('主题', 'Themes');
+    $('#btn-create-theme').textContent = tr('🖌 创建主题', '🖌 Create Theme');
+    $('#btn-import-theme').textContent = tr('＋ 添加主题', '＋ Import Theme');
+    $('#lbl-ui-tuning').textContent = tr('界面', 'Interface');
+    $('#lbl-contrast-title').textContent = tr('对比度', 'Contrast');
+    $('#lbl-contrast-desc').textContent = tr('调整边框、分隔竖条与辅助文字的对比度', 'Adjust borders, Dock separators, and muted text contrast');
+    $('#lbl-opacity-title').textContent = tr('毛玻璃不透明度', 'Glass Opacity');
+    $('#lbl-opacity-desc').textContent = tr('数值越高，Dock 与收藏组弹层越不透明（最低 40%）', 'Higher values make the Dock and popups more opaque (min 40%)');
+    $('#lbl-icon-size-title').textContent = tr('图标大小', 'Icon Size');
+    $('#lbl-icon-style-title').textContent = tr('Dock 图标显示样式', 'Dock Icon Style');
+    $('#lbl-icon-style-desc').textContent = tr('支持纯图标（macOS 风格）或图标+底部文字（手机桌面风格，Dock 右键也可切换）', 'Icon-only (macOS style) or Icon + Label (also switchable via Dock right-click)');
+    $('#lbl-utility-collapse-title').textContent = tr('折叠 Dock 右侧功能按钮（全部收藏 / 添加 / 设置）', 'Collapse Dock Utility Buttons');
+    $('#lbl-utility-collapse-desc').textContent = tr('可以直接在 Dock 右侧末端点击「‹ / ›」展开或折叠按钮区', 'Click ‹ / › on the Dock edge to expand or collapse anytime');
+    $('#appearance-notice').textContent = tr(
+      '提示：点击主题卡片左侧光球直接切换浅色版，点击右侧光球切换深色版；点击右下角复制按钮可导出主题 JSON 分享给他人。',
+      'Tip: Click the left orb for Light mode, right orb for Dark mode, or the copy button to share theme JSON.');
+  }
+}
+
+function applyResolvedThemeVars(rt) {
+  const st = document.body.style;
+  if (!rt) {
+    ['--ink', '--muted', '--paper', '--line', '--accent', '--soft', '--selected', '--input-bg', '--focus-ring']
+      .forEach(k => st.removeProperty(k));
+    return;
+  }
+  st.setProperty('--ink', rt.ink);
+  st.setProperty('--muted', rt.muted);
+  st.setProperty('--paper', rt.paper);
+  st.setProperty('--line', rt.line);
+  st.setProperty('--accent', rt.accent);
+  st.setProperty('--soft', rt.soft);
+  st.setProperty('--selected', rt.selected);
+  st.setProperty('--input-bg', rt.inputBg);
+  st.setProperty('--focus-ring', rt.focusRing);
 }
 
 function applySettingsToUi() {
@@ -2406,19 +3112,33 @@ function applySettingsToUi() {
   if (!s) return;
   document.body.dataset.palette = (s.palette || 'Forest').toLowerCase();
   document.body.classList.toggle('dark', !!state.isDark);
+  applyResolvedThemeVars(state.resolvedTheme);
 
   $$('[data-mode]').forEach(b => b.classList.toggle('selected', b.dataset.mode === s.displayMode));
-  $$('[data-palette-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paletteChoice === s.palette)));
+  $$('[data-theme-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeMode === (s.themeMode || 'Light'))));
   $$('[data-edge-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.edgeChoice === s.dockEdge)));
 
-  $('#sel-theme').value = s.themeMode || 'Light';
   $('#sel-size').value = s.iconSize || 'Standard';
   if ($('#sel-icon-label-mode')) $('#sel-icon-label-mode').value = String(!!s.showIconLabels);
   $('#sel-monitor-policy').value = s.monitorPolicy || 'Primary';
 
+  const ct = Math.round(((typeof s.themeContrast === 'number' ? s.themeContrast : 1.0)) * 100);
+  if ($('#rng-contrast')) {
+    $('#rng-contrast').value = String(ct);
+    $('#lbl-contrast').textContent = ct + '%';
+  }
+
   const op = Math.round((s.opacity || 0.94) * 100);
   $('#rng-opacity').value = String(op);
   $('#lbl-opacity').textContent = op + '%';
+
+  if ($('#autohide-options')) {
+    $('#autohide-options').hidden = s.displayMode !== 'EdgeAutoHide';
+    const delayMs = typeof s.autoHideRevealDelayMs === 'number' ? s.autoHideRevealDelayMs : 200;
+    $('#rng-autohide-delay').value = String(delayMs);
+    $('#lbl-autohide-delay').textContent = formatAutoHideDelay(delayMs);
+    $('#sel-max-autohide').value = s.maximizedAutoHideMode || 'EdgePush';
+  }
 
   $('#sw-collapse').setAttribute('aria-checked', String(!!s.collapseAfterLaunch));
   if ($('#sw-app-recent')) $('#sw-app-recent').setAttribute('aria-checked', String(s.enableAppRecentPreview !== false));
@@ -2452,6 +3172,7 @@ function applySettingsToUi() {
   $('#sel-mirror-preset').value = presetOptions.includes(mirrorUrl) ? mirrorUrl : 'custom';
 
   renderHotkeyUi();
+  renderThemeGallery();
   renderDesktopSettingsUi();
 
   const monList = $('#monitor-list');
@@ -2493,6 +3214,7 @@ if (window.chrome && window.chrome.webview) {
       state.settings = msg.settings || state.settings;
       state.desktop = msg.desktop || state.desktop;
       state.isDark = !!msg.isDark;
+      state.resolvedTheme = msg.resolvedTheme || null;
       if (msg.icons) Object.assign(state.icons, msg.icons);
       applySettingsToUi();
       renderLibrary();

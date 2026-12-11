@@ -47,7 +47,7 @@ public sealed class AppController : IDisposable
             throw;
         }
 
-        theme.Apply(Data.Settings.ThemeMode, Data.Settings.Palette);
+        theme.Apply(Data.Settings);
         DesktopBoxes = new DesktopBoxManager(dataDir, this, icons);
         dock = new DockWindow(icons);
         webPanel = new WebPanelWindow(this, icons);
@@ -87,6 +87,12 @@ public sealed class AppController : IDisposable
             if (appliedMode == DisplayMode.EdgeAutoHide)
                 autoHide.Reveal(true);
         };
+        dock.QuickSettingsChanged += () =>
+        {
+            ApplySettings();
+            webPanel.RefreshIfVisible();
+            trayFlyout.RefreshIfVisible();
+        };
         dock.ExitRequested += RequestExitApplication;
         dock.DragEnded += () =>
         {
@@ -105,21 +111,35 @@ public sealed class AppController : IDisposable
             }
         };
 
-        edgeHandle.Hovered += () =>
+        edgeHandle.Hovered += () => autoHide.NotifyEdgeHovered();
+        edgeHandle.Clicked += () =>
         {
-            if (!suppressedByFullscreen)
+            if (!suppressedByFullscreen && !autoHide.IsEdgeSuppressedByMaximized)
+                autoHide.Reveal(false);
+        };
+        edgeHandle.DragHovered += () =>
+        {
+            if (!suppressedByFullscreen && !autoHide.IsEdgeSuppressedByMaximized)
                 autoHide.Reveal(false);
         };
         autoHide.Configure(
             () => dock.IsGroupOpen || trayFlyout.IsVisible,
             () => dock.IsDragging,
-            () => dialogOpen || webPanel.IsVisible,
+            () => dialogOpen || (webPanel.IsVisible && webPanel.WindowState != WindowState.Minimized && NativeWindow.IsForeground(webPanel)),
             () => suppressedByFullscreen,
             () => dock.HitArea,
             () => dock.GroupBounds,
+            () => DockLayout.EdgeTriggerFor(dock.CurrentWorkArea, dock.CurrentMonitorBounds, Data.Settings.DockEdge, dock.CurrentBounds, dock.CurrentDpiScale),
             () => dock.EdgeHandleRect,
+            () => DockLayout.PhysicalEdgeFor(dock.CurrentMonitorBounds, Data.Settings.DockEdge, dock.CurrentBounds, dock.CurrentDpiScale),
+            () => Data.Settings.DockEdge,
+            () => Data.Settings.AutoHideRevealDelayMs,
+            () => Data.Settings.MaximizedAutoHideMode,
+            () => FullscreenWatcher.IsForegroundMaximizedOrFullscreen(dock.CurrentMonitorBounds, dock.CurrentWorkArea),
             OnAutoHideHiddenHealthCheck);
         autoHide.StateChanged += _ => SyncVisuals();
+        autoHide.MaximizedEdgeSuppressionChanged += _ => SyncVisuals();
+        autoHide.HoverFeedbackChanged += active => edgeHandle.SetHoverActive(active);
 
         tray.FlyoutRequested += () => trayFlyout.ToggleFlyout();
         tray.ToggleRequested += ToggleVisibility;
@@ -186,6 +206,9 @@ public sealed class AppController : IDisposable
                 break;
             case ExplorerMenuService.CmdDesktopAnchorTop:
                 DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Top);
+                break;
+            case ExplorerMenuService.CmdDesktopAnchorBottom:
+                DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Bottom);
                 break;
             case ExplorerMenuService.CmdDesktopAnchorLeft:
                 DesktopBoxes.SetFolderAnchor(DesktopFolderAnchor.Left);
@@ -396,11 +419,12 @@ public sealed class AppController : IDisposable
     {
         tray.ApplyLanguage(Data.Settings.IsEnglish);
         dock.Bind(Data);
-        theme.Apply(Data.Settings.ThemeMode, Data.Settings.Palette);
+        theme.Apply(Data.Settings);
         DesktopBoxes.RefreshThemeAndLanguage();
         DesktopBoxes.OnDockSettingsChanged();
         edgeHandle.Topmost = Data.Settings.Topmost;
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
+        autoHide.RefreshConfig();
         dock.Relayout();
         if (Data.Settings.DisplayMode != appliedMode) ApplyDisplayMode();
         else SyncVisuals();
@@ -789,7 +813,10 @@ public sealed class AppController : IDisposable
                 else
                 {
                     dock.HideDock();
-                    edgeHandle.ShowAt(dock.EdgeHandleRect, Data.Settings.Topmost);
+                    if (autoHide.IsEdgeSuppressedByMaximized)
+                        edgeHandle.Hide();
+                    else
+                        edgeHandle.ShowAt(dock.EdgeHandleRect, Data.Settings.Topmost);
                 }
                 break;
             default:
@@ -836,7 +863,7 @@ public sealed class AppController : IDisposable
             }
         }
 
-        if (suppressedByFullscreen)
+        if (suppressedByFullscreen || autoHide.IsEdgeSuppressedByMaximized)
             return;
 
         // 防止因锁屏、任务栏刷新、Win+D 或其他置顶窗口导致触发条掉出顶层或意外隐藏后无法呼出。

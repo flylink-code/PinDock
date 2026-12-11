@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Collections.cs) · page 1/1
 
-Source SHA-256: c41ef730c2dc1d5485b7c8fe2a768341375b6c43612b5e6d493de50768f2ba04
+Source SHA-256: bdbe0f33ba61ec87a1675ce451dc8a93fd77182f1acc98dedb042d4ec4cd3dd7
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -79,8 +79,8 @@ Source SHA-256: c41ef730c2dc1d5485b7c8fe2a768341375b6c43612b5e6d493de50768f2ba04
 | Load | method_declaration | PinDock::LibraryStore | [289](../../src/PinDock/Collections.cs#L289) |
 | Read | method_declaration | PinDock::LibraryStore | [302](../../src/PinDock/Collections.cs#L302) |
 | ValidateSettings | method_declaration | PinDock::LibraryStore | [324](../../src/PinDock/Collections.cs#L324) |
-| Save | method_declaration | PinDock::LibraryStore | [338](../../src/PinDock/Collections.cs#L338) |
-| IsDuplicate | method_declaration | PinDock::LibraryStore | [350](../../src/PinDock/Collections.cs#L350) |
+| Save | method_declaration | PinDock::LibraryStore | [349](../../src/PinDock/Collections.cs#L349) |
+| IsDuplicate | method_declaration | PinDock::LibraryStore | [361](../../src/PinDock/Collections.cs#L361) |
 
 Parser recovery: 1 diagnostic(s). Inspect source; extraction may be incomplete.
 - line 283: ERROR

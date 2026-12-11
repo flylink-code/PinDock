@@ -33,23 +33,60 @@
             <Image x:Name="IconImage"
                    Width="46"
                    Height="46"
-                   Margin="0,0,0,5"
+                   Margin="0,0,0,4"
                    Stretch="Uniform"
-                   RenderOptions.BitmapScalingMode="HighQuality"/>
-            <TextBlock x:Name="LabelText"
-                       Text="此电脑"
-                       FontSize="11.5"
-                       Foreground="White"
-                       TextAlignment="Center"
-                       TextWrapping="Wrap"
-                       TextTrimming="CharacterEllipsis"
-                       MaxWidth="74"
-                       MaxHeight="30"
-                       LineHeight="14.5">
-                <TextBlock.Effect>
-                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.95" Color="#000000"/>
-                </TextBlock.Effect>
-            </TextBlock>
+                   RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.45" Color="#000000"/>
+                </Image.Effect>
+            </Image>
+            <Grid HorizontalAlignment="Center">
+                <TextBlock Text="{Binding Text, ElementName=LabelText}"
+                           FontSize="11.5"
+                           FontWeight="Bold"
+                           Foreground="#FF000000"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="74"
+                           MaxHeight="30"
+                           LineHeight="14.5"
+                           IsHitTestVisible="False">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="5" ShadowDepth="0" Opacity="1" Color="#000000"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+                <TextBlock Text="{Binding Text, ElementName=LabelText}"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="#F0000000"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="74"
+                           MaxHeight="30"
+                           LineHeight="14.5"
+                           IsHitTestVisible="False">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="9" ShadowDepth="1" Direction="270" Opacity="0.95" Color="#000000"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+                <TextBlock x:Name="LabelText"
+                           Text="此电脑"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="#FFFFFFFF"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="74"
+                           MaxHeight="30"
+                           LineHeight="14.5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="2" ShadowDepth="1" Direction="270" Opacity="0.95" Color="#000000"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+            </Grid>
         </StackPanel>
     </Border>
 </Window>

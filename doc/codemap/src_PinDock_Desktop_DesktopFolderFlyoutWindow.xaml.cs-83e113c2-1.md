@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 023be2ed37ccd902d375726b7394e1efa0210bcfd1631dd5af5f4e5fb794f9ec
+Source SHA-256: a6bf8764b0debe5bdd8d2b79915f3bc72642876696ec0302e9d590d8aeff2246
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -23,11 +23,11 @@ Source SHA-256: 023be2ed37ccd902d375726b7394e1efa0210bcfd1631dd5af5f4e5fb794f9ec
 | LaunchEntry | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [345](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L345) |
 | LoadIconsAsync | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [367](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L367) |
 | PositionNearAnchor | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [385](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L385) |
-| ResetFooterTip | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [430](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L430) |
-| SearchBox_TextChanged | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [438](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L438) |
-| BtnPinAsBox_Click | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [444](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L444) |
-| BtnClose_Click | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [452](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L452) |
-| Window_Deactivated | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [454](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L454) |
-| Window_PreviewKeyDown | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [461](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L461) |
-| GetDisplayLabel | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [473](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L473) |
-| T | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [481](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L481) |
+| ResetFooterTip | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [442](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L442) |
+| SearchBox_TextChanged | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [450](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L450) |
+| BtnPinAsBox_Click | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [456](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L456) |
+| BtnClose_Click | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [464](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L464) |
+| Window_Deactivated | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [466](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L466) |
+| Window_PreviewKeyDown | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [473](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L473) |
+| GetDisplayLabel | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [485](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L485) |
+| T | method_declaration | PinDock.Desktop::DesktopFolderFlyoutWindow | [493](../../src/PinDock/Desktop/DesktopFolderFlyoutWindow.xaml.cs#L493) |

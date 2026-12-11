@@ -773,6 +773,7 @@ public sealed class DesktopBoxManager : IDisposable
 
         AddDockItem(DesktopFolderAnchor.Right, DesktopSelectionAlignMode.DockRight, "靠右排列（停靠右侧）", "Dock on Right Edge");
         AddDockItem(DesktopFolderAnchor.Top, DesktopSelectionAlignMode.DockTop, "靠上排列（顶部居中）", "Dock Centered at Top");
+        AddDockItem(DesktopFolderAnchor.Bottom, DesktopSelectionAlignMode.DockBottom, "靠下排列（底部居中）", "Dock Centered at Bottom");
         AddDockItem(DesktopFolderAnchor.Left, DesktopSelectionAlignMode.DockLeft, "靠左排列（左侧独立列）", "Dock on Left Edge");
 
         if (coversAllVisibleFolders)
@@ -977,6 +978,7 @@ public sealed class DesktopBoxManager : IDisposable
 
         AddAnchorItem(DesktopFolderAnchor.Right, "停靠屏幕右侧（推荐）", "Dock on Right Edge (Recommended)");
         AddAnchorItem(DesktopFolderAnchor.Top, "停靠顶部居中", "Dock Centered at Top");
+        AddAnchorItem(DesktopFolderAnchor.Bottom, "停靠底部居中", "Dock Centered at Bottom");
         AddAnchorItem(DesktopFolderAnchor.Left, "停靠屏幕左侧（独立列）", "Dock on Left Edge");
         AddAnchorItem(DesktopFolderAnchor.Free, "自由摆放（不自动重排）", "Free Placement");
 

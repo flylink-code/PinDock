@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopOrganizerService.cs) · page 1/1
 
-Source SHA-256: cffb2568d9279bf1c16a212d6aacea3233e63b68b64fbf90eb05df673219acfd
+Source SHA-256: aa150202d0775bcae7503dfa522bef0aa38efed311f66c477edf47d29b669c84
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -22,13 +22,13 @@ Source SHA-256: cffb2568d9279bf1c16a212d6aacea3233e63b68b64fbf90eb05df673219acfd
 | GetCategoryTitle | method_declaration | PinDock.Desktop::DesktopOrganizerService | [279](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L279) |
 | BuildPreview | method_declaration | PinDock.Desktop::DesktopOrganizerService | [297](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L297) |
 | ResolveEffectiveFolderAnchor | method_declaration | PinDock.Desktop::DesktopOrganizerService | [324](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L324) |
-| IsAnchorOccupiedByDock | method_declaration | PinDock.Desktop::DesktopOrganizerService | [340](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L340) |
-| GetSafeDesktopWorkArea | method_declaration | PinDock.Desktop::DesktopOrganizerService | [349](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L349) |
-| ComputeAnchoredFolderSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [402](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L402) |
-| ComputeDesktopIconSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [476](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L476) |
-| RectsOverlap | method_declaration | PinDock.Desktop::DesktopOrganizerService | [509](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L509) |
-| ResolveNonOverlappingPosition | method_declaration | PinDock.Desktop::DesktopOrganizerService | [517](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L517) |
-| OverlapsAny | method_declaration | PinDock.Desktop::DesktopOrganizerService | [605](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L605) |
-| ComputeSelectionArrangement | method_declaration | PinDock.Desktop::DesktopOrganizerService | [619](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L619) |
-| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [723](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L723) |
-| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [800](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L800) |
+| IsAnchorOccupiedByDock | method_declaration | PinDock.Desktop::DesktopOrganizerService | [341](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L341) |
+| GetSafeDesktopWorkArea | method_declaration | PinDock.Desktop::DesktopOrganizerService | [351](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L351) |
+| ComputeAnchoredFolderSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [404](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L404) |
+| ComputeDesktopIconSlot | method_declaration | PinDock.Desktop::DesktopOrganizerService | [492](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L492) |
+| RectsOverlap | method_declaration | PinDock.Desktop::DesktopOrganizerService | [525](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L525) |
+| ResolveNonOverlappingPosition | method_declaration | PinDock.Desktop::DesktopOrganizerService | [533](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L533) |
+| OverlapsAny | method_declaration | PinDock.Desktop::DesktopOrganizerService | [621](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L621) |
+| ComputeSelectionArrangement | method_declaration | PinDock.Desktop::DesktopOrganizerService | [635](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L635) |
+| CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [740](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L740) |
+| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [817](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L817) |

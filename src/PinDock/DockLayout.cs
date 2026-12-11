@@ -19,7 +19,15 @@ public readonly record struct DockPlacement(ScreenRect Bounds, int Capacity, Scr
 public static class DockLayout
 {
     public const int MinIconPixels = 32;
-    public const double HandleThickness = 3;
+    public const double HandleThickness = 5;
+    public const double TriggerInwardThickness = 12;
+    public const double TriggerOutwardBleed = 4;
+    public const double PhysicalTriggerThickness = 8;
+    public const double MinHandleSpan = 120;
+    public const double MinTriggerSpan = 240;
+    public const double MinPhysicalTriggerSpan = 360;
+    public const double TriggerAlongPadding = 24;
+    public const double PhysicalTriggerAlongPadding = 48;
     public const double DockGap = 9;
     public const double DockMargin = 18;
 
@@ -116,21 +124,158 @@ public static class DockLayout
         return new ScreenRect(x, y, width, height);
     }
 
-    public static ScreenRect EdgeHandleFor(ScreenRect workArea, DockEdge edge, ScreenRect dockBounds)
+    public static ScreenRect EdgeHandleFor(ScreenRect workArea, DockEdge edge, ScreenRect dockBounds, double dpiScale = 1.0)
     {
+        double scale = dpiScale > 0 ? dpiScale : 1.0;
+        double thickness = Math.Max(HandleThickness, Math.Round(HandleThickness * scale));
+        double minSpan = Math.Round(MinHandleSpan * scale);
         switch (edge)
         {
             case DockEdge.Bottom:
-                return new(dockBounds.X, workArea.Y + workArea.Height - HandleThickness, dockBounds.Width, HandleThickness);
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, workArea.X, workArea.Width, 0, minSpan);
+                return new(x, workArea.Y + workArea.Height - thickness, w, thickness);
+            }
             case DockEdge.Top:
-                return new(dockBounds.X, workArea.Y, dockBounds.Width, HandleThickness);
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, workArea.X, workArea.Width, 0, minSpan);
+                return new(x, workArea.Y, w, thickness);
+            }
             case DockEdge.Left:
-                return new(workArea.X, dockBounds.Y, HandleThickness, dockBounds.Height);
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, workArea.Y, workArea.Height, 0, minSpan);
+                return new(workArea.X, y, thickness, h);
+            }
             case DockEdge.Right:
-                return new(workArea.X + workArea.Width - HandleThickness, dockBounds.Y, HandleThickness, dockBounds.Height);
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, workArea.Y, workArea.Height, 0, minSpan);
+                return new(workArea.X + workArea.Width - thickness, y, thickness, h);
+            }
             default:
                 throw new ArgumentOutOfRangeException(nameof(edge), edge, null);
         }
+    }
+
+    /// <summary>
+    /// 返回逻辑悬停触发热区（比视觉细条更厚更宽，但不拦截点击，方便在悬停延时期间稳住光标）。
+    /// </summary>
+    public static ScreenRect EdgeTriggerFor(
+        ScreenRect workArea,
+        ScreenRect monitorBounds,
+        DockEdge edge,
+        ScreenRect dockBounds,
+        double dpiScale = 1.0)
+    {
+        if (workArea.Width <= 0 || workArea.Height <= 0)
+            return default;
+        double scale = dpiScale > 0 ? dpiScale : 1.0;
+        double inward = Math.Max(TriggerInwardThickness, Math.Round(TriggerInwardThickness * scale));
+        double outward = Math.Max(TriggerOutwardBleed, Math.Round(TriggerOutwardBleed * scale));
+        double padAlong = Math.Round(TriggerAlongPadding * scale);
+        double minSpan = Math.Round(MinTriggerSpan * scale);
+        bool hasMonitor = monitorBounds.Width > 0 && monitorBounds.Height > 0;
+
+        switch (edge)
+        {
+            case DockEdge.Bottom:
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, workArea.X, workArea.Width, padAlong, minSpan);
+                double top = workArea.Y + workArea.Height - inward;
+                double maxBottom = hasMonitor ? monitorBounds.Y + monitorBounds.Height : workArea.Y + workArea.Height;
+                double bottom = Math.Min(maxBottom, workArea.Y + workArea.Height + outward);
+                return new(x, top, w, Math.Max(inward, bottom - top));
+            }
+            case DockEdge.Top:
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, workArea.X, workArea.Width, padAlong, minSpan);
+                double minTop = hasMonitor ? monitorBounds.Y : workArea.Y;
+                double top = Math.Max(minTop, workArea.Y - outward);
+                double bottom = workArea.Y + inward;
+                return new(x, top, w, Math.Max(inward, bottom - top));
+            }
+            case DockEdge.Left:
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, workArea.Y, workArea.Height, padAlong, minSpan);
+                double minLeft = hasMonitor ? monitorBounds.X : workArea.X;
+                double left = Math.Max(minLeft, workArea.X - outward);
+                double right = workArea.X + inward;
+                return new(left, y, Math.Max(inward, right - left), h);
+            }
+            case DockEdge.Right:
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, workArea.Y, workArea.Height, padAlong, minSpan);
+                double left = workArea.X + workArea.Width - inward;
+                double maxRight = hasMonitor ? monitorBounds.X + monitorBounds.Width : workArea.X + workArea.Width;
+                double right = Math.Min(maxRight, workArea.X + workArea.Width + outward);
+                return new(left, y, Math.Max(inward, right - left), h);
+            }
+            default:
+                throw new ArgumentOutOfRangeException(nameof(edge), edge, null);
+        }
+    }
+
+    /// <summary>返回显示器物理屏幕边缘对应的触发区（在底部有系统任务栏时位于物理底边而非工作区底边）。</summary>
+    public static ScreenRect PhysicalEdgeFor(ScreenRect monitorBounds, DockEdge edge, ScreenRect dockBounds, double dpiScale = 1.0)
+    {
+        if (monitorBounds.Width <= 0 || monitorBounds.Height <= 0)
+            return default;
+        double scale = dpiScale > 0 ? dpiScale : 1.0;
+        double thickness = Math.Max(PhysicalTriggerThickness, Math.Round(PhysicalTriggerThickness * scale));
+        double padAlong = Math.Round(PhysicalTriggerAlongPadding * scale);
+        double minSpan = Math.Round(MinPhysicalTriggerSpan * scale);
+        switch (edge)
+        {
+            case DockEdge.Bottom:
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, monitorBounds.X, monitorBounds.Width, padAlong, minSpan);
+                return new(x, monitorBounds.Y + monitorBounds.Height - thickness, w, thickness);
+            }
+            case DockEdge.Top:
+            {
+                (double x, double w) = ComputeAlongSpan(dockBounds.X, dockBounds.Width, monitorBounds.X, monitorBounds.Width, padAlong, minSpan);
+                return new(x, monitorBounds.Y, w, thickness);
+            }
+            case DockEdge.Left:
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, monitorBounds.Y, monitorBounds.Height, padAlong, minSpan);
+                return new(monitorBounds.X, y, thickness, h);
+            }
+            case DockEdge.Right:
+            {
+                (double y, double h) = ComputeAlongSpan(dockBounds.Y, dockBounds.Height, monitorBounds.Y, monitorBounds.Height, padAlong, minSpan);
+                return new(monitorBounds.X + monitorBounds.Width - thickness, y, thickness, h);
+            }
+            default:
+                throw new ArgumentOutOfRangeException(nameof(edge), edge, null);
+        }
+    }
+
+    private static (double Start, double Length) ComputeAlongSpan(
+        double dockStart,
+        double dockLength,
+        double containerStart,
+        double containerLength,
+        double padEachSide,
+        double minSpan)
+    {
+        if (containerLength <= 0)
+            return (dockStart, dockLength);
+        double targetLength = Math.Min(containerLength, Math.Max(dockLength + padEachSide * 2, minSpan));
+        double center = dockStart + dockLength / 2;
+        double start = Math.Clamp(center - targetLength / 2, containerStart, containerStart + containerLength - targetLength);
+        return (start, targetLength);
+    }
+
+    public static bool IsCursorRetreatedFromEdge(double x, double y, ScreenRect edgeArea, double retreatPixels = 12)
+    {
+        if (edgeArea.Width <= 0 || edgeArea.Height <= 0)
+            return true;
+        var expanded = new ScreenRect(
+            edgeArea.X - retreatPixels,
+            edgeArea.Y - retreatPixels,
+            edgeArea.Width + retreatPixels * 2,
+            edgeArea.Height + retreatPixels * 2);
+        return !expanded.Contains(x, y);
     }
 
     public static double ClampEdgeOffset(ScreenRect workArea, DockEdge edge, double dockAlong, double offset)

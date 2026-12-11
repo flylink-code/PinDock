@@ -55,6 +55,7 @@ public enum DesktopFolderAnchor
 {
     Right,
     Top,
+    Bottom,
     Left,
     Free
 }
@@ -63,6 +64,7 @@ public enum DesktopSelectionAlignMode
 {
     DockRight,
     DockTop,
+    DockBottom,
     DockLeft,
     HorizontalRow,
     VerticalColumn

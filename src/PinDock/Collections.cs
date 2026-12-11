@@ -325,12 +325,23 @@ public sealed class LibraryStore(string directory)
     {
         if (settings.Opacity < AppSettings.MinOpacity || settings.Opacity > AppSettings.MaxOpacity)
             throw new InvalidDataException($"Opacity out of range: {settings.Opacity}");
+        if (settings.ThemeContrast < AppSettings.MinThemeContrast || settings.ThemeContrast > AppSettings.MaxThemeContrast)
+            throw new InvalidDataException($"ThemeContrast out of range: {settings.ThemeContrast}");
+        if (settings.AutoHideRevealDelayMs < AppSettings.MinAutoHideRevealDelayMs || settings.AutoHideRevealDelayMs > AppSettings.MaxAutoHideRevealDelayMs)
+            throw new InvalidDataException($"AutoHideRevealDelayMs out of range: {settings.AutoHideRevealDelayMs}");
         if (!Enum.IsDefined(settings.DisplayMode) || !Enum.IsDefined(settings.DockEdge) || !Enum.IsDefined(settings.ThemeMode) ||
             !Enum.IsDefined(settings.Palette) || !Enum.IsDefined(settings.MonitorPolicy) || !Enum.IsDefined(settings.IconSize) ||
-            !Enum.IsDefined(settings.ClosePanelBehavior))
+            !Enum.IsDefined(settings.ClosePanelBehavior) || !Enum.IsDefined(settings.MaximizedAutoHideMode))
             throw new InvalidDataException("Invalid settings enum value");
         if (settings.HotkeyModifiers is null || settings.HotkeyKey is null)
             throw new InvalidDataException("Hotkey settings missing");
+        settings.CustomThemes ??= [];
+        settings.CustomThemes.RemoveAll(t => t is null || string.IsNullOrWhiteSpace(t.Id) || string.IsNullOrWhiteSpace(t.Name));
+        if (!string.IsNullOrWhiteSpace(settings.ActiveCustomThemeId) &&
+            !settings.CustomThemes.Any(t => string.Equals(t.Id, settings.ActiveCustomThemeId, StringComparison.OrdinalIgnoreCase)))
+        {
+            settings.ActiveCustomThemeId = null;
+        }
         settings.GithubMirrorUrl ??= AppSettings.DefaultGithubMirror;
         settings.Language = string.IsNullOrWhiteSpace(settings.Language) ? "zh-CN" : settings.Language;
     }

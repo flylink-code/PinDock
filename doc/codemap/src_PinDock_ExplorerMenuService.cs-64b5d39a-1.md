@@ -4,43 +4,43 @@
 
 [Module](app.md) · [Source](../../src/PinDock/ExplorerMenuService.cs) · page 1/1
 
-Source SHA-256: 95668a19456a8f1e5f4a01f72c971871c3841d9f43a394a6294e265ababde376
+Source SHA-256: c5e1030ccd7da7065fa8a3331bb490d485c6478fa967a3dcdbe520aee0ee1190
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [8](../../src/PinDock/ExplorerMenuService.cs#L8) |
 | ExplorerMenuService | class_declaration | PinDock | [10](../../src/PinDock/ExplorerMenuService.cs#L10) |
-| IsDesktopActionToken | method_declaration | PinDock::ExplorerMenuService | [36](../../src/PinDock/ExplorerMenuService.cs#L36) |
-| TryExtractDesktopAction | method_declaration | PinDock::ExplorerMenuService | [41](../../src/PinDock/ExplorerMenuService.cs#L41) |
-| IsDesktopBackgroundRegistered | method_declaration | PinDock::ExplorerMenuService | [51](../../src/PinDock/ExplorerMenuService.cs#L51) |
-| SetDesktopBackgroundRegistered | method_declaration | PinDock::ExplorerMenuService | [57](../../src/PinDock/ExplorerMenuService.cs#L57) |
-| RegisterDesktopBackground | method_declaration | PinDock::ExplorerMenuService | [65](../../src/PinDock/ExplorerMenuService.cs#L65) |
-| WriteDesktopCascadeTree | method_declaration | PinDock::ExplorerMenuService | [74](../../src/PinDock/ExplorerMenuService.cs#L74) |
-| UnregisterDesktopBackground | method_declaration | PinDock::ExplorerMenuService | [111](../../src/PinDock/ExplorerMenuService.cs#L111) |
-| IsWin11ModernMenuRegistered | method_declaration | PinDock::ExplorerMenuService | [121](../../src/PinDock/ExplorerMenuService.cs#L121) |
-| HasWin11ModernMenuPayload | method_declaration | PinDock::ExplorerMenuService | [138](../../src/PinDock/ExplorerMenuService.cs#L138) |
-| SetWin11ModernMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [152](../../src/PinDock/ExplorerMenuService.cs#L152) |
-| IsDeveloperModeEnabled | method_declaration | PinDock::ExplorerMenuService | [200](../../src/PinDock/ExplorerMenuService.cs#L200) |
-| IsCertificateTrustedForAppx | method_declaration | PinDock::ExplorerMenuService | [206](../../src/PinDock/ExplorerMenuService.cs#L206) |
-| IsThumbprintInStore | method_declaration | PinDock::ExplorerMenuService | [213](../../src/PinDock/ExplorerMenuService.cs#L213) |
-| TrustCertificateViaUac | method_declaration | PinDock::ExplorerMenuService | [220](../../src/PinDock/ExplorerMenuService.cs#L220) |
-| IsRunningWithPackageIdentity | method_declaration | PinDock::ExplorerMenuService | [244](../../src/PinDock/ExplorerMenuService.cs#L244) |
-| IsRegistered | method_declaration | PinDock::ExplorerMenuService | [251](../../src/PinDock/ExplorerMenuService.cs#L251) |
-| SetRegistered | method_declaration | PinDock::ExplorerMenuService | [257](../../src/PinDock/ExplorerMenuService.cs#L257) |
-| Register | method_declaration | PinDock::ExplorerMenuService | [265](../../src/PinDock/ExplorerMenuService.cs#L265) |
-| Unregister | method_declaration | PinDock::ExplorerMenuService | [276](../../src/PinDock/ExplorerMenuService.cs#L276) |
-| IsWin11ClassicMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [286](../../src/PinDock/ExplorerMenuService.cs#L286) |
-| SetWin11ClassicMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [292](../../src/PinDock/ExplorerMenuService.cs#L292) |
-| BuildCommand | method_declaration | PinDock::ExplorerMenuService | [310](../../src/PinDock/ExplorerMenuService.cs#L310) |
-| TryExtractAddPath | method_declaration | PinDock::ExplorerMenuService | [313](../../src/PinDock/ExplorerMenuService.cs#L313) |
-| ExtractAddPaths | method_declaration | PinDock::ExplorerMenuService | [319](../../src/PinDock/ExplorerMenuService.cs#L319) |
-| CleanPathArg | method_declaration | PinDock::ExplorerMenuService | [343](../../src/PinDock/ExplorerMenuService.cs#L343) |
-| WriteDesktopSubVerb | method_declaration | PinDock::ExplorerMenuService | [353](../../src/PinDock/ExplorerMenuService.cs#L353) |
-| RunPowerShell | method_declaration | PinDock::ExplorerMenuService | [362](../../src/PinDock/ExplorerMenuService.cs#L362) |
-| WriteVerb | method_declaration | PinDock::ExplorerMenuService | [392](../../src/PinDock/ExplorerMenuService.cs#L392) |
-| CreateSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [403](../../src/PinDock/ExplorerMenuService.cs#L403) |
-| RemoveSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [425](../../src/PinDock/ExplorerMenuService.cs#L425) |
-| NotifyShellAssociationChanged | method_declaration | PinDock::ExplorerMenuService | [439](../../src/PinDock/ExplorerMenuService.cs#L439) |
-| RestartExplorerProcess | method_declaration | PinDock::ExplorerMenuService | [450](../../src/PinDock/ExplorerMenuService.cs#L450) |
-| SHChangeNotify | method_declaration | PinDock::ExplorerMenuService | [467](../../src/PinDock/ExplorerMenuService.cs#L467) |
-| GetCurrentPackageFullName | method_declaration | PinDock::ExplorerMenuService | [470](../../src/PinDock/ExplorerMenuService.cs#L470) |
+| IsDesktopActionToken | method_declaration | PinDock::ExplorerMenuService | [37](../../src/PinDock/ExplorerMenuService.cs#L37) |
+| TryExtractDesktopAction | method_declaration | PinDock::ExplorerMenuService | [42](../../src/PinDock/ExplorerMenuService.cs#L42) |
+| IsDesktopBackgroundRegistered | method_declaration | PinDock::ExplorerMenuService | [52](../../src/PinDock/ExplorerMenuService.cs#L52) |
+| SetDesktopBackgroundRegistered | method_declaration | PinDock::ExplorerMenuService | [58](../../src/PinDock/ExplorerMenuService.cs#L58) |
+| RegisterDesktopBackground | method_declaration | PinDock::ExplorerMenuService | [66](../../src/PinDock/ExplorerMenuService.cs#L66) |
+| WriteDesktopCascadeTree | method_declaration | PinDock::ExplorerMenuService | [75](../../src/PinDock/ExplorerMenuService.cs#L75) |
+| UnregisterDesktopBackground | method_declaration | PinDock::ExplorerMenuService | [115](../../src/PinDock/ExplorerMenuService.cs#L115) |
+| IsWin11ModernMenuRegistered | method_declaration | PinDock::ExplorerMenuService | [125](../../src/PinDock/ExplorerMenuService.cs#L125) |
+| HasWin11ModernMenuPayload | method_declaration | PinDock::ExplorerMenuService | [142](../../src/PinDock/ExplorerMenuService.cs#L142) |
+| SetWin11ModernMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [156](../../src/PinDock/ExplorerMenuService.cs#L156) |
+| IsDeveloperModeEnabled | method_declaration | PinDock::ExplorerMenuService | [204](../../src/PinDock/ExplorerMenuService.cs#L204) |
+| IsCertificateTrustedForAppx | method_declaration | PinDock::ExplorerMenuService | [210](../../src/PinDock/ExplorerMenuService.cs#L210) |
+| IsThumbprintInStore | method_declaration | PinDock::ExplorerMenuService | [217](../../src/PinDock/ExplorerMenuService.cs#L217) |
+| TrustCertificateViaUac | method_declaration | PinDock::ExplorerMenuService | [224](../../src/PinDock/ExplorerMenuService.cs#L224) |
+| IsRunningWithPackageIdentity | method_declaration | PinDock::ExplorerMenuService | [248](../../src/PinDock/ExplorerMenuService.cs#L248) |
+| IsRegistered | method_declaration | PinDock::ExplorerMenuService | [255](../../src/PinDock/ExplorerMenuService.cs#L255) |
+| SetRegistered | method_declaration | PinDock::ExplorerMenuService | [261](../../src/PinDock/ExplorerMenuService.cs#L261) |
+| Register | method_declaration | PinDock::ExplorerMenuService | [269](../../src/PinDock/ExplorerMenuService.cs#L269) |
+| Unregister | method_declaration | PinDock::ExplorerMenuService | [280](../../src/PinDock/ExplorerMenuService.cs#L280) |
+| IsWin11ClassicMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [290](../../src/PinDock/ExplorerMenuService.cs#L290) |
+| SetWin11ClassicMenuEnabled | method_declaration | PinDock::ExplorerMenuService | [296](../../src/PinDock/ExplorerMenuService.cs#L296) |
+| BuildCommand | method_declaration | PinDock::ExplorerMenuService | [314](../../src/PinDock/ExplorerMenuService.cs#L314) |
+| TryExtractAddPath | method_declaration | PinDock::ExplorerMenuService | [317](../../src/PinDock/ExplorerMenuService.cs#L317) |
+| ExtractAddPaths | method_declaration | PinDock::ExplorerMenuService | [323](../../src/PinDock/ExplorerMenuService.cs#L323) |
+| CleanPathArg | method_declaration | PinDock::ExplorerMenuService | [347](../../src/PinDock/ExplorerMenuService.cs#L347) |
+| WriteDesktopSubVerb | method_declaration | PinDock::ExplorerMenuService | [357](../../src/PinDock/ExplorerMenuService.cs#L357) |
+| RunPowerShell | method_declaration | PinDock::ExplorerMenuService | [366](../../src/PinDock/ExplorerMenuService.cs#L366) |
+| WriteVerb | method_declaration | PinDock::ExplorerMenuService | [396](../../src/PinDock/ExplorerMenuService.cs#L396) |
+| CreateSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [407](../../src/PinDock/ExplorerMenuService.cs#L407) |
+| RemoveSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [429](../../src/PinDock/ExplorerMenuService.cs#L429) |
+| NotifyShellAssociationChanged | method_declaration | PinDock::ExplorerMenuService | [443](../../src/PinDock/ExplorerMenuService.cs#L443) |
+| RestartExplorerProcess | method_declaration | PinDock::ExplorerMenuService | [454](../../src/PinDock/ExplorerMenuService.cs#L454) |
+| SHChangeNotify | method_declaration | PinDock::ExplorerMenuService | [471](../../src/PinDock/ExplorerMenuService.cs#L471) |
+| GetCurrentPackageFullName | method_declaration | PinDock::ExplorerMenuService | [474](../../src/PinDock/ExplorerMenuService.cs#L474) |

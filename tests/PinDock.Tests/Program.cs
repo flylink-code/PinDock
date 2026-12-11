@@ -181,6 +181,132 @@ try
     if (!FullscreenWatcher.EvaluateFullscreenState(2, true, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon))
         throw new Exception("True fullscreen foreground window on target monitor must suppress dock");
 
+    // 自动隐藏防误触：物理边缘、加宽热区、悬停延时、鼠标按下抑制、推边压力、二次触边、仅快捷键与最大化检测测试
+    var triggerBottom = DockLayout.EdgeTriggerFor(work, primaryMon, DockEdge.Bottom, bottom, 1.0);
+    if (triggerBottom.Height != DockLayout.TriggerInwardThickness + DockLayout.TriggerOutwardBleed ||
+        triggerBottom.Width <= bottom.Width ||
+        !triggerBottom.Contains(bottom.X + 10, work.Height - 10) ||
+        !triggerBottom.Contains(bottom.X + 10, work.Height + 2))
+        throw new Exception("Bottom logical trigger zone sizing or taskbar-border bleed failed");
+    var hiDpiHandle = DockLayout.EdgeHandleFor(work, DockEdge.Bottom, bottom, 1.5);
+    if (hiDpiHandle.Height <= DockLayout.HandleThickness)
+        throw new Exception("Edge handle thickness must scale with DPI");
+    var physicalBottom = DockLayout.PhysicalEdgeFor(primaryMon, DockEdge.Bottom, bottom, 1.0);
+    if (physicalBottom.Height != DockLayout.PhysicalTriggerThickness ||
+        physicalBottom.Y + physicalBottom.Height != primaryMon.Height ||
+        physicalBottom.Width <= bottom.Width)
+        throw new Exception("Physical bottom edge trigger placement failed");
+    if (DockLayout.IsCursorRetreatedFromEdge(bottom.X + 50, primaryMon.Height - 5, physicalBottom))
+        throw new Exception("Minor jitter must not count as edge retreat");
+    if (!DockLayout.IsCursorRetreatedFromEdge(bottom.X + 50, primaryMon.Height - 30, physicalBottom))
+        throw new Exception("Upward movement beyond retreat margin must count as edge retreat");
+
+    if (AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Bottom, 5, 40) != 40)
+        throw new Exception("Bottom outward push delta failed");
+    if (AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Bottom, 80, 10) != 0)
+        throw new Exception("Horizontal slide along bottom edge must be ignored");
+    if (AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Bottom, 0, -20) != -20)
+        throw new Exception("Inward bottom movement must return negative delta");
+    if (AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Top, 0, -35) != 35 ||
+        AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Left, -30, 5) != 30 ||
+        AutoHideLogic.ComputeOutwardPushDelta(DockEdge.Right, 30, 5) != 30)
+        throw new Exception("Top/Left/Right outward push projection failed");
+
+    var revealTracker = new AutoHideRevealTracker();
+    // 1) 普通模式悬停延时与鼠标按下抑制
+    if (revealTracker.Evaluate(new AutoHideRevealInput(1000, AutoHideState.Hidden, false, false, true, true, false, true, false, false, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Hover delay must not reveal on first tick");
+    if (!revealTracker.IsHoverFeedbackActive)
+        throw new Exception("Hover feedback must activate while dwelling");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(1150, AutoHideState.Hidden, false, false, true, true, false, true, false, false, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Hover delay must not reveal before elapsed");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(1200, AutoHideState.Hidden, false, false, true, true, false, true, true, false, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Mouse button pressed must suppress hover reveal");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(1250, AutoHideState.Hidden, false, false, true, true, false, true, false, false, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Mouse button suppression must reset hover timer");
+    if (!revealTracker.Evaluate(new AutoHideRevealInput(1450, AutoHideState.Hidden, false, false, true, true, false, true, false, false, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Hover delay must reveal once elapsed");
+    if (!revealTracker.Evaluate(new AutoHideRevealInput(1500, AutoHideState.Hidden, false, false, true, true, false, true, false, false, 0, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("0ms reveal delay must reveal immediately");
+
+    // 2) 最大化推边压力（macOS 风格）+ 可见隐藏条刻意停留兜底
+    revealTracker.Reset();
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2000, AutoHideState.Hidden, false, false, true, false, false, true, false, true, 200, MaximizedAutoHideMode.EdgePush, 150)))
+        throw new Exception("EdgePush must ignore wide work-area edge hover outside visible handle");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2025, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.EdgePush, 250)))
+        throw new Exception("EdgePush arrival tick must discard pre-arrival momentum");
+    if (!revealTracker.IsEdgePushArmed)
+        throw new Exception("EdgePush must arm after reaching physical edge");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2050, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.EdgePush, 35)))
+        throw new Exception("EdgePush below threshold must not reveal");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2075, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.EdgePush, -20)))
+        throw new Exception("Inward movement must reset EdgePush accumulator");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2100, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.EdgePush, 35)))
+        throw new Exception("Post-reset EdgePush below threshold must not reveal");
+    if (!revealTracker.Evaluate(new AutoHideRevealInput(2125, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.EdgePush, 30)))
+        throw new Exception("EdgePush reaching threshold must reveal");
+
+    // 可见隐藏条上刻意稳停 >= 450ms 也可展开，但短暂划过 200ms 不触发
+    revealTracker.Reset();
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2500, AutoHideState.Hidden, false, false, true, true, false, true, false, true, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Maximized visible handle dwell must not trigger immediately");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(2700, AutoHideState.Hidden, false, false, true, true, false, true, false, true, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Maximized visible handle dwell must not trigger at normal 200ms");
+    if (!revealTracker.Evaluate(new AutoHideRevealInput(2960, AutoHideState.Hidden, false, false, true, true, false, true, false, true, 200, MaximizedAutoHideMode.EdgePush, 0)))
+        throw new Exception("Maximized deliberate dwell on visible handle must reveal after extended delay");
+
+    // 3) 最大化二次触边
+    revealTracker.Reset();
+    if (revealTracker.Evaluate(new AutoHideRevealInput(3000, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0)))
+        throw new Exception("First touch must not reveal in DoubleTouch mode");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(3050, AutoHideState.Hidden, false, false, false, false, false, false, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0)))
+        throw new Exception("Unretreated jitter must not arm second touch");
+    if (revealTracker.Evaluate(new AutoHideRevealInput(3100, AutoHideState.Hidden, false, false, false, false, false, true, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0)))
+        throw new Exception("Retreat after first touch must wait for second touch");
+    if (!revealTracker.Evaluate(new AutoHideRevealInput(3400, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0)))
+        throw new Exception("Second touch within window must reveal");
+    // 超时后不应误触发
+    revealTracker.Reset();
+    _ = revealTracker.Evaluate(new AutoHideRevealInput(4000, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0));
+    _ = revealTracker.Evaluate(new AutoHideRevealInput(4100, AutoHideState.Hidden, false, false, false, false, false, true, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0));
+    if (revealTracker.Evaluate(new AutoHideRevealInput(5100, AutoHideState.Hidden, false, false, false, false, true, false, false, true, 200, MaximizedAutoHideMode.DoubleTouch, 0)))
+        throw new Exception("Expired double-touch window must not reveal");
+
+    // 4) 最大化仅快捷键模式
+    revealTracker.Reset();
+    if (revealTracker.Evaluate(new AutoHideRevealInput(6000, AutoHideState.Hidden, false, false, true, true, true, false, false, true, 0, MaximizedAutoHideMode.HotkeyOnly, 200)))
+        throw new Exception("HotkeyOnly mode must never reveal from edge when maximized");
+
+    // 5) 前台最大化/无边框全屏检测
+    if (!FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Maximized foreground window on dock monitor must be detected");
+    if (!FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, false, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Borderless fullscreen covering work area must be detected");
+    if (FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, false, new ScreenRect(0, 0, 960, 1040), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Half-screen snapped window must not count as maximized");
+    if (FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, true, new ScreenRect(1912, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Maximized window on another monitor must not affect dock monitor");
+    if (FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, true, primaryMon, "WorkerW", false, true, false, false, primaryMon, work))
+        throw new Exception("Desktop shell window must not count as maximized");
+
+    // 6) 新设置持久化与边界校验
+    var autoHideSettingsData = new LibraryData
+    {
+        Items = [new Bookmark { Name = "ok", Path = @"C:\ok" }],
+        Settings = new AppSettings { AutoHideRevealDelayMs = 350, MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch }
+    };
+    store.Save(autoHideSettingsData);
+    store.Save(autoHideSettingsData);
+    var loadedAutoHideSettings = store.Load();
+    if (loadedAutoHideSettings.Settings.AutoHideRevealDelayMs != 350 ||
+        loadedAutoHideSettings.Settings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch)
+        throw new Exception("Auto-hide anti-misclick settings round trip failed");
+    File.WriteAllText(path, JsonSerializer.Serialize(new LibraryData { Settings = new AppSettings { AutoHideRevealDelayMs = 5000 } }));
+    var delayRecovered = store.Load();
+    if (delayRecovered.Settings.AutoHideRevealDelayMs != 350)
+        throw new Exception("Out-of-range AutoHideRevealDelayMs did not recover from backup");
+    Console.WriteLine("PASS: Auto-hide hover delay, mouse-button suppression, EdgePush, DoubleTouch, HotkeyOnly and maximized detection");
+
     var transfer = new LibraryData
     {
         Items =
@@ -284,6 +410,43 @@ try
             throw new Exception($"Palette {p} light/dark differentiation failed");
     }
 
+    // 自定义主题派生、Hex 归一化、对比度调节与配置持久化测试
+    if (!Palettes.TryNormalizeHex("0af", out string normHex) || normHex != "#00AAFF")
+        throw new Exception("Short hex normalization failed");
+    if (Palettes.TryNormalizeHex("#ZZZZZZ", out _))
+        throw new Exception("Invalid hex must be rejected");
+    var customTheme = new CustomThemeDefinition
+    {
+        Id = "custom-test",
+        Name = "Midnight Mint",
+        LightPaper = "#F6FBF9",
+        LightAccent = "#0D9488",
+        DarkPaper = "#111918",
+        DarkAccent = "#2DD4BF"
+    };
+    var customLight = Palettes.ResolveCustom(customTheme, false);
+    var customDark = Palettes.ResolveCustom(customTheme, true);
+    if (customLight.Paper == customDark.Paper || customDark.Accent.R != 0x2D)
+        throw new Exception("Custom theme resolution failed");
+    var hiContrast = Palettes.ApplyContrast(customDark, true, 1.35);
+    var loContrast = Palettes.ApplyContrast(customDark, true, 0.70);
+    if (hiContrast.Line == customDark.Line || hiContrast.GlassBorder.A <= loContrast.GlassBorder.A)
+        throw new Exception("ThemeContrast scaling failed");
+    var customThemeSettings = new AppSettings
+    {
+        ThemeContrast = 1.2,
+        ActiveCustomThemeId = customTheme.Id,
+        CustomThemes = [customTheme]
+    };
+    if (Palettes.ResolveEffective(customThemeSettings, true).Accent != customDark.Accent)
+        throw new Exception("ResolveEffective did not select active custom theme");
+    store.Save(new LibraryData { Items = [new Bookmark { Name = "ok", Path = @"C:\ok" }], Settings = customThemeSettings });
+    var reloadedThemeData = store.Load();
+    if (Math.Abs(reloadedThemeData.Settings.ThemeContrast - 1.2) > 0.001 ||
+        reloadedThemeData.Settings.ActiveCustomThemeId != customTheme.Id ||
+        reloadedThemeData.Settings.CustomThemes.Count != 1)
+        throw new Exception("Custom theme & contrast round trip failed");
+
     // 1. 分组自定义图标配置、预设与导入导出测试
     if (string.IsNullOrWhiteSpace(GroupIconPresets.FindPathData("code")))
         throw new Exception("GroupIconPresets lookup failed");
@@ -360,8 +523,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.18")
-        throw new Exception($"Expected version 0.1.18, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.19")
+        throw new Exception($"Expected version 0.1.19, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -856,6 +1019,8 @@ try
     // 停靠边缘互斥与 Dock 安全禁区校验
     if (DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Right, DockEdge.Right) != DesktopFolderAnchor.Top ||
         DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Top, DockEdge.Top) != DesktopFolderAnchor.Right ||
+        DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Bottom, DockEdge.Bottom) != DesktopFolderAnchor.Right ||
+        DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Bottom, DockEdge.Top) != DesktopFolderAnchor.Bottom ||
         DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Left, DockEdge.Left) != DesktopFolderAnchor.Right ||
         DesktopOrganizerService.ResolveEffectiveFolderAnchor(DesktopFolderAnchor.Free, DockEdge.Right) != DesktopFolderAnchor.Free)
         throw new Exception("Folder anchor mutual exclusion with DockEdge failed");
@@ -869,12 +1034,17 @@ try
     var (top3X, top3Y) = DesktopOrganizerService.ComputeAnchoredFolderSlot(bottomDockSafe, DesktopFolderAnchor.Top, 3, 4);
     if (top0Y != top3Y || top3X <= top0X)
         throw new Exception("Top-centered folder icons must align horizontally in row 0");
+    var (bot0X, bot0Y) = DesktopOrganizerService.ComputeAnchoredFolderSlot(work, DesktopFolderAnchor.Bottom, 0, 4);
+    var (bot3X, bot3Y) = DesktopOrganizerService.ComputeAnchoredFolderSlot(work, DesktopFolderAnchor.Bottom, 3, 4);
+    if (bot0Y != bot3Y || bot3X <= bot0X || bot0Y < work.Y + work.Height - 150)
+        throw new Exception("Bottom-centered folder icons must align horizontally near bottom edge");
     var (left0X, _) = DesktopOrganizerService.ComputeAnchoredFolderSlot(bottomDockSafe, DesktopFolderAnchor.Left, 0, 4, reserveLeftSystemColumn: true);
     if (left0X < bottomDockSafe.X + 110)
         throw new Exception("Left-anchored folder icons must reserve column 1 for system icons");
 
     if (ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-right"]) != ExplorerMenuService.CmdDesktopAnchorRight ||
         ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-top"]) != ExplorerMenuService.CmdDesktopAnchorTop ||
+        ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-bottom"]) != ExplorerMenuService.CmdDesktopAnchorBottom ||
         ExplorerMenuService.TryExtractDesktopAction(["--desktop-anchor-left"]) != ExplorerMenuService.CmdDesktopAnchorLeft ||
         ExplorerMenuService.TryExtractDesktopAction(["--desktop-arrange"]) != ExplorerMenuService.CmdDesktopArrange)
         throw new Exception("Failed to parse desktop anchor/arrange CLI actions");

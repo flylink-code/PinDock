@@ -4,14 +4,16 @@
 
 [Module](app.md) · [Source](../../src/PinDock/EdgeHandleWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 2a9f3cc866a7612a531dac62230b599e1f635db3cc9c58513e1db6851beb47a6
+Source SHA-256: 76372355486b00fa13b75a50d53ef2882b053a0a00890104b4e140b3567e0f99
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [3](../../src/PinDock/EdgeHandleWindow.xaml.cs#L3) |
 | EdgeHandleWindow | class_declaration | PinDock | [5](../../src/PinDock/EdgeHandleWindow.xaml.cs#L5) |
-| EdgeHandleWindow | constructor_declaration | PinDock::EdgeHandleWindow | [11](../../src/PinDock/EdgeHandleWindow.xaml.cs#L11) |
-| ShowAt | method_declaration | PinDock::EdgeHandleWindow | [17](../../src/PinDock/EdgeHandleWindow.xaml.cs#L17) |
-| EnsureVisibleAndTopmost | method_declaration | PinDock::EdgeHandleWindow | [27](../../src/PinDock/EdgeHandleWindow.xaml.cs#L27) |
-| Window_MouseEnter | method_declaration | PinDock::EdgeHandleWindow | [54](../../src/PinDock/EdgeHandleWindow.xaml.cs#L54) |
-| Window_DragEnter | method_declaration | PinDock::EdgeHandleWindow | [56](../../src/PinDock/EdgeHandleWindow.xaml.cs#L56) |
+| EdgeHandleWindow | constructor_declaration | PinDock::EdgeHandleWindow | [14](../../src/PinDock/EdgeHandleWindow.xaml.cs#L14) |
+| ShowAt | method_declaration | PinDock::EdgeHandleWindow | [20](../../src/PinDock/EdgeHandleWindow.xaml.cs#L20) |
+| EnsureVisibleAndTopmost | method_declaration | PinDock::EdgeHandleWindow | [30](../../src/PinDock/EdgeHandleWindow.xaml.cs#L30) |
+| SetHoverActive | method_declaration | PinDock::EdgeHandleWindow | [57](../../src/PinDock/EdgeHandleWindow.xaml.cs#L57) |
+| Window_MouseEnter | method_declaration | PinDock::EdgeHandleWindow | [64](../../src/PinDock/EdgeHandleWindow.xaml.cs#L64) |
+| Window_MouseDown | method_declaration | PinDock::EdgeHandleWindow | [66](../../src/PinDock/EdgeHandleWindow.xaml.cs#L66) |
+| Window_DragEnter | method_declaration | PinDock::EdgeHandleWindow | [68](../../src/PinDock/EdgeHandleWindow.xaml.cs#L68) |

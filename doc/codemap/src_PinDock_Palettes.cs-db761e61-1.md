@@ -4,13 +4,20 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Palettes.cs) · page 1/1
 
-Source SHA-256: e32b4b09a1ffc25946e9ef8ab032a9e4fd35d938a25243defae637821bc681b5
+Source SHA-256: 4b0d2850d7959187f25c6c8b7a4b7dcd75751309226e1039d1fae9eeaf3388e3
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [3](../../src/PinDock/Palettes.cs#L3) |
 | Palettes | class_declaration | PinDock | [21](../../src/PinDock/Palettes.cs#L21) |
 | Resolve | method_declaration | PinDock::Palettes | [23](../../src/PinDock/Palettes.cs#L23) |
-| C | method_declaration | PinDock::Palettes | [52](../../src/PinDock/Palettes.cs#L52) |
-| Mix | method_declaration | PinDock::Palettes | [77](../../src/PinDock/Palettes.cs#L77) |
-| Parse | method_declaration | PinDock::Palettes | [83](../../src/PinDock/Palettes.cs#L83) |
+| ResolveCustom | method_declaration | PinDock::Palettes | [68](../../src/PinDock/Palettes.cs#L68) |
+| ResolveEffective | method_declaration | PinDock::Palettes | [99](../../src/PinDock/Palettes.cs#L99) |
+| FindActiveCustomTheme | method_declaration | PinDock::Palettes | [106](../../src/PinDock/Palettes.cs#L106) |
+| ApplyContrast | method_declaration | PinDock::Palettes | [115](../../src/PinDock/Palettes.cs#L115) |
+| ToCssHex | method_declaration | PinDock::Palettes | [148](../../src/PinDock/Palettes.cs#L148) |
+| TryNormalizeHex | method_declaration | PinDock::Palettes | [153](../../src/PinDock/Palettes.cs#L153) |
+| TryParseHex | method_declaration | PinDock::Palettes | [172](../../src/PinDock/Palettes.cs#L172) |
+| C | method_declaration | PinDock::Palettes | [175](../../src/PinDock/Palettes.cs#L175) |
+| Mix | method_declaration | PinDock::Palettes | [212](../../src/PinDock/Palettes.cs#L212) |
+| Parse | method_declaration | PinDock::Palettes | [218](../../src/PinDock/Palettes.cs#L218) |

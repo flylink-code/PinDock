@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/DockLayout.cs) · page 1/1
 
-Source SHA-256: fb0ef4a6e5cb2538156da5fdc5f1000a53c890967d239079e7e3bb19d7a79be4
+Source SHA-256: 5ca6f205426e40dd312315ca17f8a73e5834d20d7ace0712020726742a0f80d1
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -12,9 +12,13 @@ Source SHA-256: fb0ef4a6e5cb2538156da5fdc5f1000a53c890967d239079e7e3bb19d7a79be4
 | Contains | method_declaration | PinDock | [5](../../src/PinDock/DockLayout.cs#L5) |
 | Union | method_declaration | PinDock | [7](../../src/PinDock/DockLayout.cs#L7) |
 | DockLayout | class_declaration | PinDock | [19](../../src/PinDock/DockLayout.cs#L19) |
-| IconPixels | method_declaration | PinDock::DockLayout | [33](../../src/PinDock/DockLayout.cs#L33) |
-| FitPinnedCount | method_declaration | PinDock::DockLayout | [39](../../src/PinDock/DockLayout.cs#L39) |
-| ItemExtent | method_declaration | PinDock::DockLayout | [84](../../src/PinDock/DockLayout.cs#L84) |
-| Fit | method_declaration | PinDock::DockLayout | [89](../../src/PinDock/DockLayout.cs#L89) |
-| EdgeHandleFor | method_declaration | PinDock::DockLayout | [119](../../src/PinDock/DockLayout.cs#L119) |
-| ClampEdgeOffset | method_declaration | PinDock::DockLayout | [136](../../src/PinDock/DockLayout.cs#L136) |
+| IconPixels | method_declaration | PinDock::DockLayout | [41](../../src/PinDock/DockLayout.cs#L41) |
+| FitPinnedCount | method_declaration | PinDock::DockLayout | [47](../../src/PinDock/DockLayout.cs#L47) |
+| ItemExtent | method_declaration | PinDock::DockLayout | [92](../../src/PinDock/DockLayout.cs#L92) |
+| Fit | method_declaration | PinDock::DockLayout | [97](../../src/PinDock/DockLayout.cs#L97) |
+| EdgeHandleFor | method_declaration | PinDock::DockLayout | [127](../../src/PinDock/DockLayout.cs#L127) |
+| EdgeTriggerFor | method_declaration | PinDock::DockLayout | [162](../../src/PinDock/DockLayout.cs#L162) |
+| PhysicalEdgeFor | method_declaration | PinDock::DockLayout | [218](../../src/PinDock/DockLayout.cs#L218) |
+| ComputeAlongSpan | method_declaration | PinDock::DockLayout | [253](../../src/PinDock/DockLayout.cs#L253) |
+| IsCursorRetreatedFromEdge | method_declaration | PinDock::DockLayout | [269](../../src/PinDock/DockLayout.cs#L269) |
+| ClampEdgeOffset | method_declaration | PinDock::DockLayout | [281](../../src/PinDock/DockLayout.cs#L281) |

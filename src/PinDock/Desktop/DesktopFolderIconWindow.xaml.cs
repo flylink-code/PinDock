@@ -19,7 +19,9 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     private static readonly Brush DropTargetVeilFill = CreateFrozenBrush(Color.FromArgb(26, 255, 255, 255));
     private static readonly Brush DropTargetVeilStroke = CreateFrozenBrush(Color.FromArgb(88, 255, 255, 255));
     private static readonly ScaleTransform DropTargetScale = CreateFrozenScale(1.09);
-    private static readonly System.Windows.Media.Effects.DropShadowEffect DefaultPlateShadow = CreateFrozenShadow(Colors.Black, 12, 2, 0.26);
+    private static readonly System.Windows.Media.Effects.DropShadowEffect DefaultPlateShadow = CreateFrozenShadow(Colors.Black, 12, 2, 0.34);
+    private static readonly Brush DarkPlateBorder = CreateFrozenGradient(Color.FromArgb(105, 255, 255, 255), Color.FromArgb(30, 255, 255, 255));
+    private static readonly Brush LightPlateBorder = CreateFrozenGradient(Color.FromArgb(175, 255, 255, 255), Color.FromArgb(65, 255, 255, 255));
 
     private readonly DesktopBoxManager manager;
     private readonly AppController controller;
@@ -56,7 +58,7 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
         if (dropTargetHighlighted == active) return;
         dropTargetHighlighted = active;
 
-        GlassPlate.RenderTransformOrigin = new Point(0.5, 0.5);
+        PlateHost.RenderTransformOrigin = new Point(0.5, 0.5);
         CountPill.RenderTransformOrigin = new Point(0.5, 0.5);
 
         if (active)
@@ -65,25 +67,22 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
                 ? accentBrush.Color
                 : Color.FromRgb(71, 91, 109);
             Color ringColor = Color.FromArgb(
-                232,
-                (byte)Math.Round(accent.R + (255 - accent.R) * 0.26),
-                (byte)Math.Round(accent.G + (255 - accent.G) * 0.26),
-                (byte)Math.Round(accent.B + (255 - accent.B) * 0.26));
-            GlassPlate.RenderTransform = DropTargetScale;
+                238,
+                (byte)Math.Round(accent.R + (255 - accent.R) * 0.28),
+                (byte)Math.Round(accent.G + (255 - accent.G) * 0.28),
+                (byte)Math.Round(accent.B + (255 - accent.B) * 0.28));
+            PlateHost.RenderTransform = DropTargetScale;
             CountPill.RenderTransform = DropTargetScale;
-            GlassPlate.Opacity = 0.96;
+            GlassPlate.Opacity = 0.98;
             GlassPlate.BorderThickness = new Thickness(2);
             GlassPlate.BorderBrush = CreateFrozenBrush(ringColor);
-            GlassPlate.Effect = CreateFrozenShadow(accent, 16, 0, 0.42);
+            GlassPlate.Effect = CreateFrozenShadow(accent, 16, 0, 0.48);
         }
         else
         {
-            GlassPlate.RenderTransform = Transform.Identity;
+            PlateHost.RenderTransform = Transform.Identity;
             CountPill.RenderTransform = Transform.Identity;
-            GlassPlate.Opacity = Math.Clamp(Config.Opacity * 0.88, 0.55, 0.92);
-            GlassPlate.BorderThickness = new Thickness(1);
-            GlassPlate.SetResourceReference(Border.BorderBrushProperty, "GlassBorderBrush");
-            GlassPlate.Effect = DefaultPlateShadow;
+            ApplyContrastPlateStyle();
         }
 
         UpdateTileHighlight();
@@ -198,7 +197,7 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     {
         if (isClosed) return;
 
-        GlassPlate.Opacity = Math.Clamp(Config.Opacity * 0.88, 0.55, 0.92);
+        ApplyContrastPlateStyle();
         string title = string.IsNullOrWhiteSpace(Config.Title) ? GetDefaultTitle() : Config.Title;
         TxtLabel.Text = title;
 
@@ -223,10 +222,8 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
                 Width = 23,
                 Height = 23,
                 Margin = new Thickness(1),
-                CornerRadius = new CornerRadius(5.5),
-                Background = i < topFour.Count
-                    ? CreateFrozenBrush(Color.FromArgb(46, 255, 255, 255))
-                    : Brushes.Transparent
+                CornerRadius = new CornerRadius(5),
+                Background = Brushes.Transparent
             };
 
             if (i < topFour.Count)
@@ -234,8 +231,8 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
                 var item = topFour[i];
                 var img = new Image
                 {
-                    Width = 19,
-                    Height = 19,
+                    Width = 21,
+                    Height = 21,
                     Stretch = Stretch.Uniform,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
@@ -491,9 +488,58 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
 
     private string T(string zh, string en) => I18n.T(controller.Data.Settings, zh, en);
 
+    private bool IsDarkTheme()
+    {
+        var mode = controller.Data.Settings.ThemeMode;
+        return mode == PinDock.ThemeMode.Dark || (mode == PinDock.ThemeMode.System && ThemeService.IsSystemDark());
+    }
+
+    private void ApplyContrastPlateStyle()
+    {
+        bool isDark = IsDarkTheme();
+        var paper = TryFindResource("PaperBrush") is SolidColorBrush pb
+            ? pb.Color
+            : (isDark ? Color.FromRgb(26, 32, 42) : Color.FromRgb(245, 247, 250));
+        var accent = TryFindResource("AccentBrush") is SolidColorBrush ab
+            ? ab.Color
+            : Color.FromRgb(120, 140, 170);
+
+        if (isDark)
+        {
+            var top = BlendRgb(paper, accent, 0.08, 206);
+            top = BlendRgb(top, Colors.White, 0.06, 206);
+            var bottom = BlendRgb(paper, Colors.Black, 0.22, 220);
+            GlassPlate.Background = CreateFrozenGradient(top, bottom);
+            GlassPlate.BorderBrush = DarkPlateBorder;
+        }
+        else
+        {
+            var top = BlendRgb(paper, Colors.White, 0.45, 218);
+            var bottom = BlendRgb(paper, accent, 0.06, 202);
+            GlassPlate.Background = CreateFrozenGradient(top, bottom);
+            GlassPlate.BorderBrush = LightPlateBorder;
+        }
+        GlassPlate.BorderThickness = new Thickness(0.8);
+        GlassPlate.Opacity = Math.Clamp(Config.Opacity, 0.76, 0.96);
+        GlassPlate.Effect = DefaultPlateShadow;
+    }
+
+    private static Color BlendRgb(Color a, Color b, double t, byte alpha) => Color.FromArgb(
+        alpha,
+        (byte)Math.Round(a.R + (b.R - a.R) * t),
+        (byte)Math.Round(a.G + (b.G - a.G) * t),
+        (byte)Math.Round(a.B + (b.B - a.B) * t));
+
     private static Brush CreateFrozenBrush(Color color)
     {
         var b = new SolidColorBrush(color);
+        b.Freeze();
+        return b;
+    }
+
+    private static Brush CreateFrozenGradient(Color top, Color bottom)
+    {
+        var b = new LinearGradientBrush(top, bottom, 90);
         b.Freeze();
         return b;
     }

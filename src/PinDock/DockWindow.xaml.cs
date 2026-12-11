@@ -31,6 +31,7 @@ public partial class DockWindow : Window
     private LibraryData data = new();
     private DockPlacement placement;
     private ScreenRect workArea;
+    private double currentDpiScale = 1.0;
     private volatile MonitorSnapshot? monitorSnapshot;
     private List<Bookmark> overflow = [];
     private ScreenRect? dragStartCursor;
@@ -66,6 +67,7 @@ public partial class DockWindow : Window
     public event Action<string>? ProjectGroupToDesktopRequested;
     public event Action? ToggleThemeRequested;
     public event Action? DrawerToggled;
+    public event Action? QuickSettingsChanged;
     public event Action? ExitRequested;
     public event Action? DragEnded;
     public event Action? EnvironmentChanged;
@@ -77,6 +79,7 @@ public partial class DockWindow : Window
     public ScreenRect EdgeHandleRect => placement.EdgeHandle;
     public ScreenRect CurrentWorkArea => monitorSnapshot?.WorkArea ?? workArea;
     public ScreenRect CurrentMonitorBounds => monitorSnapshot?.Bounds ?? default;
+    public double CurrentDpiScale => currentDpiScale;
     public string CurrentMonitorDeviceName => monitorSnapshot?.DeviceName ?? "";
     public ScreenRect HitArea
     {
@@ -269,10 +272,11 @@ public partial class DockWindow : Window
         UpdateLayout();
         DockChrome.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        currentDpiScale = scale > 0 ? scale : 1.0;
         double width = Math.Ceiling(Math.Max(DockChrome.DesiredSize.Width, DockChrome.ActualWidth) * scale);
         double height = Math.Ceiling(Math.Max(DockChrome.DesiredSize.Height, DockChrome.ActualHeight) * scale);
         var bounds = DockLayout.Fit(workArea, settings.DockEdge, width, height, settings.EdgeOffset, settings.LockPosition);
-        placement = new DockPlacement(bounds, capacity, DockLayout.EdgeHandleFor(workArea, settings.DockEdge, bounds));
+        placement = new DockPlacement(bounds, capacity, DockLayout.EdgeHandleFor(workArea, settings.DockEdge, bounds, currentDpiScale));
         NativeWindow.MoveTo(this, bounds.X, bounds.Y);
     }
 
@@ -438,7 +442,7 @@ public partial class DockWindow : Window
         var button = CreateChrome(
             icon,
             item.Name,
-            isFolder && item.IconKind == BookmarkIconKind.Default ? (Brush)FindResource("FolderBgBrush") : (Brush)FindResource("SoftBrush"),
+            isFolder && item.IconKind == BookmarkIconKind.Default ? (Brush)FindResource("FolderBgBrush") : (Brush)FindResource("DockIconSlotBrush"),
             token,
             out var iconBorder,
             item.Name);
@@ -739,7 +743,7 @@ public partial class DockWindow : Window
 
     private Button CreateGroupButton(string group, double icon, string token)
     {
-        var button = CreateChrome(icon, group, (Brush)FindResource("SoftBrush"), token, out var iconBorder, group);
+        var button = CreateChrome(icon, group, (Brush)FindResource("DockIconSlotBrush"), token, out var iconBorder, group);
         button.MouseEnter += (_, _) => CloseFolderPopupOnOtherHover();
         iconBorder.Child = BuildGroupIconVisual(group, icon);
         button.Click += (_, _) =>
@@ -921,13 +925,14 @@ public partial class DockWindow : Window
     private FrameworkElement CreateSeparator(double icon)
     {
         bool vertical = data.Settings.DockEdge is DockEdge.Left or DockEdge.Right;
-        double lineH = icon * 0.62;
+        double lineH = icon * 0.66;
         double topPad = (!vertical && data.Settings.ShowIconLabels) ? Math.Round((icon - lineH) / 2) : 0;
         return new Border
         {
-            Width = vertical ? lineH : 1,
-            Height = vertical ? 1 : lineH,
-            Background = (Brush)FindResource("LineBrush"),
+            Width = vertical ? lineH : 2,
+            Height = vertical ? 2 : lineH,
+            CornerRadius = new CornerRadius(1),
+            Background = (Brush)FindResource(vertical ? "DockSeparatorHorizontalBrush" : "DockSeparatorBrush"),
             Margin = vertical
                 ? new Thickness(0, 0, 0, 9)
                 : new Thickness(0, topPad, 9, 0),
@@ -939,12 +944,13 @@ public partial class DockWindow : Window
     private FrameworkElement CreateCustomSeparator(double icon, string token)
     {
         bool vertical = data.Settings.DockEdge is DockEdge.Left or DockEdge.Right;
+        string sepKey = vertical ? "DockSeparatorHorizontalBrush" : "DockSeparatorBrush";
         var line = new Border
         {
-            Width = vertical ? icon * 0.66 : 2,
-            Height = vertical ? 2 : icon * 0.66,
-            CornerRadius = new CornerRadius(1),
-            Background = (Brush)FindResource("LineBrush"),
+            Width = vertical ? icon * 0.68 : 2.5,
+            Height = vertical ? 2.5 : icon * 0.68,
+            CornerRadius = new CornerRadius(1.25),
+            Background = (Brush)FindResource(sepKey),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -960,8 +966,22 @@ public partial class DockWindow : Window
             Tag = token,
             Child = line
         };
-        hitBox.MouseEnter += (_, _) => line.Background = (Brush)FindResource("AccentBrush");
-        hitBox.MouseLeave += (_, _) => line.Background = (Brush)FindResource("LineBrush");
+        hitBox.MouseEnter += (_, _) =>
+        {
+            line.Background = (Brush)FindResource("AccentBrush");
+            line.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = TryFindResource("AccentBrush") is SolidColorBrush ab ? ab.Color : Colors.DeepSkyBlue,
+                BlurRadius = 8,
+                ShadowDepth = 0,
+                Opacity = 0.75
+            };
+        };
+        hitBox.MouseLeave += (_, _) =>
+        {
+            line.Background = (Brush)FindResource(sepKey);
+            line.Effect = null;
+        };
         hitBox.MouseRightButtonUp += (_, e) =>
         {
             ShowSeparatorContextMenu(token);
@@ -977,6 +997,10 @@ public partial class DockWindow : Window
         var translate = new TranslateTransform(0, 0);
         var animGroup = new TransformGroup { Children = { scale, translate } };
         bool showLabel = data.Settings.ShowIconLabels && !string.IsNullOrWhiteSpace(labelText);
+        bool isDark = data.Settings.ThemeMode == PinDock.ThemeMode.Dark ||
+                      (data.Settings.ThemeMode == PinDock.ThemeMode.System && ThemeService.IsSystemDark());
+        bool hasTileFill = !ReferenceEquals(background, Brushes.Transparent);
+        var restBorderBrush = hasTileFill ? (Brush)FindResource("DockIconSlotBorderBrush") : Brushes.Transparent;
 
         iconBorder = new Border
         {
@@ -984,13 +1008,14 @@ public partial class DockWindow : Window
             Height = icon,
             CornerRadius = new CornerRadius(12),
             Background = background,
-            BorderThickness = new Thickness(1.5),
-            BorderBrush = Brushes.Transparent,
+            BorderThickness = new Thickness(hasTileFill ? 1.0 : 1.5),
+            BorderBrush = restBorderBrush,
             HorizontalAlignment = HorizontalAlignment.Center,
             RenderTransformOrigin = new Point(0.5, 0.5),
             RenderTransform = showLabel ? Transform.Identity : animGroup
         };
 
+        TextBlock? labelBlock = null;
         object contentElement = iconBorder;
         if (showLabel)
         {
@@ -1005,24 +1030,36 @@ public partial class DockWindow : Window
                 RenderTransform = animGroup
             };
             stack.Children.Add(iconBorder);
+            labelBlock = new TextBlock
+            {
+                Text = labelText,
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource("InkBrush"),
+                Opacity = 0.96,
+                MaxWidth = cellWidth,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (isDark)
+            {
+                labelBlock.Effect = new System.Windows.Media.Effects.DropShadowEffect
+                {
+                    Color = Colors.Black,
+                    BlurRadius = 3,
+                    ShadowDepth = 1,
+                    Direction = 270,
+                    Opacity = 0.55
+                };
+            }
             stack.Children.Add(new Border
             {
                 Height = 16,
                 Margin = new Thickness(0, 4, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                Child = new TextBlock
-                {
-                    Text = labelText,
-                    FontSize = 11,
-                    FontWeight = FontWeights.Medium,
-                    Foreground = (Brush)FindResource("InkBrush"),
-                    Opacity = 0.92,
-                    MaxWidth = cellWidth,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    TextAlignment = TextAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                }
+                Child = labelBlock
             });
             contentElement = stack;
         }
@@ -1040,18 +1077,44 @@ public partial class DockWindow : Window
         };
         ToolTipService.SetInitialShowDelay(button, 120);
         var dur = new Duration(TimeSpan.FromMilliseconds(140));
+        var capturedIconBorder = iconBorder;
+        var capturedLabel = labelBlock;
         button.MouseEnter += (_, _) =>
         {
             double dy = data.Settings.DockEdge == DockEdge.Bottom ? -4 : data.Settings.DockEdge == DockEdge.Top ? 4 : 0;
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.07, dur));
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.07, dur));
             translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, dur));
+            capturedIconBorder.Background = (Brush)FindResource("DockIconHoverBrush");
+            capturedIconBorder.BorderBrush = (Brush)FindResource("AccentBrush");
+            capturedIconBorder.BorderThickness = new Thickness(1.5);
+            capturedIconBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = TryFindResource("AccentBrush") is SolidColorBrush ab ? ab.Color : Colors.DeepSkyBlue,
+                BlurRadius = 10,
+                ShadowDepth = 0,
+                Opacity = isDark ? 0.42 : 0.28
+            };
+            if (capturedLabel is not null)
+            {
+                capturedLabel.Foreground = (Brush)FindResource("DockLabelHighlightBrush");
+                capturedLabel.Opacity = 1.0;
+            }
         };
         button.MouseLeave += (_, _) =>
         {
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, dur));
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, dur));
             translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, dur));
+            capturedIconBorder.Background = background;
+            capturedIconBorder.BorderBrush = restBorderBrush;
+            capturedIconBorder.BorderThickness = new Thickness(hasTileFill ? 1.0 : 1.5);
+            capturedIconBorder.Effect = null;
+            if (capturedLabel is not null)
+            {
+                capturedLabel.Foreground = (Brush)FindResource("InkBrush");
+                capturedLabel.Opacity = 0.96;
+            }
         };
         AttachReorderOrDrag(button, reorderItemToken);
         return button;
@@ -1257,6 +1320,8 @@ public partial class DockWindow : Window
 
         menu.Items.Add(new Separator());
 
+        menu.Items.Add(BuildPositionAndModeMenu());
+
         var autoSep = new MenuItem { Tag = "｜", Header = T("按类型自动分隔（应用 / 文件夹 / 分组）", "Auto-separate by type (Apps / Folders / Groups)") };
         autoSep.Click += (_, _) =>
         {
@@ -1367,6 +1432,152 @@ public partial class DockWindow : Window
 
         OpenContextMenu(menu);
         e.Handled = true;
+    }
+
+    private MenuItem BuildPositionAndModeMenu()
+    {
+        var s = data.Settings;
+        var sub = new MenuItem { Tag = "⌖", Header = T("Dock 位置与模式", "Dock Position & Mode") };
+
+        void AddEdgeItem(DockEdge edge, string arrow, string zh, string en)
+        {
+            bool active = s.DockEdge == edge;
+            var item = new MenuItem { Tag = active ? "✓" : arrow, Header = T(zh, en) };
+            item.Click += (_, _) =>
+            {
+                s.DockEdge = edge;
+                s.EdgeOffset = 0;
+                QuickSettingsChanged?.Invoke();
+            };
+            sub.Items.Add(item);
+        }
+
+        AddEdgeItem(DockEdge.Top, "↑", "靠顶部", "Dock to Top");
+        AddEdgeItem(DockEdge.Bottom, "↓", "靠底部", "Dock to Bottom");
+        AddEdgeItem(DockEdge.Left, "←", "靠左侧", "Dock to Left");
+        AddEdgeItem(DockEdge.Right, "→", "靠右侧", "Dock to Right");
+
+        sub.Items.Add(new Separator());
+
+        var centerItem = new MenuItem
+        {
+            Tag = Math.Abs(s.EdgeOffset) < 0.5 ? "✓" : "◎",
+            Header = T("居中对齐", "Center on Edge")
+        };
+        centerItem.Click += (_, _) =>
+        {
+            s.EdgeOffset = 0;
+            QuickSettingsChanged?.Invoke();
+        };
+        sub.Items.Add(centerItem);
+
+        var lockItem = new MenuItem
+        {
+            Tag = s.LockPosition ? "✓" : "🔓",
+            Header = T(s.LockPosition ? "已固定位置（点击解锁拖动）" : "固定位置（禁止拖动）", s.LockPosition ? "Position Locked (Unlock)" : "Lock Position")
+        };
+        lockItem.Click += (_, _) =>
+        {
+            s.LockPosition = !s.LockPosition;
+            if (s.LockPosition) s.EdgeOffset = 0;
+            QuickSettingsChanged?.Invoke();
+        };
+        sub.Items.Add(lockItem);
+
+        sub.Items.Add(new Separator());
+
+        void AddModeItem(DisplayMode mode, string zh, string en)
+        {
+            var item = new MenuItem { Tag = s.DisplayMode == mode ? "✓" : "", Header = T(zh, en) };
+            item.Click += (_, _) =>
+            {
+                s.DisplayMode = mode;
+                QuickSettingsChanged?.Invoke();
+            };
+            sub.Items.Add(item);
+        }
+
+        AddModeItem(DisplayMode.Persistent, "常驻显示", "Always Visible");
+        AddModeItem(DisplayMode.EdgeAutoHide, "贴边自动隐藏", "Auto-Hide at Edge");
+        AddModeItem(DisplayMode.Hotkey, "快捷键呼出", "Hotkey Only");
+
+        var topmostItem = new MenuItem
+        {
+            Tag = s.Topmost ? "✓" : "",
+            Header = T("保持置顶显示", "Keep Always on Top")
+        };
+        topmostItem.Click += (_, _) =>
+        {
+            s.Topmost = !s.Topmost;
+            QuickSettingsChanged?.Invoke();
+        };
+        sub.Items.Add(topmostItem);
+
+        if (s.DisplayMode == DisplayMode.EdgeAutoHide)
+        {
+            var maxSub = new MenuItem { Tag = "🛡", Header = T("最大化防误触模式", "Maximized Auto-Hide") };
+            void AddMaxModeItem(MaximizedAutoHideMode mode, string zh, string en)
+            {
+                var item = new MenuItem { Tag = s.MaximizedAutoHideMode == mode ? "✓" : "", Header = T(zh, en) };
+                item.Click += (_, _) =>
+                {
+                    s.MaximizedAutoHideMode = mode;
+                    QuickSettingsChanged?.Invoke();
+                };
+                maxSub.Items.Add(item);
+            }
+            AddMaxModeItem(MaximizedAutoHideMode.EdgePush, "推边压力（macOS 风格）", "Edge Push (macOS Style)");
+            AddMaxModeItem(MaximizedAutoHideMode.DoubleTouch, "二次触边唤出", "Double-Touch Edge");
+            AddMaxModeItem(MaximizedAutoHideMode.HotkeyOnly, "仅快捷键呼出", "Hotkey Only");
+            AddMaxModeItem(MaximizedAutoHideMode.Normal, "普通悬停延时", "Standard Hover Delay");
+            sub.Items.Add(maxSub);
+        }
+
+        var monitors = MonitorQuery.All();
+        if (monitors.Count > 1)
+        {
+            sub.Items.Add(new Separator());
+            var monSub = new MenuItem { Tag = "🖥", Header = T("切换显示器", "Monitor") };
+
+            var miPrimary = new MenuItem { Tag = s.MonitorPolicy == MonitorPolicy.Primary ? "✓" : "", Header = T("跟随系统主显示器", "Primary Monitor") };
+            miPrimary.Click += (_, _) =>
+            {
+                s.MonitorPolicy = MonitorPolicy.Primary;
+                QuickSettingsChanged?.Invoke();
+            };
+            monSub.Items.Add(miPrimary);
+
+            var miFollow = new MenuItem { Tag = s.MonitorPolicy == MonitorPolicy.FollowCursor ? "✓" : "", Header = T("呼出时跟随鼠标", "Follow Cursor") };
+            miFollow.Click += (_, _) =>
+            {
+                s.MonitorPolicy = MonitorPolicy.FollowCursor;
+                QuickSettingsChanged?.Invoke();
+            };
+            monSub.Items.Add(miFollow);
+
+            monSub.Items.Add(new Separator());
+            for (int i = 0; i < monitors.Count; i++)
+            {
+                var mon = monitors[i];
+                bool selected = s.MonitorPolicy == MonitorPolicy.Fixed &&
+                                string.Equals(s.MonitorDeviceName, mon.DeviceName, StringComparison.OrdinalIgnoreCase);
+                string label = mon.IsPrimary
+                    ? T($"显示器 {i + 1}（主屏 · {mon.Bounds.Width:0}×{mon.Bounds.Height:0}）", $"Monitor {i + 1} (Primary · {mon.Bounds.Width:0}×{mon.Bounds.Height:0})")
+                    : T($"显示器 {i + 1}（{mon.Bounds.Width:0}×{mon.Bounds.Height:0}）", $"Monitor {i + 1} ({mon.Bounds.Width:0}×{mon.Bounds.Height:0})");
+                var miMon = new MenuItem { Tag = selected ? "✓" : "", Header = label };
+                string deviceName = mon.DeviceName;
+                miMon.Click += (_, _) =>
+                {
+                    s.MonitorPolicy = MonitorPolicy.Fixed;
+                    s.MonitorDeviceName = deviceName;
+                    QuickSettingsChanged?.Invoke();
+                };
+                monSub.Items.Add(miMon);
+            }
+            sub.Items.Add(monSub);
+        }
+
+        return sub;
     }
 
     private void Window_DragEnter(object sender, DragEventArgs e)
@@ -1577,7 +1788,9 @@ public partial class DockWindow : Window
         foreach (UIElement child in ItemsPanel.Children)
         {
             if (child is Button btn && ExtractIconBorder(btn) is Border b)
-                b.BorderBrush = Brushes.Transparent;
+                b.BorderBrush = ReferenceEquals(b.Background, Brushes.Transparent)
+                    ? Brushes.Transparent
+                    : (Brush)FindResource("DockIconSlotBorderBrush");
             else if (child is Border sepHit && sepHit != reorderElement)
                 sepHit.Opacity = 1.0;
         }

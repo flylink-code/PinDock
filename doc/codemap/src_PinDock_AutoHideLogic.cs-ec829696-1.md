@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/AutoHideLogic.cs) · page 1/1
 
-Source SHA-256: 8f7d76e953984c59a0c22834c9e4a06fa2ce1c3000841d855833f9e025802e68
+Source SHA-256: e632b3228b7c7ab131bace6f4fdc1f086d3b2808dc0d894bad5bf78a52f6a878
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -12,7 +12,21 @@ Source SHA-256: 8f7d76e953984c59a0c22834c9e4a06fa2ce1c3000841d855833f9e025802e68
 | AutoHideState | enum_declaration | PinDock | [3](../../src/PinDock/AutoHideLogic.cs#L3) |
 | Hidden | enum_member_declaration | PinDock::AutoHideState | [3](../../src/PinDock/AutoHideLogic.cs#L3) |
 | Visible | enum_member_declaration | PinDock::AutoHideState | [3](../../src/PinDock/AutoHideLogic.cs#L3) |
-| AutoHideLogic | class_declaration | PinDock | [5](../../src/PinDock/AutoHideLogic.cs#L5) |
-| ShouldStayVisible | method_declaration | PinDock::AutoHideLogic | [7](../../src/PinDock/AutoHideLogic.cs#L7) |
-| NextState | method_declaration | PinDock::AutoHideLogic | [11](../../src/PinDock/AutoHideLogic.cs#L11) |
-| ShouldRevealFromEdge | method_declaration | PinDock::AutoHideLogic | [18](../../src/PinDock/AutoHideLogic.cs#L18) |
+| AutoHideLogic | class_declaration | PinDock | [20](../../src/PinDock/AutoHideLogic.cs#L20) |
+| ShouldStayVisible | method_declaration | PinDock::AutoHideLogic | [30](../../src/PinDock/AutoHideLogic.cs#L30) |
+| NextState | method_declaration | PinDock::AutoHideLogic | [34](../../src/PinDock/AutoHideLogic.cs#L34) |
+| ShouldRevealFromEdge | method_declaration | PinDock::AutoHideLogic | [41](../../src/PinDock/AutoHideLogic.cs#L41) |
+| ComputeOutwardPushDelta | method_declaration | PinDock::AutoHideLogic | [53](../../src/PinDock/AutoHideLogic.cs#L53) |
+| AutoHideRevealTracker | class_declaration | PinDock | [68](../../src/PinDock/AutoHideLogic.cs#L68) |
+| DoubleTouchPhase | enum_declaration | PinDock::AutoHideRevealTracker | [70](../../src/PinDock/AutoHideLogic.cs#L70) |
+| Idle | enum_member_declaration | PinDock::AutoHideRevealTracker::DoubleTouchPhase | [70](../../src/PinDock/AutoHideLogic.cs#L70) |
+| FirstTouch | enum_member_declaration | PinDock::AutoHideRevealTracker::DoubleTouchPhase | [70](../../src/PinDock/AutoHideLogic.cs#L70) |
+| WaitingSecondTouch | enum_member_declaration | PinDock::AutoHideRevealTracker::DoubleTouchPhase | [70](../../src/PinDock/AutoHideLogic.cs#L70) |
+| IsEdgePushArmed | property_declaration | PinDock::AutoHideRevealTracker | [81](../../src/PinDock/AutoHideLogic.cs#L81) |
+| HasPendingState | property_declaration | PinDock::AutoHideRevealTracker | [82](../../src/PinDock/AutoHideLogic.cs#L82) |
+| IsHoverFeedbackActive | property_declaration | PinDock::AutoHideRevealTracker | [83](../../src/PinDock/AutoHideLogic.cs#L83) |
+| Reset | method_declaration | PinDock::AutoHideRevealTracker | [85](../../src/PinDock/AutoHideLogic.cs#L85) |
+| Evaluate | method_declaration | PinDock::AutoHideRevealTracker | [96](../../src/PinDock/AutoHideLogic.cs#L96) |
+| EvaluateHoverDelay | method_declaration | PinDock::AutoHideRevealTracker | [127](../../src/PinDock/AutoHideLogic.cs#L127) |
+| EvaluateEdgePush | method_declaration | PinDock::AutoHideRevealTracker | [151](../../src/PinDock/AutoHideLogic.cs#L151) |
+| EvaluateDoubleTouch | method_declaration | PinDock::AutoHideRevealTracker | [225](../../src/PinDock/AutoHideLogic.cs#L225) |

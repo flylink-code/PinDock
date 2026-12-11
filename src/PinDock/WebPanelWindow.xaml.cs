@@ -109,7 +109,7 @@ public partial class WebPanelWindow : Window
     {
         var s = controller.Data.Settings;
         bool isDark = s.ThemeMode == PinDock.ThemeMode.Dark || (s.ThemeMode == PinDock.ThemeMode.System && ThemeService.IsSystemDark());
-        var colors = Palettes.Resolve(s.Palette, isDark);
+        var colors = Palettes.ResolveEffective(s, isDark);
         Browser.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, colors.Paper.R, colors.Paper.G, colors.Paper.B);
     }
 
@@ -331,6 +331,34 @@ public partial class WebPanelWindow : Window
                 }
                 break;
 
+            case "updateContrast":
+                if (root.TryGetProperty("contrast", out var ctEl))
+                {
+                    controller.Data.Settings.ThemeContrast = Math.Clamp(ctEl.GetDouble(), AppSettings.MinThemeContrast, AppSettings.MaxThemeContrast);
+                    controller.ApplySettings();
+                    SyncBrowserBackgroundColor();
+                    PushState(null, false, null);
+                }
+                break;
+
+            case "saveCustomTheme":
+                HandleSaveCustomTheme(root);
+                break;
+
+            case "deleteCustomTheme":
+                if (root.TryGetProperty("id", out var delThemeIdEl) && delThemeIdEl.GetString() is string delThemeId)
+                {
+                    var s = controller.Data.Settings;
+                    s.CustomThemes.RemoveAll(t => string.Equals(t.Id, delThemeId, StringComparison.OrdinalIgnoreCase));
+                    if (string.Equals(s.ActiveCustomThemeId, delThemeId, StringComparison.OrdinalIgnoreCase))
+                        s.ActiveCustomThemeId = null;
+                    controller.ApplySettings();
+                    SyncBrowserBackgroundColor();
+                    PushState(null, false, null);
+                    PostToast(I18n.T(s, "已删除自定义主题", "Custom theme deleted"));
+                }
+                break;
+
             case "updateHotkey":
                 string mods = root.TryGetProperty("modifiers", out var mEl) ? mEl.GetString() ?? "" : "";
                 string hk = root.TryGetProperty("key", out var kEl) ? kEl.GetString() ?? "" : "";
@@ -548,6 +576,7 @@ public partial class WebPanelWindow : Window
                     {
                         Desktop.DesktopFolderAnchor.Right => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至屏幕右侧", "Folder icons docked to Right edge"),
                         Desktop.DesktopFolderAnchor.Top => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至顶部居中", "Folder icons docked centered at Top"),
+                        Desktop.DesktopFolderAnchor.Bottom => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至底部居中", "Folder icons docked centered at Bottom"),
                         Desktop.DesktopFolderAnchor.Left => I18n.T(controller.Data.Settings, "收纳文件夹已停靠至屏幕左侧独立列", "Folder icons docked to Left edge"),
                         _ => I18n.T(controller.Data.Settings, "已切换为自由摆放模式", "Switched to Free placement")
                     };
@@ -808,6 +837,12 @@ public partial class WebPanelWindow : Window
             s.DisplayMode = parsedDm;
         if (sEl.TryGetProperty("palette", out var pal) && Enum.TryParse<Palette>(pal.GetString(), out var parsedPal))
             s.Palette = parsedPal;
+        if (sEl.TryGetProperty("activeCustomThemeId", out var actThemeEl))
+            s.ActiveCustomThemeId = actThemeEl.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(actThemeEl.GetString())
+                ? actThemeEl.GetString()
+                : null;
+        if (sEl.TryGetProperty("themeContrast", out var tcEl) && tcEl.TryGetDouble(out double parsedTc))
+            s.ThemeContrast = Math.Clamp(parsedTc, AppSettings.MinThemeContrast, AppSettings.MaxThemeContrast);
         if (sEl.TryGetProperty("themeMode", out var tm) && Enum.TryParse<PinDock.ThemeMode>(tm.GetString(), out var parsedTm))
             s.ThemeMode = parsedTm;
         if (sEl.TryGetProperty("iconSize", out var sz) && Enum.TryParse<IconSize>(sz.GetString(), out var parsedSz))
@@ -820,6 +855,10 @@ public partial class WebPanelWindow : Window
             s.MonitorDeviceName = mdn.GetString();
         if (sEl.TryGetProperty("collapseAfterLaunch", out var cal))
             s.CollapseAfterLaunch = cal.GetBoolean();
+        if (sEl.TryGetProperty("autoHideRevealDelayMs", out var ahrd) && ahrd.TryGetInt32(out int parsedDelay))
+            s.AutoHideRevealDelayMs = Math.Clamp(parsedDelay, AppSettings.MinAutoHideRevealDelayMs, AppSettings.MaxAutoHideRevealDelayMs);
+        if (sEl.TryGetProperty("maximizedAutoHideMode", out var mahm) && Enum.TryParse<MaximizedAutoHideMode>(mahm.GetString(), out var parsedMahm))
+            s.MaximizedAutoHideMode = parsedMahm;
         if (sEl.TryGetProperty("enableAppRecentPreview", out var earp))
             s.EnableAppRecentPreview = earp.GetBoolean();
         if (sEl.TryGetProperty("topmost", out var top))
@@ -866,6 +905,52 @@ public partial class WebPanelWindow : Window
         controller.ApplySettings();
         SyncBrowserBackgroundColor();
         PushState(null, false, null);
+    }
+
+    private void HandleSaveCustomTheme(JsonElement root)
+    {
+        var s = controller.Data.Settings;
+        string name = root.TryGetProperty("name", out var nEl) ? (nEl.GetString() ?? "").Trim() : "";
+        if (name.Length == 0)
+        {
+            PostToast(I18n.T(s, "请输入主题名称", "Please enter a theme name"));
+            return;
+        }
+        if (!Palettes.TryNormalizeHex(root.TryGetProperty("lightPaper", out var lpEl) ? lpEl.GetString() : null, out string lightPaper) ||
+            !Palettes.TryNormalizeHex(root.TryGetProperty("lightAccent", out var laEl) ? laEl.GetString() : null, out string lightAccent) ||
+            !Palettes.TryNormalizeHex(root.TryGetProperty("darkPaper", out var dpEl) ? dpEl.GetString() : null, out string darkPaper) ||
+            !Palettes.TryNormalizeHex(root.TryGetProperty("darkAccent", out var daEl) ? daEl.GetString() : null, out string darkAccent))
+        {
+            PostToast(I18n.T(s, "颜色格式无效，请使用 #RRGGBB 十六进制色值", "Invalid hex color; please use #RRGGBB"));
+            return;
+        }
+
+        string? id = root.TryGetProperty("id", out var idEl) && idEl.ValueKind == JsonValueKind.String
+            ? idEl.GetString()?.Trim()
+            : null;
+        bool activate = !root.TryGetProperty("activate", out var actEl) || actEl.GetBoolean();
+
+        var existing = !string.IsNullOrWhiteSpace(id)
+            ? s.CustomThemes.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase))
+            : null;
+        if (existing is null)
+        {
+            existing = new CustomThemeDefinition { Id = "custom-" + Guid.NewGuid().ToString("N")[..8] };
+            s.CustomThemes.Add(existing);
+        }
+        existing.Name = name;
+        existing.LightPaper = lightPaper;
+        existing.LightAccent = lightAccent;
+        existing.DarkPaper = darkPaper;
+        existing.DarkAccent = darkAccent;
+
+        if (activate)
+            s.ActiveCustomThemeId = existing.Id;
+
+        controller.ApplySettings();
+        SyncBrowserBackgroundColor();
+        PushState(null, false, null);
+        PostToast(I18n.T(s, $"已保存并应用主题：{existing.Name}", $"Saved theme: {existing.Name}"));
     }
 
     private void HandleImport()
@@ -960,11 +1045,24 @@ public partial class WebPanelWindow : Window
             }
         }
 
+        var resolvedColors = Palettes.ResolveEffective(s, isDark);
         var payload = new Dictionary<string, object?>
         {
             ["type"] = "state",
             ["version"] = UpdateService.GetCurrentVersion(),
             ["isDark"] = isDark,
+            ["resolvedTheme"] = new
+            {
+                ink = Palettes.ToCssHex(resolvedColors.Ink),
+                muted = Palettes.ToCssHex(resolvedColors.Muted),
+                paper = Palettes.ToCssHex(resolvedColors.Paper),
+                line = Palettes.ToCssHex(resolvedColors.Line),
+                accent = Palettes.ToCssHex(resolvedColors.Accent),
+                soft = Palettes.ToCssHex(resolvedColors.Soft),
+                selected = Palettes.ToCssHex(resolvedColors.Selected),
+                inputBg = Palettes.ToCssHex(resolvedColors.InputBackground),
+                focusRing = Palettes.ToCssHex(resolvedColors.Accent)
+            },
             ["items"] = controller.Data.Items.Select(i => new
             {
                 id = i.Id.ToString(),
@@ -1013,10 +1111,23 @@ public partial class WebPanelWindow : Window
                 monitorPolicy = s.MonitorPolicy.ToString(),
                 iconSize = s.IconSize.ToString(),
                 opacity = s.Opacity,
+                themeContrast = s.ThemeContrast,
+                activeCustomThemeId = s.ActiveCustomThemeId,
+                customThemes = s.CustomThemes.Select(t => new
+                {
+                    id = t.Id,
+                    name = t.Name,
+                    lightPaper = t.LightPaper,
+                    lightAccent = t.LightAccent,
+                    darkPaper = t.DarkPaper,
+                    darkAccent = t.DarkAccent
+                }).ToList(),
                 topmost = s.Topmost,
                 avoidFullscreen = s.AvoidFullscreen,
                 lockPosition = s.LockPosition,
                 collapseAfterLaunch = s.CollapseAfterLaunch,
+                autoHideRevealDelayMs = s.AutoHideRevealDelayMs,
+                maximizedAutoHideMode = s.MaximizedAutoHideMode.ToString(),
                 enableAppRecentPreview = s.EnableAppRecentPreview,
                 monitorDeviceName = s.MonitorDeviceName,
                 explorerContextMenu = s.ExplorerContextMenu || ExplorerMenuService.IsRegistered(),

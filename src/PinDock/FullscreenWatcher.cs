@@ -6,6 +6,7 @@ namespace PinDock;
 
 public sealed class FullscreenWatcher : IDisposable
 {
+    private const int DwmwaExtendedFrameBounds = 9;
     private const int DwmwaCloaked = 14;
 
     private readonly Timer timer;
@@ -125,6 +126,92 @@ public sealed class FullscreenWatcher : IDisposable
                fg.Y + fg.Height >= mon.Y + mon.Height - tolerance;
     }
 
+    /// <summary>实时判断当前前台窗口在 Dock 所在显示器上是否处于最大化或无边框全屏工作态。</summary>
+    public static bool IsForegroundMaximizedOrFullscreen(ScreenRect? monitorBounds, ScreenRect? workArea)
+    {
+        IntPtr fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero)
+            return false;
+
+        bool visible = IsWindowVisible(fg);
+        bool minimized = IsIconic(fg);
+        bool zoomed = IsZoomed(fg);
+        bool cloaked = DwmGetWindowAttribute(fg, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0;
+        _ = GetWindowThreadProcessId(fg, out uint pid);
+        bool ownProcess = pid == (uint)Environment.ProcessId;
+        string className = GetWindowClassName(fg);
+
+        ScreenRect? fgRect = TryGetForegroundRect(fg);
+        return EvaluateMaximizedOrFullscreenState(
+            hasForeground: true,
+            isZoomed: zoomed,
+            fgRect,
+            className,
+            ownProcess,
+            visible,
+            minimized,
+            cloaked,
+            monitorBounds,
+            workArea);
+    }
+
+    public static bool EvaluateMaximizedOrFullscreenState(
+        bool hasForeground,
+        bool isZoomed,
+        ScreenRect? foregroundRect,
+        string? foregroundClassName,
+        bool isForegroundOwnProcess,
+        bool isForegroundVisible,
+        bool isForegroundMinimized,
+        bool isForegroundCloaked,
+        ScreenRect? monitorBounds,
+        ScreenRect? workArea)
+    {
+        if (monitorBounds is not ScreenRect mon || mon.Width <= 0 || mon.Height <= 0)
+            return false;
+
+        if (!hasForeground || !isForegroundVisible || isForegroundMinimized || isForegroundCloaked || isForegroundOwnProcess)
+            return false;
+
+        if (string.Equals(foregroundClassName, "Progman", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "WorkerW", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "Shell_TrayWnd", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "Shell_SecondaryTrayWnd", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (foregroundRect is not ScreenRect fg || fg.Width <= 0 || fg.Height <= 0)
+            return false;
+
+        double centerX = fg.X + fg.Width / 2;
+        double centerY = fg.Y + fg.Height / 2;
+        if (!mon.Contains(centerX, centerY))
+            return false;
+
+        if (isZoomed)
+            return true;
+
+        var target = workArea is ScreenRect wa && wa.Width > 0 && wa.Height > 0 ? wa : mon;
+        const double tolerance = 16;
+        return fg.X <= target.X + tolerance &&
+               fg.Y <= target.Y + tolerance &&
+               fg.X + fg.Width >= target.X + target.Width - tolerance &&
+               fg.Y + fg.Height >= target.Y + target.Height - tolerance;
+    }
+
+    private static ScreenRect? TryGetForegroundRect(IntPtr hwnd)
+    {
+        if (DwmGetWindowAttributeRect(hwnd, DwmwaExtendedFrameBounds, out var rect, Marshal.SizeOf<Rect>()) == 0 &&
+            rect.Right > rect.Left && rect.Bottom > rect.Top)
+        {
+            return new ScreenRect(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
+        }
+        if (GetWindowRect(hwnd, out rect) && rect.Right > rect.Left && rect.Bottom > rect.Top)
+        {
+            return new ScreenRect(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
+        }
+        return null;
+    }
+
     private static string GetWindowClassName(IntPtr hwnd)
     {
         var sb = new StringBuilder(128);
@@ -150,6 +237,10 @@ public sealed class FullscreenWatcher : IDisposable
     private static extern bool IsIconic(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsZoomed(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -161,4 +252,7 @@ public sealed class FullscreenWatcher : IDisposable
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out int attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
+    private static extern int DwmGetWindowAttributeRect(IntPtr hwnd, int attr, out Rect rect, int attrSize);
 }

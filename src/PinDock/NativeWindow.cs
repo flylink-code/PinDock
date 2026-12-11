@@ -33,6 +33,12 @@ public static class NativeWindow
         return handle != IntPtr.Zero && IsWindowVisible(handle);
     }
 
+    public static bool IsForeground(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        return handle != IntPtr.Zero && GetForegroundWindow() == handle;
+    }
+
     public static bool IsTopmost(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;

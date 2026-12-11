@@ -392,7 +392,7 @@ public static class Program
             ?? throw new InvalidOperationException("安装包未包含有效载荷 (PinDock.Payload.zip)。");
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Read))
         {
-            archive.ExtractToDirectory(installDir, overwriteFiles: true);
+            ExtractArchiveResilient(archive, installDir);
         }
 
         string mainExe = Path.Combine(installDir, "PinDock.exe");
@@ -447,6 +447,47 @@ public static class Program
                 WorkingDirectory = installDir,
                 UseShellExecute = true
             });
+        }
+    }
+
+    private static void ExtractArchiveResilient(ZipArchive archive, string installDir)
+    {
+        string fullRoot = Path.GetFullPath(installDir);
+        if (!fullRoot.EndsWith(Path.DirectorySeparatorChar))
+            fullRoot += Path.DirectorySeparatorChar;
+
+        foreach (string stale in Directory.GetFiles(installDir, "*.old", SearchOption.AllDirectories))
+        {
+            try { File.Delete(stale); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        foreach (var entry in archive.Entries)
+        {
+            string destPath = Path.GetFullPath(Path.Combine(installDir, entry.FullName));
+            if (!destPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (string.IsNullOrEmpty(entry.Name))
+            {
+                Directory.CreateDirectory(destPath);
+                continue;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
+            try
+            {
+                entry.ExtractToFile(destPath, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Explorer 可能正加载着 Win11 壳层扩展 DLL（PinDock.ShellExtension.dll）；
+                // Windows 允许重命名已加载 DLL，再原地写入新版本，避免覆盖升级失败。
+                string displaced = destPath + "." + Environment.TickCount64 + ".old";
+                File.Move(destPath, displaced, overwrite: true);
+                entry.ExtractToFile(destPath, overwrite: true);
+            }
         }
     }
 

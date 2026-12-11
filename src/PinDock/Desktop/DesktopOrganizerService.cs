@@ -328,6 +328,7 @@ public static class DesktopOrganizerService
 
         bool conflicts = (preferred == DesktopFolderAnchor.Right && dockEdge == DockEdge.Right) ||
                          (preferred == DesktopFolderAnchor.Top && dockEdge == DockEdge.Top) ||
+                         (preferred == DesktopFolderAnchor.Bottom && dockEdge == DockEdge.Bottom) ||
                          (preferred == DesktopFolderAnchor.Left && dockEdge == DockEdge.Left);
         if (!conflicts)
             return preferred;
@@ -340,6 +341,7 @@ public static class DesktopOrganizerService
     public static bool IsAnchorOccupiedByDock(DesktopFolderAnchor anchor, DockEdge dockEdge) =>
         (anchor == DesktopFolderAnchor.Right && dockEdge == DockEdge.Right) ||
         (anchor == DesktopFolderAnchor.Top && dockEdge == DockEdge.Top) ||
+        (anchor == DesktopFolderAnchor.Bottom && dockEdge == DockEdge.Bottom) ||
         (anchor == DesktopFolderAnchor.Left && dockEdge == DockEdge.Left);
 
     /// <summary>
@@ -434,6 +436,20 @@ public static class DesktopOrganizerService
                 double startX = safeWorkArea.X + Math.Round((safeWorkArea.Width - rowPixelW) / 2.0);
                 x = startX + col * cellW;
                 y = safeWorkArea.Y + marginY + row * cellH;
+                break;
+            }
+
+            case DesktopFolderAnchor.Bottom:
+            {
+                double usableW = Math.Max(cellW, safeWorkArea.Width - marginX * 2);
+                int colsPerRow = Math.Max(1, (int)Math.Floor((usableW + (cellW - iconW)) / cellW));
+                int row = idx / colsPerRow;
+                int col = idx % colsPerRow;
+                int itemsInRow = Math.Min(colsPerRow, count - row * colsPerRow);
+                double rowPixelW = itemsInRow * cellW - (cellW - iconW);
+                double startX = safeWorkArea.X + Math.Round((safeWorkArea.Width - rowPixelW) / 2.0);
+                x = startX + col * cellW;
+                y = safeWorkArea.Y + safeWorkArea.Height - marginY - iconH - row * cellH;
                 break;
             }
 
@@ -638,11 +654,12 @@ public static class DesktopOrganizerService
         var occupied = new List<ScreenRect>(unselectedOccupiedRects.Count + selectedBounds.Count);
         occupied.AddRange(unselectedOccupiedRects);
 
-        if (mode is DesktopSelectionAlignMode.DockRight or DesktopSelectionAlignMode.DockTop or DesktopSelectionAlignMode.DockLeft)
+        if (mode is DesktopSelectionAlignMode.DockRight or DesktopSelectionAlignMode.DockTop or DesktopSelectionAlignMode.DockBottom or DesktopSelectionAlignMode.DockLeft)
         {
             var anchor = mode switch
             {
                 DesktopSelectionAlignMode.DockTop => DesktopFolderAnchor.Top,
+                DesktopSelectionAlignMode.DockBottom => DesktopFolderAnchor.Bottom,
                 DesktopSelectionAlignMode.DockLeft => DesktopFolderAnchor.Left,
                 _ => DesktopFolderAnchor.Right
             };

@@ -5,8 +5,11 @@ namespace PinDock;
 public partial class EdgeHandleWindow : Window
 {
     private IntPtr lastObservedForeground;
+    private bool hoverActive;
 
     public event Action? Hovered;
+    public event Action? Clicked;
+    public event Action? DragHovered;
 
     public EdgeHandleWindow()
     {
@@ -51,7 +54,16 @@ public partial class EdgeHandleWindow : Window
         }
     }
 
+    public void SetHoverActive(bool active)
+    {
+        if (hoverActive == active) return;
+        hoverActive = active;
+        PillBorder.Opacity = active ? 1.0 : 0.64;
+    }
+
     private void Window_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) => Hovered?.Invoke();
 
-    private void Window_DragEnter(object sender, DragEventArgs e) => Hovered?.Invoke();
+    private void Window_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => Clicked?.Invoke();
+
+    private void Window_DragEnter(object sender, DragEventArgs e) => DragHovered?.Invoke();
 }
