@@ -814,16 +814,27 @@ public static class DesktopOrganizerService
         return result;
     }
 
+    private static ScreenRect ResolveDesktopWorkArea(ScreenRect bounds, IReadOnlyList<MonitorInfo> monitors, string? preferredDeviceName)
+    {
+        // 多屏重新枚举后 DISPLAY 编号可能指向另一块屏幕，优先保留仍在桌面内的绝对坐标。
+        var target = monitors.FirstOrDefault(m => m.Bounds.Contains(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2))
+                     ?? monitors.FirstOrDefault(m => string.Equals(m.DeviceName, preferredDeviceName, StringComparison.OrdinalIgnoreCase))
+                     ?? monitors.FirstOrDefault(m => m.IsPrimary)
+                     ?? monitors[0];
+        return target.WorkingArea;
+    }
+
+    public static (double X, double Y) ResolveFolderIconPosition(ScreenRect bounds, IReadOnlyList<MonitorInfo> monitors, string? preferredDeviceName)
+    {
+        var work = ResolveDesktopWorkArea(bounds, monitors, preferredDeviceName);
+        double x = Math.Clamp(bounds.X, work.X + 4, Math.Max(work.X + 4, work.X + work.Width - bounds.Width - 4));
+        double y = Math.Clamp(bounds.Y, work.Y + 4, Math.Max(work.Y + 4, work.Y + work.Height - bounds.Height - 4));
+        return (Math.Round(x), Math.Round(y));
+    }
+
     public static ScreenRect ClampBoxBounds(double x, double y, double width, double height, IReadOnlyList<MonitorInfo> monitors, string? preferredDeviceName)
     {
-        var targetMonitor = monitors.FirstOrDefault(m =>
-                                !string.IsNullOrWhiteSpace(preferredDeviceName) &&
-                                string.Equals(m.DeviceName, preferredDeviceName, StringComparison.OrdinalIgnoreCase))
-                            ?? monitors.FirstOrDefault(m => m.WorkingArea.Contains(x + width / 2, y + height / 2))
-                            ?? monitors.FirstOrDefault(m => m.IsPrimary)
-                            ?? monitors[0];
-
-        var work = targetMonitor.WorkingArea;
+        var work = ResolveDesktopWorkArea(new ScreenRect(x, y, width, height), monitors, preferredDeviceName);
         double clampedW = Math.Clamp(width, DesktopBoxConfig.MinWidth, Math.Max(DesktopBoxConfig.MinWidth, work.Width - 16));
         double clampedH = Math.Clamp(height, DesktopBoxConfig.MinHeight, Math.Max(DesktopBoxConfig.MinHeight, work.Height - 16));
         double clampedX = Math.Clamp(x, work.X + 8, Math.Max(work.X + 8, work.X + work.Width - clampedW - 8));

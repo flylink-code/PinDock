@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs) · page 1/1
 
-Source SHA-256: ec82157c2dde9a8fefb88dc22824756f5339272aa0f3a8e095e0b7660d5945d4
+Source SHA-256: db39e5685e7c94fb95e63fe44eee7a4f421959bf1c6692e4c28d5f03f7ce91a7
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -27,23 +27,23 @@ Source SHA-256: ec82157c2dde9a8fefb88dc22824756f5339272aa0f3a8e095e0b7660d5945d4
 | OnSourceInitialized | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [157](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L157) |
 | OnWindowClosed | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [167](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L167) |
 | ApplyPositionFromConfig | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [174](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L174) |
-| RefreshContent | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [196](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L196) |
-| LoadMiniIconsAsync | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [259](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L259) |
-| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [276](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L276) |
-| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [278](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L278) |
-| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [284](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L284) |
-| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [298](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L298) |
-| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [324](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L324) |
-| EndLeftInteraction | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [333](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L333) |
-| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [361](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L361) |
-| Window_DragOver | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [440](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L440) |
-| Window_Drop | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [449](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L449) |
-| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [479](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L479) |
-| T | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [489](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L489) |
-| IsDarkTheme | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [491](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L491) |
-| ApplyContrastPlateStyle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [497](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L497) |
-| BlendRgb | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [527](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L527) |
-| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [533](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L533) |
-| CreateFrozenGradient | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [540](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L540) |
-| CreateFrozenScale | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [547](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L547) |
-| CreateFrozenShadow | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [554](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L554) |
+| RefreshContent | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [187](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L187) |
+| LoadMiniIconsAsync | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [250](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L250) |
+| TileBorder_MouseEnter | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [267](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L267) |
+| TileBorder_MouseLeave | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [269](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L269) |
+| TileBorder_MouseLeftButtonDown | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [275](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L275) |
+| TileBorder_MouseMove | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [289](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L289) |
+| TileBorder_MouseLeftButtonUp | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [315](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L315) |
+| EndLeftInteraction | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [324](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L324) |
+| TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [352](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L352) |
+| Window_DragOver | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [431](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L431) |
+| Window_Drop | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [440](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L440) |
+| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [470](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L470) |
+| T | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [480](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L480) |
+| IsDarkTheme | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [482](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L482) |
+| ApplyContrastPlateStyle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [488](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L488) |
+| BlendRgb | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [518](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L518) |
+| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [524](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L524) |
+| CreateFrozenGradient | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [531](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L531) |
+| CreateFrozenScale | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [538](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L538) |
+| CreateFrozenShadow | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [545](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L545) |

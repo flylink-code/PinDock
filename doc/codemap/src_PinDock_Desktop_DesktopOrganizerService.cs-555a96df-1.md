@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopOrganizerService.cs) · page 1/1
 
-Source SHA-256: aa150202d0775bcae7503dfa522bef0aa38efed311f66c477edf47d29b669c84
+Source SHA-256: 49875b5a2b05495eba55766a559658f0612bc702a20c85c4770b137ef0894bbc
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -31,4 +31,6 @@ Source SHA-256: aa150202d0775bcae7503dfa522bef0aa38efed311f66c477edf47d29b669c84
 | OverlapsAny | method_declaration | PinDock.Desktop::DesktopOrganizerService | [621](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L621) |
 | ComputeSelectionArrangement | method_declaration | PinDock.Desktop::DesktopOrganizerService | [635](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L635) |
 | CreateCategoryBoxes | method_declaration | PinDock.Desktop::DesktopOrganizerService | [740](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L740) |
-| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [817](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L817) |
+| ResolveDesktopWorkArea | method_declaration | PinDock.Desktop::DesktopOrganizerService | [817](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L817) |
+| ResolveFolderIconPosition | method_declaration | PinDock.Desktop::DesktopOrganizerService | [827](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L827) |
+| ClampBoxBounds | method_declaration | PinDock.Desktop::DesktopOrganizerService | [835](../../src/PinDock/Desktop/DesktopOrganizerService.cs#L835) |

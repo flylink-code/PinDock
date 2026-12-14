@@ -1329,6 +1329,13 @@ public sealed class DesktopBoxManager : IDisposable
             RestoreNativeIconsIfHiddenByUs();
         }
 
+        // 旧版退出时可能已将多个停靠文件夹保存到同一个屏幕边角。
+        if (Workspace.FolderAnchor != DesktopFolderAnchor.Free && openFolderIconWindows.Count > 1 &&
+            openFolderIconWindows.Values.Select(w => w.GetPixelBounds()).DistinctBy(b => (b.X, b.Y)).Count() < openFolderIconWindows.Count)
+        {
+            ArrangeAllDesktopIcons(arrangeSystemIcons: false);
+        }
+
         SyncSystemIconWindows();
         SyncDetachedIconWindows();
         ResolveExistingOverlaps();

@@ -174,22 +174,13 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
     public void ApplyPositionFromConfig()
     {
         var monitors = MonitorQuery.All();
-        var primary = monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
         var dpi = VisualTreeHelper.GetDpi(this);
         double pixelW = Math.Round(Width * dpi.DpiScaleX);
         double pixelH = Math.Round(Height * dpi.DpiScaleY);
 
-        var targetMon = monitors.FirstOrDefault(m =>
-                            !string.IsNullOrWhiteSpace(Config.MonitorDeviceName) &&
-                            string.Equals(m.DeviceName, Config.MonitorDeviceName, StringComparison.OrdinalIgnoreCase))
-                        ?? monitors.FirstOrDefault(m => m.WorkingArea.Contains(Config.IconX + pixelW / 2, Config.IconY + pixelH / 2))
-                        ?? primary;
-
-        var work = targetMon.WorkingArea;
-        Config.IconX = Math.Round(Math.Clamp(Config.IconX, work.X + 4, Math.Max(work.X + 4, work.X + work.Width - pixelW - 4)));
-        Config.IconY = Math.Round(Math.Clamp(Config.IconY, work.Y + 4, Math.Max(work.Y + 4, work.Y + work.Height - pixelH - 4)));
-
-        NativeWindow.MoveTo(this, Config.IconX, Config.IconY);
+        var bounds = new ScreenRect(Config.IconX, Config.IconY, pixelW, pixelH);
+        var (x, y) = DesktopOrganizerService.ResolveFolderIconPosition(bounds, monitors, Config.MonitorDeviceName);
+        NativeWindow.MoveTo(this, x, y);
         DesktopHostService.ReattachOwnerAndBottom(this);
     }
 

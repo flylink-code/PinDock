@@ -12,6 +12,31 @@ if (args.Length == 3 && args[0] == "--launch-probe")
     return;
 }
 
+static void TestDesktopMonitorRestore()
+{
+    var leftWork = new ScreenRect(-1920, 0, 1920, 1032);
+    var mainWork = new ScreenRect(0, 0, 1920, 1032);
+    MonitorInfo[] renumberedScreens =
+    {
+        new MonitorInfo { DeviceName = "DISPLAY1", DisplayName = "Left", Bounds = leftWork, WorkingArea = leftWork, IsPrimary = false },
+        new MonitorInfo { DeviceName = "DISPLAY2", DisplayName = "Main", Bounds = mainWork, WorkingArea = mainWork, IsPrimary = true }
+    };
+    for (int slot = 0; slot < 7; slot++)
+    {
+        var saved = new ScreenRect(607 + slot * 102, 908, 94, 108);
+        var restored = DesktopOrganizerService.ResolveFolderIconPosition(saved, renumberedScreens, "DISPLAY1");
+        if (restored != (saved.X, saved.Y))
+            throw new Exception($"Folder slot {slot} moved to {restored} after display renumbering");
+    }
+    var leftBox = DesktopOrganizerService.ClampBoxBounds(-1800, 20, 340, 290, renumberedScreens, "DISPLAY2");
+    if (leftBox.X != -1800)
+        throw new Exception("Desktop box lost its negative screen coordinate");
+    var offscreenIcon = new ScreenRect(4200, 908, 94, 108);
+    if (DesktopOrganizerService.ResolveFolderIconPosition(offscreenIcon, renumberedScreens, "DISPLAY1") != (-98, 908) ||
+        DesktopOrganizerService.ResolveFolderIconPosition(offscreenIcon, renumberedScreens, "DISCONNECTED") != (1822, 908))
+        throw new Exception("Offscreen folder should use the saved monitor or the primary screen");
+}
+
 string directory = Path.Combine(Path.GetTempPath(), "PinDock-tests-" + Guid.NewGuid());
 try
 {
@@ -523,8 +548,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.19")
-        throw new Exception($"Expected version 0.1.19, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.20")
+        throw new Exception($"Expected version 0.1.20, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -928,6 +953,8 @@ try
         preferredDeviceName: "DISCONNECTED");
     if (clampedBox.X + clampedBox.Width > work.X + work.Width || clampedBox.Y + clampedBox.Height > work.Y + work.Height)
         throw new Exception("Desktop box bounds clamp failed");
+
+    TestDesktopMonitorRestore();
 
     var shellHandles = DesktopHostService.FindDesktopShellHandles();
     if (shellHandles.HostWindow == IntPtr.Zero || shellHandles.DefView == IntPtr.Zero)
