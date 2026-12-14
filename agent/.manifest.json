@@ -1,0 +1,32 @@
+{
+  "kitVersion": "2.1.0",
+  "mode": "project",
+  "projectName": "PinDock",
+  "createdAt": "2026-12-14",
+  "agentsMdMode": "marker",
+  "files": {
+    "agent/index.md": "2ee49f54aa06113200c487fc728c4997afe437c0e3fca5aa4470e786b678d7f8",
+    "agent/rules/00-global.md": "5b09e2cb71880a57d409ba0a1a84146ad8eaa942df8bf35708bd5c3f7955c13c",
+    "agent/rules/10-code.md": "c6c92b7e228dc2d9a2196fa9d22a01e76857bd77894c4d1ca488080920e6310f",
+    "agent/rules/15-audience.md": "8c7b18c6b11837ddbf6a582a9d9a0d8c468243c4a5187b1b830c01e3c9f0f1bb",
+    "agent/rules/20-git.md": "edef3f429c80706eb308e8359b649d62b3c4627ad2cd6c485c0241bf04246bec",
+    "agent/rules/30-docs.md": "e9857d11857126f1369dafc92655130763678825bc0f1f288c71392f8df88c33",
+    "agent/rules/40-debug.md": "775005f2f75dae2911c4f8e771e00e8d445da95d761940eaab94b49c578ab2db",
+    "agent/rules/50-research.md": "f06459f1c29ad8b1d86722035d08ca5b1320476ff35372b33fd8d35aeb318d2b",
+    "agent/rules/60-archive.md": "fe292de376f1cc678e044eb492c0e657c7e14c04b530b69791cf3212cbf9b0f8",
+    "agent/rules/70-isolation.md": "d99c60e98c0aea4abcd7c661099fb2b1004221cb5d1c28be0351bcbc840ed608",
+    "agent/playbooks/10-create.md": "24093f4f6e01714ef2ed2f954b2366ce16f4f1f950504b1fc0938361df28bf0d",
+    "agent/playbooks/20-implement.md": "0ee35d245e7d15ce515760cb6029495df294d63d2b37bfae075bbc102852b0d8",
+    "agent/playbooks/30-debug.md": "ef96784aa864ce4fe5a4676e601d2251df00a10bda8a0e2293c6c1acbe8e5e06",
+    "agent/playbooks/40-optimize.md": "42c1e74dbf733f50347b0327638c284571e0e96095aa6ee2ee051bbcf5b1c9f2",
+    "agent/playbooks/50-archive.md": "639aa746cc9d81174a9cf31c47b5402864bb9cafaf434c366e03cc8fa8f11091",
+    "agent/context/requirements.md": "c35d3147ea596e9d8aa7cbaf14f826f529f116144aa3082ba6a969ce08e01fef",
+    "agent/context/hardware.md": "61d5e934e416c43a1bc4e384b4b39ba5af16b8dfd62109b99919d28ddb87fdcd",
+    "agent/context/software.md": "507c85bc15b202827bc27ed53ab6d52898b937d7315b48dcc2f6bdf6d10268cd",
+    "agent/context/plan.md": "a6adbfe24313a094ece5c5bb11b9816c3c5b458f9ebe92aa0c880c81f2647889",
+    "agent/context/decisions.md": "5e15b7db069932321f9bc39214bc44f183637479d8397f1ccc39f0dc62765d12",
+    "agent/context/research/RESEARCH_INDEX.md": "af37d7244ed8adca066b6a4b4e4c1d457d7162b43a732aadb3a686e8332d7bb7",
+    "agent/context/archive/ARCHIVE_INDEX.md": "e9c6c56fcd977f3af6960cb8e6bd73c9f6175c68d3b0061bb0402b5cac764e0f",
+    "agent/context/archive/_TEMPLATE.md": "852b5d9e925b6218929f6de633b5ec51c3f04ac446386a62d4b9f527bdd0a8c1"
+  }
+}
