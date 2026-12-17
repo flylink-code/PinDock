@@ -985,8 +985,8 @@ input[type="range"] {
 
           <div class="row" id="row-desktop-detached" hidden>
             <span>
-              <strong id="lbl-desktop-detached">已拖出独立显示的桌面图标</strong>
-              <small id="lbl-desktop-detached-desc">这些图标已放弃整理管理，直接显示在桌面上，可随时重新纳入整理</small>
+              <strong id="lbl-desktop-detached">桌面独立显示的图标</strong>
+              <small id="lbl-desktop-detached-desc">未纳入分类整理或已拖出的图标直接显示在桌面上，可随时重新纳入整理</small>
             </span>
             <button class="chip-btn" id="btn-desktop-reattach-all">全部重新纳入整理</button>
           </div>
@@ -2784,12 +2784,17 @@ function renderDesktopSettingsUi() {
     if (detachedItems.length > 0) {
       const names = detachedItems.slice(0, 4).map(x => x.name).join('、');
       const suffix = detachedItems.length > 4 ? tr(` 等 ${detachedItems.length} 项`, ` and ${detachedItems.length - 4} more`) : '';
+      const autoCount = detachedItems.filter(x => x.autoUnmanaged).length;
       $('#lbl-desktop-detached').textContent = tr(
-        `已拖出独立显示的桌面图标（${detachedItems.length} 项）`,
-        `Detached Desktop Icons (${detachedItems.length})`);
-      $('#lbl-desktop-detached-desc').textContent = tr(
-        `已放弃整理管理：${names}${suffix}`,
-        `Excluded from organizer: ${names}${suffix}`);
+        `桌面独立显示的图标（${detachedItems.length} 项）`,
+        `Standalone Desktop Icons (${detachedItems.length})`);
+      $('#lbl-desktop-detached-desc').textContent = autoCount > 0
+        ? tr(
+            `未纳入分类整理或已拖出的图标：${names}${suffix}`,
+            `Outside organized folders: ${names}${suffix}`)
+        : tr(
+            `已放弃整理管理：${names}${suffix}`,
+            `Excluded from organizer: ${names}${suffix}`);
     }
   }
   const keptSet = new Set(d.keptSystemIcons || ['ThisPc', 'RecycleBin']);
@@ -2953,8 +2958,8 @@ function applyI18n() {
       'Turning off hides all desktop boxes immediately and automatically restores native desktop icons');
     $('#lbl-desktop-hide-native').textContent = tr('隐藏系统原生桌面图标', 'Hide Native Windows Desktop Icons');
     $('#lbl-desktop-hide-native-desc').textContent = tr(
-      '仅在桌面模式开启时生效；退出 PinDock 或关闭桌面模式时自动恢复原生图标',
-      'Active only while Desktop Mode is on; automatically restored when exiting PinDock or turning off Desktop Mode');
+      '仅在桌面模式开启时生效；未纳入分类的新文件会自动显示为桌面独立图标，退出或关闭时恢复原生图标',
+      'Active only while Desktop Mode is on; new files outside organized categories appear as standalone desktop icons, restored on exit or when turned off');
     $('#lbl-desktop-keep-sys').textContent = tr('隐藏原生图标时，保留系统图标在桌面不动', 'Keep System Icons on Desktop When Hiding Native Icons');
     $('#lbl-desktop-keep-sys-desc').textContent = tr(
       '自动读取原生位置原地保留所选系统图标（支持双击打开、拖动位置、拖文件进回收站与右键清空）',

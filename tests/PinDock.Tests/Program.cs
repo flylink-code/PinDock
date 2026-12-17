@@ -548,8 +548,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.20")
-        throw new Exception($"Expected version 0.1.20, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.21")
+        throw new Exception($"Expected version 0.1.21, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -1110,6 +1110,54 @@ try
         loadedOverride != DesktopCategoryKind.HardwareEda ||
         loadedFolderWs.Boxes.Any(b => b.DisplayStyle != DesktopBoxDisplayStyle.FolderIcon))
         throw new Exception("FolderIcon, FolderAnchor, DetachedDesktopItems & CategoryOverrides persistence/dedup failed");
+
+    // 未纳入可见分类盒子的桌面项目自动识别与独立图标持久化验证
+    var wechatShortcut = new DirectoryEntryItem("微信.lnk", Path.Combine(fakeUserDesktop, "微信.lnk"), IsDirectory: false, DateTime.UtcNow, DateTime.UtcNow);
+    var reportDoc = new DirectoryEntryItem("周报.docx", Path.Combine(fakeUserDesktop, "周报.docx"), IsDirectory: false, DateTime.UtcNow, DateTime.UtcNow);
+    var newFolder = new DirectoryEntryItem("临时资料", Path.Combine(fakeUserDesktop, "临时资料"), IsDirectory: true, DateTime.UtcNow, DateTime.UtcNow);
+    var unknownApp = new DirectoryEntryItem("未知独立软件.lnk", Path.Combine(fakeUserDesktop, "未知独立软件.lnk"), IsDirectory: false, DateTime.UtcNow, DateTime.UtcNow);
+    var unmanagedCandidates = new List<DirectoryEntryItem> { wechatShortcut, reportDoc, newFolder, unknownApp };
+    var communicationOnly = new HashSet<DesktopCategoryKind> { DesktopCategoryKind.Communication };
+    var unmanagedPaths = DesktopOrganizerService.FindUnmanagedDesktopPaths(
+        unmanagedCandidates, communicationOnly, smartAppCategorization: true);
+    if (unmanagedPaths.Contains(wechatShortcut.FullPath) ||
+        !unmanagedPaths.Contains(reportDoc.FullPath) ||
+        !unmanagedPaths.Contains(newFolder.FullPath) ||
+        !unmanagedPaths.Contains(unknownApp.FullPath))
+        throw new Exception("FindUnmanagedDesktopPaths did not separate covered and uncovered desktop items");
+    var overrideToCommunication = new Dictionary<string, DesktopCategoryKind>(StringComparer.OrdinalIgnoreCase)
+    {
+        [reportDoc.FullPath] = DesktopCategoryKind.Communication
+    };
+    if (DesktopOrganizerService.FindUnmanagedDesktopPaths(
+            unmanagedCandidates, communicationOnly, smartAppCategorization: true,
+            categoryOverrides: overrideToCommunication).Contains(reportDoc.FullPath))
+        throw new Exception("FindUnmanagedDesktopPaths ignored category overrides");
+    if (DesktopOrganizerService.FindUnmanagedDesktopPaths(
+            unmanagedCandidates, communicationOnly, smartAppCategorization: true,
+            excludedPaths: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { reportDoc.FullPath }).Contains(reportDoc.FullPath))
+        throw new Exception("FindUnmanagedDesktopPaths must skip explicitly excluded paths");
+
+    desktopStore.Save(new DesktopWorkspaceData
+    {
+        DetachedDesktopItems =
+        [
+            new DetachedDesktopItem { Path = fakeShortcut, Name = "工具", AutoUnmanaged = true },
+            new DetachedDesktopItem { Path = fakeShortcut.ToUpperInvariant(), Name = "工具", AutoUnmanaged = false }
+        ]
+    });
+    var loadedAutoDedup = desktopStore.Load();
+    if (loadedAutoDedup.DetachedDesktopItems.Count != 1 || loadedAutoDedup.DetachedDesktopItems[0].AutoUnmanaged)
+        throw new Exception("AutoUnmanaged duplicate normalization must keep the explicit detached item");
+    desktopStore.Save(new DesktopWorkspaceData
+    {
+        DetachedDesktopItems =
+        [
+            new DetachedDesktopItem { Path = fakeDoc, Name = "需求说明.pdf", AutoUnmanaged = true }
+        ]
+    });
+    if (!desktopStore.Load().DetachedDesktopItems.Single().AutoUnmanaged)
+        throw new Exception("AutoUnmanaged flag did not survive workspace round trip");
 
     // 拖回分类覆盖（CategoryOverrides）与桌面图标防重叠定位测试
     var overriddenPreview = DesktopOrganizerService.BuildPreview(

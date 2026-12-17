@@ -1160,7 +1160,8 @@ public partial class WebPanelWindow : Window
                 detachedItems = controller.DesktopBoxes.Workspace.DetachedDesktopItems.Select(i => new
                 {
                     path = i.Path,
-                    name = i.Name
+                    name = i.Name,
+                    autoUnmanaged = i.AutoUnmanaged
                 }).ToList(),
                 desktopContextMenu = ExplorerMenuService.IsDesktopBackgroundRegistered(),
                 win11ModernMenu = ExplorerMenuService.IsWin11ModernMenuRegistered(),

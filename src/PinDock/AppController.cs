@@ -269,7 +269,7 @@ public sealed class AppController : IDisposable
                 initialSmartCategorize: DesktopBoxes.Workspace.SmartAppCategorization,
                 initialHideNativeIcons: DesktopBoxes.Workspace.HideNativeDesktopIcons || !DesktopBoxes.Workspace.DesktopModeEnabled,
                 initialOrganizeAsFolderIcons: DesktopBoxes.Workspace.OrganizeAsFolderIcons,
-                excludedPaths: DesktopBoxes.GetDetachedPathSet());
+                excludedPaths: DesktopBoxes.GetExplicitDetachedPathSet());
 
             if (dialog.ShowDialog() != true)
                 return 0;

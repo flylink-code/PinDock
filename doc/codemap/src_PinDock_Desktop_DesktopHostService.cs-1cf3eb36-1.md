@@ -4,36 +4,41 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopHostService.cs) · page 1/1
 
-Source SHA-256: 9b62588cd311e28fd088b40cf627a63d11aed4a5f92db469b1c5799dfd35142a
+Source SHA-256: c6372ff97989e9d564b9f3aed0d242fce357f6e6a035d56db96f93d173fc2457
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
-| PinDock.Desktop | file_scoped_namespace_declaration |  | [5](../../src/PinDock/Desktop/DesktopHostService.cs#L5) |
-| DesktopHostService | class_declaration | PinDock.Desktop | [13](../../src/PinDock/Desktop/DesktopHostService.cs#L13) |
-| FindDesktopShellHandles | method_declaration | PinDock.Desktop::DesktopHostService | [35](../../src/PinDock/Desktop/DesktopHostService.cs#L35) |
-| AreNativeDesktopIconsVisible | method_declaration | PinDock.Desktop::DesktopHostService | [69](../../src/PinDock/Desktop/DesktopHostService.cs#L69) |
-| SetNativeDesktopIconsVisible | method_declaration | PinDock.Desktop::DesktopHostService | [80](../../src/PinDock/Desktop/DesktopHostService.cs#L80) |
-| AttachToDesktopLayer | method_declaration | PinDock.Desktop::DesktopHostService | [98](../../src/PinDock/Desktop/DesktopHostService.cs#L98) |
-| ReattachOwnerAndBottom | method_declaration | PinDock.Desktop::DesktopHostService | [131](../../src/PinDock/Desktop/DesktopHostService.cs#L131) |
-| ApplyDesktopStylesAndOwner | method_declaration | PinDock.Desktop::DesktopHostService | [139](../../src/PinDock/Desktop/DesktopHostService.cs#L139) |
-| SendToBottom | method_declaration | PinDock.Desktop::DesktopHostService | [153](../../src/PinDock/Desktop/DesktopHostService.cs#L153) |
-| IDisposable | property_declaration | PinDock.Desktop::DesktopHostService | [158](../../src/PinDock/Desktop/DesktopHostService.cs#L158) |
-| WindowPos | struct_declaration | PinDock.Desktop::DesktopHostService | [163](../../src/PinDock/Desktop/DesktopHostService.cs#L163) |
-| EnumWindowsProc | delegate_declaration | PinDock.Desktop::DesktopHostService | [175](../../src/PinDock/Desktop/DesktopHostService.cs#L175) |
-| FindWindow | method_declaration | PinDock.Desktop::DesktopHostService | [177](../../src/PinDock/Desktop/DesktopHostService.cs#L177) |
-| FindWindowEx | method_declaration | PinDock.Desktop::DesktopHostService | [180](../../src/PinDock/Desktop/DesktopHostService.cs#L180) |
-| EnumWindows | method_declaration | PinDock.Desktop::DesktopHostService | [183](../../src/PinDock/Desktop/DesktopHostService.cs#L183) |
-| IsWindowVisible | method_declaration | PinDock.Desktop::DesktopHostService | [187](../../src/PinDock/Desktop/DesktopHostService.cs#L187) |
-| SendMessage | method_declaration | PinDock.Desktop::DesktopHostService | [191](../../src/PinDock/Desktop/DesktopHostService.cs#L191) |
-| RegisterWindowMessage | method_declaration | PinDock.Desktop::DesktopHostService | [194](../../src/PinDock/Desktop/DesktopHostService.cs#L194) |
-| GetWindowLong | method_declaration | PinDock.Desktop::DesktopHostService | [197](../../src/PinDock/Desktop/DesktopHostService.cs#L197) |
-| SetWindowLong | method_declaration | PinDock.Desktop::DesktopHostService | [200](../../src/PinDock/Desktop/DesktopHostService.cs#L200) |
-| SetWindowLongPtr64 | method_declaration | PinDock.Desktop::DesktopHostService | [203](../../src/PinDock/Desktop/DesktopHostService.cs#L203) |
-| SetWindowLong32 | method_declaration | PinDock.Desktop::DesktopHostService | [206](../../src/PinDock/Desktop/DesktopHostService.cs#L206) |
-| SetWindowLongPtr | method_declaration | PinDock.Desktop::DesktopHostService | [209](../../src/PinDock/Desktop/DesktopHostService.cs#L209) |
-| SetWindowPos | method_declaration | PinDock.Desktop::DesktopHostService | [212](../../src/PinDock/Desktop/DesktopHostService.cs#L212) |
+| PinDock.Desktop | file_scoped_namespace_declaration |  | [6](../../src/PinDock/Desktop/DesktopHostService.cs#L6) |
+| DesktopHostService | class_declaration | PinDock.Desktop | [14](../../src/PinDock/Desktop/DesktopHostService.cs#L14) |
+| FindDesktopShellHandles | method_declaration | PinDock.Desktop::DesktopHostService | [36](../../src/PinDock/Desktop/DesktopHostService.cs#L36) |
+| AreNativeDesktopIconsVisible | method_declaration | PinDock.Desktop::DesktopHostService | [70](../../src/PinDock/Desktop/DesktopHostService.cs#L70) |
+| SetNativeDesktopIconsVisible | method_declaration | PinDock.Desktop::DesktopHostService | [81](../../src/PinDock/Desktop/DesktopHostService.cs#L81) |
+| AttachToDesktopLayer | method_declaration | PinDock.Desktop::DesktopHostService | [99](../../src/PinDock/Desktop/DesktopHostService.cs#L99) |
+| ReattachOwnerAndBottom | method_declaration | PinDock.Desktop::DesktopHostService | [132](../../src/PinDock/Desktop/DesktopHostService.cs#L132) |
+| ApplyDesktopStylesAndOwner | method_declaration | PinDock.Desktop::DesktopHostService | [140](../../src/PinDock/Desktop/DesktopHostService.cs#L140) |
+| SendToBottom | method_declaration | PinDock.Desktop::DesktopHostService | [154](../../src/PinDock/Desktop/DesktopHostService.cs#L154) |
+| TryGetDesktopCursorPoint | method_declaration | PinDock.Desktop::DesktopHostService | [163](../../src/PinDock/Desktop/DesktopHostService.cs#L163) |
+| NativePoint | struct_declaration | PinDock.Desktop::DesktopHostService | [186](../../src/PinDock/Desktop/DesktopHostService.cs#L186) |
+| IDisposable | property_declaration | PinDock.Desktop::DesktopHostService | [193](../../src/PinDock/Desktop/DesktopHostService.cs#L193) |
+| WindowPos | struct_declaration | PinDock.Desktop::DesktopHostService | [198](../../src/PinDock/Desktop/DesktopHostService.cs#L198) |
+| EnumWindowsProc | delegate_declaration | PinDock.Desktop::DesktopHostService | [210](../../src/PinDock/Desktop/DesktopHostService.cs#L210) |
+| FindWindow | method_declaration | PinDock.Desktop::DesktopHostService | [212](../../src/PinDock/Desktop/DesktopHostService.cs#L212) |
+| FindWindowEx | method_declaration | PinDock.Desktop::DesktopHostService | [215](../../src/PinDock/Desktop/DesktopHostService.cs#L215) |
+| EnumWindows | method_declaration | PinDock.Desktop::DesktopHostService | [218](../../src/PinDock/Desktop/DesktopHostService.cs#L218) |
+| IsWindowVisible | method_declaration | PinDock.Desktop::DesktopHostService | [222](../../src/PinDock/Desktop/DesktopHostService.cs#L222) |
+| SendMessage | method_declaration | PinDock.Desktop::DesktopHostService | [226](../../src/PinDock/Desktop/DesktopHostService.cs#L226) |
+| RegisterWindowMessage | method_declaration | PinDock.Desktop::DesktopHostService | [229](../../src/PinDock/Desktop/DesktopHostService.cs#L229) |
+| GetWindowLong | method_declaration | PinDock.Desktop::DesktopHostService | [232](../../src/PinDock/Desktop/DesktopHostService.cs#L232) |
+| SetWindowLong | method_declaration | PinDock.Desktop::DesktopHostService | [235](../../src/PinDock/Desktop/DesktopHostService.cs#L235) |
+| SetWindowLongPtr64 | method_declaration | PinDock.Desktop::DesktopHostService | [238](../../src/PinDock/Desktop/DesktopHostService.cs#L238) |
+| SetWindowLong32 | method_declaration | PinDock.Desktop::DesktopHostService | [241](../../src/PinDock/Desktop/DesktopHostService.cs#L241) |
+| SetWindowLongPtr | method_declaration | PinDock.Desktop::DesktopHostService | [244](../../src/PinDock/Desktop/DesktopHostService.cs#L244) |
+| SetWindowPos | method_declaration | PinDock.Desktop::DesktopHostService | [247](../../src/PinDock/Desktop/DesktopHostService.cs#L247) |
+| GetCursorPos | method_declaration | PinDock.Desktop::DesktopHostService | [251](../../src/PinDock/Desktop/DesktopHostService.cs#L251) |
+| WindowFromPoint | method_declaration | PinDock.Desktop::DesktopHostService | [255](../../src/PinDock/Desktop/DesktopHostService.cs#L255) |
+| GetClassName | method_declaration | PinDock.Desktop::DesktopHostService | [258](../../src/PinDock/Desktop/DesktopHostService.cs#L258) |
 
 Parser recovery: 3 diagnostic(s). Inspect source; extraction may be incomplete.
-- line 158: ERROR
-- line 158: ERROR
-- line 160: ERROR
+- line 193: ERROR
+- line 193: ERROR
+- line 195: ERROR

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -155,6 +156,40 @@ public static class DesktopHostService
         SetWindowPos(hwnd, HwndBottom, 0, 0, 0, 0, SwpNomove | SwpNosize | SwpNoactivate);
     }
 
+    /// <summary>
+    /// 读取当前光标位置；仅当光标位于真正桌面背景或桌面图标宿主上时返回 true，
+    /// 用于把新复制/拖入桌面的文件放到用户落点附近。
+    /// </summary>
+    public static bool TryGetDesktopCursorPoint(out (int X, int Y) point)
+    {
+        point = default;
+        if (!GetCursorPos(out var nativePoint))
+            return false;
+
+        IntPtr hit = WindowFromPoint(nativePoint);
+        if (hit == IntPtr.Zero)
+            return false;
+
+        var sb = new StringBuilder(64);
+        int len = GetClassName(hit, sb, sb.Capacity);
+        if (len <= 0)
+            return false;
+
+        string cls = sb.ToString(0, len);
+        if (cls is not ("Progman" or "WorkerW" or "SHELLDLL_DefView" or "SysListView32"))
+            return false;
+
+        point = (nativePoint.X, nativePoint.Y);
+        return true;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
     private sealed class HookSubscription(HwndSource? source, HwndSourceHook hook) : IDisposable
     {
         public void Dispose() => source?.RemoveHook(hook);
@@ -212,4 +247,14 @@ public static class DesktopHostService
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetCursorPos(out NativePoint lpPoint);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(NativePoint point);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 }

@@ -76,6 +76,10 @@ public sealed class DetachedDesktopItem
     public string Name { get; set; } = "";
     public double X { get; set; } = 120;
     public double Y { get; set; } = 120;
+
+    // 由桌面监听自动补出的未整理图标（例如新复制到桌面、尚未进入任何可见分类盒子的文件）。
+    // 用户明确拖出/放弃整理的图标保持 false，两者共用同一套独立桌面图标窗口与拖拽收纳流程。
+    public bool AutoUnmanaged { get; set; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]

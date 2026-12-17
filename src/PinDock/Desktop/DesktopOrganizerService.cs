@@ -276,6 +276,31 @@ public static class DesktopOrganizerService
         return list;
     }
 
+    /// <summary>
+    /// 找出当前不属于任何可见分类盒子管理的桌面项目路径。
+    /// 隐藏原生桌面图标时，这些项目（新复制/拖入的桌面文件、未生成分类盒子的文档/图片等）需要以桌面独立图标显示，避免不可见。
+    /// </summary>
+    public static HashSet<string> FindUnmanagedDesktopPaths(
+        IReadOnlyList<DirectoryEntryItem> entries,
+        IReadOnlySet<DesktopCategoryKind> managedCategories,
+        bool smartAppCategorization = true,
+        IReadOnlySet<string>? excludedPaths = null,
+        IReadOnlyDictionary<string, DesktopCategoryKind>? categoryOverrides = null)
+    {
+        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (excludedPaths is not null && excludedPaths.Contains(entry.FullPath))
+                continue;
+            var effective = categoryOverrides is not null && categoryOverrides.TryGetValue(entry.FullPath, out var overridden)
+                ? overridden
+                : Classify(entry, smartAppCategorization);
+            if (!managedCategories.Contains(effective))
+                result.Add(entry.FullPath);
+        }
+        return result;
+    }
+
     public static string GetCategoryTitle(DesktopCategoryKind category, bool isEnglish, bool smartAppCategorization = true) => category switch
     {
         DesktopCategoryKind.DevTools => isEnglish ? "Development" : "开发与编程",

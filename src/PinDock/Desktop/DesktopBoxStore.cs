@@ -91,18 +91,27 @@ public sealed class DesktopBoxStore
         }
 
         data.DetachedDesktopItems ??= [];
-        var seenDetached = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var detachedIndexByPath = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var cleanedDetached = new List<DetachedDesktopItem>(data.DetachedDesktopItems.Count);
         foreach (var det in data.DetachedDesktopItems)
         {
             if (det is null || string.IsNullOrWhiteSpace(det.Path)) continue;
             det.Path = det.Path.Trim();
-            if (!seenDetached.Add(det.Path)) continue;
             det.Name = string.IsNullOrWhiteSpace(det.Name)
                 ? BookmarkEditor.SuggestDisplayName(det.Path)
                 : det.Name.Trim();
             det.X = double.IsFinite(det.X) ? det.X : 120;
             det.Y = double.IsFinite(det.Y) ? det.Y : 120;
+
+            if (detachedIndexByPath.TryGetValue(det.Path, out int existingIndex))
+            {
+                // 同一路径同时存在自动补出与用户手动拖出的记录时，保留用户明确拖出的语义。
+                if (cleanedDetached[existingIndex].AutoUnmanaged && !det.AutoUnmanaged)
+                    cleanedDetached[existingIndex] = det;
+                continue;
+            }
+
+            detachedIndexByPath[det.Path] = cleanedDetached.Count;
             cleanedDetached.Add(det);
         }
         data.DetachedDesktopItems = cleanedDetached;

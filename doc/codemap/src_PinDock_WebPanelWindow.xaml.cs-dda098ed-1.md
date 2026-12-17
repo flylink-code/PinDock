@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/WebPanelWindow.xaml.cs) · page 1/1
 
-Source SHA-256: add3b6fb07fdce42b05778fc778f35bf2f77398b5a9b4527f26713a65eeede36
+Source SHA-256: fef268707f41e4f8e155f08721a80db7bad648b14545c9029d09a741fcbd08e2
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -36,10 +36,10 @@ Source SHA-256: add3b6fb07fdce42b05778fc778f35bf2f77398b5a9b4527f26713a65eeede36
 | LoadIconsAsync | method_declaration | PinDock::WebPanelWindow | [987](../../src/PinDock/WebPanelWindow.xaml.cs#L987) |
 | TryFindBookmark | method_declaration | PinDock::WebPanelWindow | [1001](../../src/PinDock/WebPanelWindow.xaml.cs#L1001) |
 | PushState | method_declaration | PinDock::WebPanelWindow | [1016](../../src/PinDock/WebPanelWindow.xaml.cs#L1016) |
-| PostToast | method_declaration | PinDock::WebPanelWindow | [1220](../../src/PinDock/WebPanelWindow.xaml.cs#L1220) |
-| PostJson | method_declaration | PinDock::WebPanelWindow | [1222](../../src/PinDock/WebPanelWindow.xaml.cs#L1222) |
-| BeginNativeDrag | method_declaration | PinDock::WebPanelWindow | [1228](../../src/PinDock/WebPanelWindow.xaml.cs#L1228) |
-| Window_Drop | method_declaration | PinDock::WebPanelWindow | [1235](../../src/PinDock/WebPanelWindow.xaml.cs#L1235) |
-| OnClosing | method_declaration | PinDock::WebPanelWindow | [1245](../../src/PinDock/WebPanelWindow.xaml.cs#L1245) |
-| ReleaseCapture | method_declaration | PinDock::WebPanelWindow | [1257](../../src/PinDock/WebPanelWindow.xaml.cs#L1257) |
-| SendMessage | method_declaration | PinDock::WebPanelWindow | [1260](../../src/PinDock/WebPanelWindow.xaml.cs#L1260) |
+| PostToast | method_declaration | PinDock::WebPanelWindow | [1221](../../src/PinDock/WebPanelWindow.xaml.cs#L1221) |
+| PostJson | method_declaration | PinDock::WebPanelWindow | [1223](../../src/PinDock/WebPanelWindow.xaml.cs#L1223) |
+| BeginNativeDrag | method_declaration | PinDock::WebPanelWindow | [1229](../../src/PinDock/WebPanelWindow.xaml.cs#L1229) |
+| Window_Drop | method_declaration | PinDock::WebPanelWindow | [1236](../../src/PinDock/WebPanelWindow.xaml.cs#L1236) |
+| OnClosing | method_declaration | PinDock::WebPanelWindow | [1246](../../src/PinDock/WebPanelWindow.xaml.cs#L1246) |
+| ReleaseCapture | method_declaration | PinDock::WebPanelWindow | [1258](../../src/PinDock/WebPanelWindow.xaml.cs#L1258) |
+| SendMessage | method_declaration | PinDock::WebPanelWindow | [1261](../../src/PinDock/WebPanelWindow.xaml.cs#L1261) |

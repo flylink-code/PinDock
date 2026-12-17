@@ -65,8 +65,14 @@ public sealed class DesktopBoxManager : IDisposable
             if (disposed) return;
             foreach (string dir in DesktopOrganizerService.GetSystemDesktopDirectories())
                 DirectoryBrowserService.InvalidateCache(dir);
+            bool autoChanged = ReconcileAutoUnmanagedDesktopItems();
             RefreshCategoryBoxes();
             SyncDetachedIconWindows();
+            if (autoChanged)
+            {
+                Save();
+                NotifyStateChanged();
+            }
         };
     }
 
@@ -75,6 +81,10 @@ public sealed class DesktopBoxManager : IDisposable
         if (Workspace.NativeIconsHiddenByPinDock && (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons))
         {
             RestoreNativeIconsIfHiddenByUs();
+        }
+        if (!Workspace.DesktopModeEnabled)
+        {
+            Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
         }
 
         if (Workspace.DesktopModeEnabled)
@@ -89,6 +99,20 @@ public sealed class DesktopBoxManager : IDisposable
         foreach (var item in Workspace.DetachedDesktopItems)
         {
             if (!string.IsNullOrWhiteSpace(item.Path))
+                set.Add(item.Path);
+        }
+        return set;
+    }
+
+    /// <summary>
+    /// 仅包含用户明确拖出「放弃整理」的图标路径；自动补出的未整理桌面图标会继续参与一键整理预览与重新纳入流程。
+    /// </summary>
+    public HashSet<string> GetExplicitDetachedPathSet()
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Workspace.DetachedDesktopItems)
+        {
+            if (!item.AutoUnmanaged && !string.IsNullOrWhiteSpace(item.Path))
                 set.Add(item.Path);
         }
         return set;
@@ -169,6 +193,7 @@ public sealed class DesktopBoxManager : IDisposable
             folderFlyout?.Hide();
             CloseAllBoxWindows();
             CloseAllSystemIconWindows();
+            Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
             CloseAllDetachedIconWindows();
             StopDesktopWatchers();
             RestoreNativeIconsIfHiddenByUs();
@@ -193,16 +218,22 @@ public sealed class DesktopBoxManager : IDisposable
             else
             {
                 RestoreNativeIconsIfHiddenByUs();
+                Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
             }
             SyncSystemIconWindows();
+            if (Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons)
+                ReconcileAutoUnmanagedDesktopItems();
             SyncDetachedIconWindows();
+            SyncDesktopWatchers();
             marqueeSelector.SetEnabled(Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons);
         }
         else
         {
             marqueeSelector.SetEnabled(false);
+            Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
             CloseAllSystemIconWindows();
             CloseAllDetachedIconWindows();
+            SyncDesktopWatchers();
             RestoreNativeIconsIfHiddenByUs();
         }
 
@@ -336,6 +367,7 @@ public sealed class DesktopBoxManager : IDisposable
         }
         else
         {
+            existing.AutoUnmanaged = false;
             existing.X = resolvedX;
             existing.Y = resolvedY;
         }
@@ -356,6 +388,15 @@ public sealed class DesktopBoxManager : IDisposable
 
         if (openDetachedIconWindows.Remove(normalized, out var win))
             win.Close();
+
+        var createdBoxes = EnsureCategoryBoxesForPaths([normalized]);
+        ReconcileAutoUnmanagedDesktopItems();
+        SyncDetachedIconWindows();
+        if (createdBoxes.Count > 0 && Workspace.OrganizeAsFolderIcons && Workspace.FolderAnchor != DesktopFolderAnchor.Free)
+        {
+            ArrangeAllDesktopIcons(DesktopIconSortMode.Default, arrangeSystemIcons: false);
+            return;
+        }
 
         RefreshCategoryBoxes();
         Save();
@@ -403,6 +444,8 @@ public sealed class DesktopBoxManager : IDisposable
 
         if (!changed) return;
 
+        ReconcileAutoUnmanagedDesktopItems();
+        SyncDetachedIconWindows();
         RefreshCategoryBoxes();
         Save();
         NotifyStateChanged();
@@ -571,8 +614,17 @@ public sealed class DesktopBoxManager : IDisposable
     public void ReattachAllDetachedItems()
     {
         if (Workspace.DetachedDesktopItems.Count == 0) return;
+        var paths = Workspace.DetachedDesktopItems.Select(i => i.Path).ToList();
         Workspace.DetachedDesktopItems.Clear();
         CloseAllDetachedIconWindows();
+        var createdBoxes = EnsureCategoryBoxesForPaths(paths);
+        ReconcileAutoUnmanagedDesktopItems();
+        if (createdBoxes.Count > 0 && Workspace.OrganizeAsFolderIcons && Workspace.FolderAnchor != DesktopFolderAnchor.Free)
+        {
+            ArrangeAllDesktopIcons(DesktopIconSortMode.Default, arrangeSystemIcons: false);
+            return;
+        }
+
         RefreshCategoryBoxes();
         Save();
         NotifyStateChanged();
@@ -1027,7 +1079,7 @@ public sealed class DesktopBoxManager : IDisposable
             entries,
             controller.Data.Settings.IsEnglish,
             Workspace.SmartAppCategorization,
-            GetDetachedPathSet(),
+            GetExplicitDetachedPathSet(),
             Workspace.CategoryOverrides);
     }
 
@@ -1171,6 +1223,11 @@ public sealed class DesktopBoxManager : IDisposable
         {
             if (visible) EnsureBoxWindowShown(box);
             else CloseBoxWindow(id);
+            if (Workspace.HideNativeDesktopIcons)
+            {
+                ReconcileAutoUnmanagedDesktopItems();
+                SyncDetachedIconWindows();
+            }
             SyncDesktopWatchers();
         }
 
@@ -1183,6 +1240,11 @@ public sealed class DesktopBoxManager : IDisposable
         folderFlyout?.Hide();
         CloseBoxWindow(id);
         Workspace.Boxes.RemoveAll(b => b.Id == id);
+        if (Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons)
+        {
+            ReconcileAutoUnmanagedDesktopItems();
+            SyncDetachedIconWindows();
+        }
         SyncDesktopWatchers();
         Save();
         NotifyStateChanged();
@@ -1202,6 +1264,7 @@ public sealed class DesktopBoxManager : IDisposable
         Workspace.HideNativeDesktopIcons = false;
         marqueeSelector.SetEnabled(false);
         CloseAllSystemIconWindows();
+        Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
         CloseAllDetachedIconWindows();
         RestoreNativeIconsIfHiddenByUs();
         SyncDesktopWatchers();
@@ -1275,7 +1338,10 @@ public sealed class DesktopBoxManager : IDisposable
                 Workspace.NativeIconsHiddenByPinDock = true;
         }
         SyncSystemIconWindows();
+        bool autoChanged = ReconcileAutoUnmanagedDesktopItems();
         SyncDetachedIconWindows();
+        if (autoChanged)
+            Save();
     }
 
     public void Save()
@@ -1327,6 +1393,7 @@ public sealed class DesktopBoxManager : IDisposable
         else
         {
             RestoreNativeIconsIfHiddenByUs();
+            Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
         }
 
         // 旧版退出时可能已将多个停靠文件夹保存到同一个屏幕边角。
@@ -1337,10 +1404,13 @@ public sealed class DesktopBoxManager : IDisposable
         }
 
         SyncSystemIconWindows();
+        bool autoChanged = ReconcileAutoUnmanagedDesktopItems();
         SyncDetachedIconWindows();
         ResolveExistingOverlaps();
         SyncDesktopWatchers();
         marqueeSelector.SetEnabled(Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons);
+        if (autoChanged)
+            Save();
     }
 
     /// <summary>
@@ -1517,6 +1587,194 @@ public sealed class DesktopBoxManager : IDisposable
         }
     }
 
+    /// <summary>
+    /// 将不属于任何可见分类盒子的桌面项目同步为独立桌面图标（复用脱管图标窗口，AutoUnmanaged=true）。
+    /// 新复制/拖入桌面的文件、隐藏分类盒子后露出的项目以及没有对应分类盒子的文档/图片/文件夹都会落到这里，
+    /// 避免隐藏原生桌面图标时不可见；当分类盒子重新可见或被一键整理接管后自动收回独立图标。
+    /// </summary>
+    private bool ReconcileAutoUnmanagedDesktopItems()
+    {
+        if (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons)
+            return false;
+
+        var explicitPaths = GetExplicitDetachedPathSet();
+        var managedCategories = Workspace.Boxes
+            .Where(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory)
+            .Select(b => b.Category)
+            .ToHashSet();
+
+        var entries = DesktopOrganizerService.ScanDesktopEntries();
+        var desiredPaths = DesktopOrganizerService.FindUnmanagedDesktopPaths(
+            entries,
+            managedCategories,
+            Workspace.SmartAppCategorization,
+            explicitPaths,
+            Workspace.CategoryOverrides);
+
+        bool changed = false;
+        for (int i = Workspace.DetachedDesktopItems.Count - 1; i >= 0; i--)
+        {
+            var item = Workspace.DetachedDesktopItems[i];
+            if (!item.AutoUnmanaged) continue;
+            if (desiredPaths.Contains(item.Path)) continue;
+
+            Workspace.DetachedDesktopItems.RemoveAt(i);
+            if (openDetachedIconWindows.Remove(item.Path, out var staleWindow))
+                staleWindow.Close();
+            changed = true;
+        }
+
+        var existingAutoPaths = new HashSet<string>(
+            Workspace.DetachedDesktopItems
+                .Where(i => i.AutoUnmanaged)
+                .Select(i => i.Path),
+            StringComparer.OrdinalIgnoreCase);
+
+        var newEntries = entries
+            .Where(e => desiredPaths.Contains(e.FullPath) && !existingAutoPaths.Contains(e.FullPath))
+            .ToList();
+        if (newEntries.Count == 0)
+            return changed;
+
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        double pixelW = Math.Round(84 * dpiX);
+        double pixelH = Math.Round(94 * dpiY);
+
+        var occupied = new List<ScreenRect>();
+        foreach (var icon in AllSelectableIcons())
+        {
+            var rect = icon.GetPixelBounds();
+            if (rect.Width > 0 && rect.Height > 0)
+                occupied.Add(rect);
+        }
+
+        var monitors = MonitorQuery.All();
+        var primary = monitors.FirstOrDefault(m => m.IsPrimary) ?? monitors[0];
+        var primarySafeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
+            primary.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+        bool anchorAtCursor = DesktopHostService.TryGetDesktopCursorPoint(out var cursor);
+
+        foreach (var entry in newEntries)
+        {
+            double desiredX = anchorAtCursor ? cursor.X - pixelW / 2 : primarySafeWork.X + Math.Round(14 * dpiX);
+            double desiredY = anchorAtCursor ? cursor.Y - pixelH / 2 : primarySafeWork.Y + Math.Round(14 * dpiY);
+            var targetMonitor = monitors.FirstOrDefault(m => m.WorkingArea.Contains(desiredX + pixelW / 2, desiredY + pixelH / 2))
+                                ?? primary;
+            var targetSafeWork = ReferenceEquals(targetMonitor, primary)
+                ? primarySafeWork
+                : DesktopOrganizerService.GetSafeDesktopWorkArea(
+                    targetMonitor.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+
+            var (resolvedX, resolvedY) = DesktopOrganizerService.ResolveNonOverlappingPosition(
+                desiredX, desiredY, pixelW, pixelH, targetSafeWork, occupied, dpiX, dpiY);
+            occupied.Add(new ScreenRect(resolvedX, resolvedY, pixelW, pixelH));
+
+            Workspace.DetachedDesktopItems.Add(new DetachedDesktopItem
+            {
+                Path = entry.FullPath,
+                Name = GetDesktopEntryDisplayName(entry),
+                X = resolvedX,
+                Y = resolvedY,
+                AutoUnmanaged = true
+            });
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static string GetDesktopEntryDisplayName(DirectoryEntryItem entry)
+    {
+        if (!entry.IsDirectory &&
+            (entry.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) ||
+             entry.Name.EndsWith(".url", StringComparison.OrdinalIgnoreCase)))
+        {
+            string baseName = Path.GetFileNameWithoutExtension(entry.Name);
+            if (baseName.Length > 0)
+                return baseName;
+        }
+        return entry.Name;
+    }
+
+    /// <summary>
+    /// 重新纳入整理时为仍缺少可见分类盒子的分类补建盒子，避免用户点击「重新纳入整理」后项目因分类没有盒子而消失。
+    /// </summary>
+    private List<DesktopBoxConfig> EnsureCategoryBoxesForPaths(IEnumerable<string> paths)
+    {
+        var pathSet = new HashSet<string>(
+            paths.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()),
+            StringComparer.OrdinalIgnoreCase);
+        var created = new List<DesktopBoxConfig>();
+        if (pathSet.Count == 0)
+            return created;
+
+        var desktopEntries = DesktopOrganizerService.ScanDesktopEntries();
+        var matchingEntries = desktopEntries
+            .Where(e => pathSet.Contains(e.FullPath))
+            .ToList();
+        if (matchingEntries.Count == 0)
+            return created;
+
+        var visibleCategories = Workspace.Boxes
+            .Where(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory)
+            .Select(b => b.Category)
+            .ToHashSet();
+
+        DesktopCategoryKind EffectiveCategory(DirectoryEntryItem entry) =>
+            Workspace.CategoryOverrides.TryGetValue(entry.FullPath, out var overridden)
+                ? overridden
+                : DesktopOrganizerService.Classify(entry, Workspace.SmartAppCategorization);
+
+        var buckets = new List<DesktopCategoryBucket>();
+        foreach (var group in matchingEntries
+                     .GroupBy(EffectiveCategory)
+                     .Where(g => !visibleCategories.Contains(g.Key)))
+        {
+            var title = DesktopOrganizerService.GetCategoryTitle(
+                group.Key, controller.Data.Settings.IsEnglish, Workspace.SmartAppCategorization);
+            buckets.Add(new DesktopCategoryBucket(group.Key, title, group.ToList()));
+        }
+        if (buckets.Count == 0)
+            return created;
+
+        var monitor = MonitorQuery.Resolve(controller.Data.Settings);
+        var (dpiX, dpiY) = GetActiveDpiScale();
+        var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
+            monitor.WorkingArea, controller.Data.Settings, dpiX, dpiY);
+        bool reserveSystemColumn = Workspace.DesktopModeEnabled &&
+                                   Workspace.HideNativeDesktopIcons &&
+                                   Workspace.KeepSystemIconsOnDesktop &&
+                                   Workspace.KeptSystemIcons.Count > 0;
+        var style = Workspace.OrganizeAsFolderIcons
+            ? DesktopBoxDisplayStyle.FolderIcon
+            : DesktopBoxDisplayStyle.ExpandedBox;
+        var preview = new DesktopOrganizePreview(buckets, buckets.Sum(b => b.Items.Count));
+        created = DesktopOrganizerService.CreateCategoryBoxes(
+            preview,
+            safeWork,
+            monitor.DeviceName,
+            reserveSystemColumn,
+            style,
+            EffectiveFolderAnchor,
+            dpiX,
+            dpiY);
+
+        foreach (var box in created)
+        {
+            if (box.DisplayStyle == DesktopBoxDisplayStyle.ExpandedBox)
+            {
+                var (cascadeX, cascadeY, _) = NextCascadePosition();
+                box.X = cascadeX;
+                box.Y = cascadeY;
+            }
+            Workspace.Boxes.Add(box);
+            if (Workspace.DesktopModeEnabled && box.Visible)
+                EnsureBoxWindowShown(box);
+        }
+
+        return created;
+    }
+
     private void SyncDetachedIconWindows()
     {
         bool shouldShow = Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons;
@@ -1651,7 +1909,8 @@ public sealed class DesktopBoxManager : IDisposable
     private void SyncDesktopWatchers()
     {
         bool needWatch = Workspace.DesktopModeEnabled &&
-                         Workspace.Boxes.Any(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory);
+                         (Workspace.HideNativeDesktopIcons ||
+                          Workspace.Boxes.Any(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory));
 
         if (!needWatch)
         {

@@ -6,10 +6,10 @@ Read AGENTS.md → [hubs](codemap/hubs.md) → module → file/symbol page → s
 
 | Module | Files | Symbols | Map |
 | --- | ---: | ---: | --- |
-| app | 69 | 1492 | [open](codemap/app.md) |
+| app | 69 | 1503 | [open](codemap/app.md) |
 | tests | 1 | 0 | [open](codemap/tests.md) |
 | tooling | 2 | 394 | [open](codemap/tooling.md) |
 
-Total: 72 source files, 1886 extracted symbols, 208 parser diagnostics; import edges 0 resolved / 0 ambiguous / 7 unresolved.
+Total: 72 source files, 1897 extracted symbols, 224 parser diagnostics; import edges 0 resolved / 0 ambiguous / 7 unresolved.
 
 Scope includes Rust/TS/JS declarations; excludes imports, parameters, runtime/macro-generated symbols. Shell/PowerShell/BAT use lexical navigation.
