@@ -22,9 +22,11 @@ public sealed class AppController : IDisposable
     private readonly WebPanelWindow webPanel;
     private readonly TrayFlyoutWindow trayFlyout;
     private readonly DispatcherTimer environmentRelayoutTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private readonly DispatcherTimer foregroundMaxPollTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private DisplayMode appliedMode;
     private bool dialogOpen;
     private bool suppressedByFullscreen;
+    private bool persistentAvoidActive;
     private bool disposed;
     // 常驻模式下表示“被快捷键临时收起”，快捷键呼出模式下表示“被快捷键呼出”。
     private bool toggled;
@@ -84,7 +86,7 @@ public sealed class AppController : IDisposable
         dock.ToggleThemeRequested += QuickToggleLightDarkTheme;
         dock.DrawerToggled += () =>
         {
-            if (appliedMode == DisplayMode.EdgeAutoHide)
+            if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)
                 autoHide.Reveal(true);
         };
         dock.QuickSettingsChanged += () =>
@@ -110,6 +112,8 @@ public sealed class AppController : IDisposable
                 DesktopBoxes.HandleDisplaySettingsChanged();
             }
         };
+
+        foregroundMaxPollTimer.Tick += (_, _) => EvaluatePersistentAvoidance();
 
         edgeHandle.Hovered += () => autoHide.NotifyEdgeHovered();
         edgeHandle.Clicked += () =>
@@ -183,7 +187,10 @@ public sealed class AppController : IDisposable
         dock.Bind(Data);
         dock.Relayout();
         ApplyDisplayMode();
-        RevealDock();
+        if (appliedMode == DisplayMode.Persistent && persistentAvoidActive)
+            SyncVisuals();
+        else
+            RevealDock();
         RegisterHotkey();
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
         DesktopBoxes.Initialize();
@@ -404,7 +411,9 @@ public sealed class AppController : IDisposable
 
     public void RevealDock()
     {
-        if (appliedMode == DisplayMode.EdgeAutoHide)
+        if (appliedMode == DisplayMode.Persistent && IsPersistentAvoidanceConfigured)
+            EvaluatePersistentAvoidance();
+        if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)
         {
             if (Data.Settings.MonitorPolicy == MonitorPolicy.FollowCursor)
                 dock.Relayout();
@@ -426,8 +435,15 @@ public sealed class AppController : IDisposable
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
         autoHide.RefreshConfig();
         dock.Relayout();
-        if (Data.Settings.DisplayMode != appliedMode) ApplyDisplayMode();
-        else SyncVisuals();
+        if (Data.Settings.DisplayMode != appliedMode)
+        {
+            ApplyDisplayMode();
+        }
+        else
+        {
+            UpdatePersistentAvoidancePolling();
+            SyncVisuals();
+        }
         Persist();
     }
 
@@ -694,6 +710,7 @@ public sealed class AppController : IDisposable
     {
         disposed = true;
         environmentRelayoutTimer.Stop();
+        foregroundMaxPollTimer.Stop();
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         SystemEvents.SessionSwitch -= OnSessionSwitch;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
@@ -780,7 +797,54 @@ public sealed class AppController : IDisposable
     {
         appliedMode = Data.Settings.DisplayMode;
         toggled = false;
+        persistentAvoidActive = false;
+        foregroundMaxPollTimer.Stop();
         autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide);
+        UpdatePersistentAvoidancePolling();
+        SyncVisuals();
+    }
+
+    private bool IsPersistentAvoidanceConfigured =>
+        appliedMode == DisplayMode.Persistent &&
+        Data.Settings.Topmost &&
+        Data.Settings.AvoidMaximizedWindows;
+
+    private void UpdatePersistentAvoidancePolling()
+    {
+        if (IsPersistentAvoidanceConfigured)
+        {
+            if (!foregroundMaxPollTimer.IsEnabled)
+                foregroundMaxPollTimer.Start();
+            EvaluatePersistentAvoidance();
+            return;
+        }
+
+        foregroundMaxPollTimer.Stop();
+        if (persistentAvoidActive)
+        {
+            persistentAvoidActive = false;
+            autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide);
+            SyncVisuals();
+        }
+    }
+
+    private void EvaluatePersistentAvoidance()
+    {
+        if (disposed)
+            return;
+
+        bool active = IsPersistentAvoidanceConfigured &&
+                      AutoHideLogic.ShouldUsePersistentAvoidance(
+                          appliedMode,
+                          Data.Settings.Topmost,
+                          Data.Settings.AvoidMaximizedWindows,
+                          suppressedByFullscreen,
+                          FullscreenWatcher.IsForegroundMaximized(dock.CurrentMonitorBounds, dock.CurrentWorkArea));
+        if (active == persistentAvoidActive)
+            return;
+
+        persistentAvoidActive = active;
+        autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive);
         SyncVisuals();
     }
 
@@ -792,6 +856,25 @@ public sealed class AppController : IDisposable
             edgeHandle.Hide();
             return;
         }
+
+        if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)
+        {
+            if (autoHide.State == AutoHideState.Visible)
+            {
+                edgeHandle.Hide();
+                dock.ShowDock();
+            }
+            else
+            {
+                dock.HideDock();
+                if (autoHide.IsEdgeSuppressedByMaximized)
+                    edgeHandle.Hide();
+                else
+                    edgeHandle.ShowAt(dock.EdgeHandleRect, Data.Settings.Topmost);
+            }
+            return;
+        }
+
         switch (appliedMode)
         {
             case DisplayMode.Persistent:
@@ -804,21 +887,6 @@ public sealed class AppController : IDisposable
                 if (toggled) dock.ShowDock();
                 else dock.HideDock();
                 break;
-            case DisplayMode.EdgeAutoHide:
-                if (autoHide.State == AutoHideState.Visible)
-                {
-                    edgeHandle.Hide();
-                    dock.ShowDock();
-                }
-                else
-                {
-                    dock.HideDock();
-                    if (autoHide.IsEdgeSuppressedByMaximized)
-                        edgeHandle.Hide();
-                    else
-                        edgeHandle.ShowAt(dock.EdgeHandleRect, Data.Settings.Topmost);
-                }
-                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(appliedMode), appliedMode, null);
         }
@@ -826,7 +894,9 @@ public sealed class AppController : IDisposable
 
     private void ToggleVisibility()
     {
-        if (appliedMode == DisplayMode.EdgeAutoHide)
+        if (appliedMode == DisplayMode.Persistent && IsPersistentAvoidanceConfigured)
+            EvaluatePersistentAvoidance();
+        if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)
         {
             if (autoHide.State == AutoHideState.Visible)
             {
@@ -849,7 +919,9 @@ public sealed class AppController : IDisposable
 
     private void OnAutoHideHiddenHealthCheck()
     {
-        if (disposed || appliedMode != DisplayMode.EdgeAutoHide || autoHide.State != AutoHideState.Hidden)
+        if (disposed ||
+            (appliedMode != DisplayMode.EdgeAutoHide && !persistentAvoidActive) ||
+            autoHide.State != AutoHideState.Hidden)
             return;
 
         if (Data.Settings.MonitorPolicy == MonitorPolicy.FollowCursor)
@@ -903,6 +975,7 @@ public sealed class AppController : IDisposable
     private void OnFullscreenChanged(bool isFullscreen)
     {
         suppressedByFullscreen = isFullscreen && Data.Settings.AvoidFullscreen;
+        EvaluatePersistentAvoidance();
         SyncVisuals();
     }
 

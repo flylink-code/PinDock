@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/DockWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 755a2d3661ba6cc144dc4312e3869b6a0ca7239aa8d077bf18228560250056c8
+Source SHA-256: 2da656622ab4f76d5f0a3cc74a417f9d459ab81828afc95c7c3b6a0f673583bd
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -61,18 +61,18 @@ Source SHA-256: 755a2d3661ba6cc144dc4312e3869b6a0ca7239aa8d077bf18228560250056c8
 | SyncItemsOrderFromDockOrder | method_declaration | PinDock::DockWindow | [1284](../../src/PinDock/DockWindow.xaml.cs#L1284) |
 | Window_MouseRightButtonUp | method_declaration | PinDock::DockWindow | [1301](../../src/PinDock/DockWindow.xaml.cs#L1301) |
 | BuildPositionAndModeMenu | method_declaration | PinDock::DockWindow | [1437](../../src/PinDock/DockWindow.xaml.cs#L1437) |
-| Window_DragEnter | method_declaration | PinDock::DockWindow | [1583](../../src/PinDock/DockWindow.xaml.cs#L1583) |
-| Window_DragOver | method_declaration | PinDock::DockWindow | [1593](../../src/PinDock/DockWindow.xaml.cs#L1593) |
-| Window_DragLeave | method_declaration | PinDock::DockWindow | [1607](../../src/PinDock/DockWindow.xaml.cs#L1607) |
-| Window_Drop | method_declaration | PinDock::DockWindow | [1613](../../src/PinDock/DockWindow.xaml.cs#L1613) |
-| DockChrome_MouseLeftButtonDown | method_declaration | PinDock::DockWindow | [1648](../../src/PinDock/DockWindow.xaml.cs#L1648) |
-| DockChrome_MouseMove | method_declaration | PinDock::DockWindow | [1658](../../src/PinDock/DockWindow.xaml.cs#L1658) |
-| DockChrome_MouseLeftButtonUp | method_declaration | PinDock::DockWindow | [1671](../../src/PinDock/DockWindow.xaml.cs#L1671) |
-| AttachReorderOrDrag | method_declaration | PinDock::DockWindow | [1681](../../src/PinDock/DockWindow.xaml.cs#L1681) |
-| HighlightDropTarget | method_declaration | PinDock::DockWindow | [1772](../../src/PinDock/DockWindow.xaml.cs#L1772) |
-| ClearDropHighlights | method_declaration | PinDock::DockWindow | [1786](../../src/PinDock/DockWindow.xaml.cs#L1786) |
-| FindTargetElementAt | method_declaration | PinDock::DockWindow | [1799](../../src/PinDock/DockWindow.xaml.cs#L1799) |
-| CommitReorder | method_declaration | PinDock::DockWindow | [1820](../../src/PinDock/DockWindow.xaml.cs#L1820) |
-| Window_PreviewKeyDown | method_declaration | PinDock::DockWindow | [1842](../../src/PinDock/DockWindow.xaml.cs#L1842) |
-| WndProc | method_declaration | PinDock::DockWindow | [1851](../../src/PinDock/DockWindow.xaml.cs#L1851) |
-| RegisterWindowMessage | method_declaration | PinDock::DockWindow | [1863](../../src/PinDock/DockWindow.xaml.cs#L1863) |
+| Window_DragEnter | method_declaration | PinDock::DockWindow | [1595](../../src/PinDock/DockWindow.xaml.cs#L1595) |
+| Window_DragOver | method_declaration | PinDock::DockWindow | [1605](../../src/PinDock/DockWindow.xaml.cs#L1605) |
+| Window_DragLeave | method_declaration | PinDock::DockWindow | [1619](../../src/PinDock/DockWindow.xaml.cs#L1619) |
+| Window_Drop | method_declaration | PinDock::DockWindow | [1625](../../src/PinDock/DockWindow.xaml.cs#L1625) |
+| DockChrome_MouseLeftButtonDown | method_declaration | PinDock::DockWindow | [1660](../../src/PinDock/DockWindow.xaml.cs#L1660) |
+| DockChrome_MouseMove | method_declaration | PinDock::DockWindow | [1670](../../src/PinDock/DockWindow.xaml.cs#L1670) |
+| DockChrome_MouseLeftButtonUp | method_declaration | PinDock::DockWindow | [1683](../../src/PinDock/DockWindow.xaml.cs#L1683) |
+| AttachReorderOrDrag | method_declaration | PinDock::DockWindow | [1693](../../src/PinDock/DockWindow.xaml.cs#L1693) |
+| HighlightDropTarget | method_declaration | PinDock::DockWindow | [1784](../../src/PinDock/DockWindow.xaml.cs#L1784) |
+| ClearDropHighlights | method_declaration | PinDock::DockWindow | [1798](../../src/PinDock/DockWindow.xaml.cs#L1798) |
+| FindTargetElementAt | method_declaration | PinDock::DockWindow | [1811](../../src/PinDock/DockWindow.xaml.cs#L1811) |
+| CommitReorder | method_declaration | PinDock::DockWindow | [1832](../../src/PinDock/DockWindow.xaml.cs#L1832) |
+| Window_PreviewKeyDown | method_declaration | PinDock::DockWindow | [1854](../../src/PinDock/DockWindow.xaml.cs#L1854) |
+| WndProc | method_declaration | PinDock::DockWindow | [1863](../../src/PinDock/DockWindow.xaml.cs#L1863) |
+| RegisterWindowMessage | method_declaration | PinDock::DockWindow | [1875](../../src/PinDock/DockWindow.xaml.cs#L1875) |

@@ -155,6 +155,90 @@ public sealed class FullscreenWatcher : IDisposable
             workArea);
     }
 
+    /// <summary>实时判断当前前台窗口在 Dock 所在显示器上是否处于标准最大化（不覆盖整块显示器的无边框最大化也算）。</summary>
+    public static bool IsForegroundMaximized(ScreenRect? monitorBounds, ScreenRect? workArea)
+    {
+        IntPtr fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero)
+            return false;
+
+        bool visible = IsWindowVisible(fg);
+        bool minimized = IsIconic(fg);
+        bool zoomed = IsZoomed(fg);
+        bool cloaked = DwmGetWindowAttribute(fg, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0;
+        _ = GetWindowThreadProcessId(fg, out uint pid);
+        bool ownProcess = pid == (uint)Environment.ProcessId;
+        string className = GetWindowClassName(fg);
+        ScreenRect? fgRect = TryGetForegroundRect(fg);
+        return EvaluateMaximizedState(
+            hasForeground: true,
+            isZoomed: zoomed,
+            fgRect,
+            className,
+            ownProcess,
+            visible,
+            minimized,
+            cloaked,
+            monitorBounds,
+            workArea);
+    }
+
+    /// <summary>
+    /// 标准最大化判定：覆盖整块显示器的无边框窗口视为真正全屏，由 AvoidFullscreen 独立处理，
+    /// 此处只返回“占满工作区但未覆盖整块显示器”的最大化/无边框最大化状态。
+    /// </summary>
+    public static bool EvaluateMaximizedState(
+        bool hasForeground,
+        bool isZoomed,
+        ScreenRect? foregroundRect,
+        string? foregroundClassName,
+        bool isForegroundOwnProcess,
+        bool isForegroundVisible,
+        bool isForegroundMinimized,
+        bool isForegroundCloaked,
+        ScreenRect? monitorBounds,
+        ScreenRect? workArea)
+    {
+        if (monitorBounds is not ScreenRect mon || mon.Width <= 0 || mon.Height <= 0)
+            return false;
+
+        if (!hasForeground || !isForegroundVisible || isForegroundMinimized || isForegroundCloaked || isForegroundOwnProcess)
+            return false;
+
+        if (string.Equals(foregroundClassName, "Progman", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "WorkerW", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "Shell_TrayWnd", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(foregroundClassName, "Shell_SecondaryTrayWnd", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (foregroundRect is not ScreenRect fg || fg.Width <= 0 || fg.Height <= 0)
+            return false;
+
+        double centerX = fg.X + fg.Width / 2;
+        double centerY = fg.Y + fg.Height / 2;
+        if (!mon.Contains(centerX, centerY))
+            return false;
+
+        if (isZoomed)
+            return true;
+
+        var target = workArea is ScreenRect wa && wa.Width > 0 && wa.Height > 0 ? wa : mon;
+        const double tolerance = 16;
+        bool coversWorkArea = fg.X <= target.X + tolerance &&
+                              fg.Y <= target.Y + tolerance &&
+                              fg.X + fg.Width >= target.X + target.Width - tolerance &&
+                              fg.Y + fg.Height >= target.Y + target.Height - tolerance;
+        if (!coversWorkArea)
+            return false;
+
+        const double monitorTolerance = 2;
+        bool coversMonitor = fg.X <= mon.X + monitorTolerance &&
+                             fg.Y <= mon.Y + monitorTolerance &&
+                             fg.X + fg.Width >= mon.X + mon.Width - monitorTolerance &&
+                             fg.Y + fg.Height >= mon.Y + mon.Height - monitorTolerance;
+        return !coversMonitor;
+    }
+
     public static bool EvaluateMaximizedOrFullscreenState(
         bool hasForeground,
         bool isZoomed,

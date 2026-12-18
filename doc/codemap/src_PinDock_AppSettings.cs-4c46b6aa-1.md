@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/AppSettings.cs) · page 1/1
 
-Source SHA-256: 11fd8dbf12cb8dc7bc7087f013602b809352aca24b9c73f6b4b390b1100e81dc
+Source SHA-256: 3ba99eff232097cbd718746ddcbe61e0760d533e21be0dc6bcc77c951e348cfd
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -76,32 +76,33 @@ Source SHA-256: 11fd8dbf12cb8dc7bc7087f013602b809352aca24b9c73f6b4b390b1100e81dc
 | CustomThemes | property_declaration | PinDock::AppSettings | [49](../../src/PinDock/AppSettings.cs#L49) |
 | Topmost | property_declaration | PinDock::AppSettings | [50](../../src/PinDock/AppSettings.cs#L50) |
 | AvoidFullscreen | property_declaration | PinDock::AppSettings | [51](../../src/PinDock/AppSettings.cs#L51) |
-| LockPosition | property_declaration | PinDock::AppSettings | [52](../../src/PinDock/AppSettings.cs#L52) |
-| CollapseAfterLaunch | property_declaration | PinDock::AppSettings | [53](../../src/PinDock/AppSettings.cs#L53) |
-| AutoHideRevealDelayMs | property_declaration | PinDock::AppSettings | [54](../../src/PinDock/AppSettings.cs#L54) |
-| MaximizedAutoHideMode | property_declaration | PinDock::AppSettings | [55](../../src/PinDock/AppSettings.cs#L55) |
-| EnableAppRecentPreview | property_declaration | PinDock::AppSettings | [56](../../src/PinDock/AppSettings.cs#L56) |
-| EdgeOffset | property_declaration | PinDock::AppSettings | [57](../../src/PinDock/AppSettings.cs#L57) |
-| MonitorDeviceName | property_declaration | PinDock::AppSettings | [58](../../src/PinDock/AppSettings.cs#L58) |
-| ExplorerContextMenu | property_declaration | PinDock::AppSettings | [59](../../src/PinDock/AppSettings.cs#L59) |
-| HotkeyModifiers | property_declaration | PinDock::AppSettings | [60](../../src/PinDock/AppSettings.cs#L60) |
-| HotkeyKey | property_declaration | PinDock::AppSettings | [61](../../src/PinDock/AppSettings.cs#L61) |
-| Language | property_declaration | PinDock::AppSettings | [64](../../src/PinDock/AppSettings.cs#L64) |
-| ShowIconLabels | property_declaration | PinDock::AppSettings | [67](../../src/PinDock/AppSettings.cs#L67) |
-| UtilityCollapsed | property_declaration | PinDock::AppSettings | [70](../../src/PinDock/AppSettings.cs#L70) |
-| ShowLibraryButton | property_declaration | PinDock::AppSettings | [71](../../src/PinDock/AppSettings.cs#L71) |
-| ShowAddButton | property_declaration | PinDock::AppSettings | [72](../../src/PinDock/AppSettings.cs#L72) |
-| ShowSettingsButton | property_declaration | PinDock::AppSettings | [73](../../src/PinDock/AppSettings.cs#L73) |
-| AutoHideUtilityButtons | property_declaration | PinDock::AppSettings | [74](../../src/PinDock/AppSettings.cs#L74) |
-| Win11ClassicMenu | property_declaration | PinDock::AppSettings | [77](../../src/PinDock/AppSettings.cs#L77) |
-| LaunchAtStartup | property_declaration | PinDock::AppSettings | [80](../../src/PinDock/AppSettings.cs#L80) |
-| ClosePanelBehavior | property_declaration | PinDock::AppSettings | [81](../../src/PinDock/AppSettings.cs#L81) |
-| ConfirmBeforeExit | property_declaration | PinDock::AppSettings | [82](../../src/PinDock/AppSettings.cs#L82) |
-| UseGithubMirror | property_declaration | PinDock::AppSettings | [85](../../src/PinDock/AppSettings.cs#L85) |
-| GithubMirrorUrl | property_declaration | PinDock::AppSettings | [86](../../src/PinDock/AppSettings.cs#L86) |
-| HasHotkey | property_declaration | PinDock::AppSettings | [88](../../src/PinDock/AppSettings.cs#L88) |
-| IsEnglish | property_declaration | PinDock::AppSettings | [89](../../src/PinDock/AppSettings.cs#L89) |
-| BookmarkKind | enum_declaration | PinDock | [92](../../src/PinDock/AppSettings.cs#L92) |
-| Application | enum_member_declaration | PinDock::BookmarkKind | [92](../../src/PinDock/AppSettings.cs#L92) |
-| Folder | enum_member_declaration | PinDock::BookmarkKind | [92](../../src/PinDock/AppSettings.cs#L92) |
-| File | enum_member_declaration | PinDock::BookmarkKind | [92](../../src/PinDock/AppSettings.cs#L92) |
+| AvoidMaximizedWindows | property_declaration | PinDock::AppSettings | [53](../../src/PinDock/AppSettings.cs#L53) |
+| LockPosition | property_declaration | PinDock::AppSettings | [54](../../src/PinDock/AppSettings.cs#L54) |
+| CollapseAfterLaunch | property_declaration | PinDock::AppSettings | [55](../../src/PinDock/AppSettings.cs#L55) |
+| AutoHideRevealDelayMs | property_declaration | PinDock::AppSettings | [56](../../src/PinDock/AppSettings.cs#L56) |
+| MaximizedAutoHideMode | property_declaration | PinDock::AppSettings | [57](../../src/PinDock/AppSettings.cs#L57) |
+| EnableAppRecentPreview | property_declaration | PinDock::AppSettings | [58](../../src/PinDock/AppSettings.cs#L58) |
+| EdgeOffset | property_declaration | PinDock::AppSettings | [59](../../src/PinDock/AppSettings.cs#L59) |
+| MonitorDeviceName | property_declaration | PinDock::AppSettings | [60](../../src/PinDock/AppSettings.cs#L60) |
+| ExplorerContextMenu | property_declaration | PinDock::AppSettings | [61](../../src/PinDock/AppSettings.cs#L61) |
+| HotkeyModifiers | property_declaration | PinDock::AppSettings | [62](../../src/PinDock/AppSettings.cs#L62) |
+| HotkeyKey | property_declaration | PinDock::AppSettings | [63](../../src/PinDock/AppSettings.cs#L63) |
+| Language | property_declaration | PinDock::AppSettings | [66](../../src/PinDock/AppSettings.cs#L66) |
+| ShowIconLabels | property_declaration | PinDock::AppSettings | [69](../../src/PinDock/AppSettings.cs#L69) |
+| UtilityCollapsed | property_declaration | PinDock::AppSettings | [72](../../src/PinDock/AppSettings.cs#L72) |
+| ShowLibraryButton | property_declaration | PinDock::AppSettings | [73](../../src/PinDock/AppSettings.cs#L73) |
+| ShowAddButton | property_declaration | PinDock::AppSettings | [74](../../src/PinDock/AppSettings.cs#L74) |
+| ShowSettingsButton | property_declaration | PinDock::AppSettings | [75](../../src/PinDock/AppSettings.cs#L75) |
+| AutoHideUtilityButtons | property_declaration | PinDock::AppSettings | [76](../../src/PinDock/AppSettings.cs#L76) |
+| Win11ClassicMenu | property_declaration | PinDock::AppSettings | [79](../../src/PinDock/AppSettings.cs#L79) |
+| LaunchAtStartup | property_declaration | PinDock::AppSettings | [82](../../src/PinDock/AppSettings.cs#L82) |
+| ClosePanelBehavior | property_declaration | PinDock::AppSettings | [83](../../src/PinDock/AppSettings.cs#L83) |
+| ConfirmBeforeExit | property_declaration | PinDock::AppSettings | [84](../../src/PinDock/AppSettings.cs#L84) |
+| UseGithubMirror | property_declaration | PinDock::AppSettings | [87](../../src/PinDock/AppSettings.cs#L87) |
+| GithubMirrorUrl | property_declaration | PinDock::AppSettings | [88](../../src/PinDock/AppSettings.cs#L88) |
+| HasHotkey | property_declaration | PinDock::AppSettings | [90](../../src/PinDock/AppSettings.cs#L90) |
+| IsEnglish | property_declaration | PinDock::AppSettings | [91](../../src/PinDock/AppSettings.cs#L91) |
+| BookmarkKind | enum_declaration | PinDock | [94](../../src/PinDock/AppSettings.cs#L94) |
+| Application | enum_member_declaration | PinDock::BookmarkKind | [94](../../src/PinDock/AppSettings.cs#L94) |
+| Folder | enum_member_declaration | PinDock::BookmarkKind | [94](../../src/PinDock/AppSettings.cs#L94) |
+| File | enum_member_declaration | PinDock::BookmarkKind | [94](../../src/PinDock/AppSettings.cs#L94) |

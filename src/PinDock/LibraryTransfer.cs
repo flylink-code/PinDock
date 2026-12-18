@@ -125,6 +125,7 @@ public static class LibraryTransfer
         Opacity = s.Opacity,
         Topmost = s.Topmost,
         AvoidFullscreen = s.AvoidFullscreen,
+        AvoidMaximizedWindows = s.AvoidMaximizedWindows,
         LockPosition = s.LockPosition,
         CollapseAfterLaunch = s.CollapseAfterLaunch,
         EdgeOffset = s.EdgeOffset,

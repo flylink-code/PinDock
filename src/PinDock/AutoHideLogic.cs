@@ -37,6 +37,22 @@ public static class AutoHideLogic
         return stayVisible || !hideDelayElapsed ? AutoHideState.Visible : AutoHideState.Hidden;
     }
 
+    /// <summary>
+    /// 类 macOS 智能避让：仅常驻 + 置顶 + 开启“最大化窗口时自动避让”且未被真正全屏压制时，
+    /// 前台窗口在 Dock 所在显示器最大化才临时进入自动隐藏/边缘唤出状态。
+    /// </summary>
+    public static bool ShouldUsePersistentAvoidance(
+        DisplayMode mode,
+        bool topmost,
+        bool avoidMaximizedWindows,
+        bool suppressedByFullscreen,
+        bool foregroundMaximized)
+        => mode == DisplayMode.Persistent &&
+           topmost &&
+           avoidMaximizedWindows &&
+           !suppressedByFullscreen &&
+           foregroundMaximized;
+
     /// <summary>收起状态下通过光标进入边缘触发条区域来兜底唤出，防止触发条被遮挡或漏触发 MouseEnter 时无法呼出。</summary>
     public static bool ShouldRevealFromEdge(
         AutoHideState current,

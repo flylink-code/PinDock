@@ -1126,6 +1126,13 @@ input[type="range"] {
             <span>全屏应用时自动避让</span>
             <button class="switch" id="sw-fullscreen" role="switch" aria-checked="true"></button>
           </div>
+          <div class="row" id="row-avoid-maximized">
+            <span>
+              <strong id="lbl-avoid-maximized-title">最大化窗口时自动避让（macOS 风格）</strong>
+              <small id="lbl-avoid-maximized-desc">仅在常驻显示并保持置顶时生效：前台窗口最大化时自动收起到屏幕边缘，推边/悬停可唤出，切回普通窗口后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制</small>
+            </span>
+            <button class="switch" id="sw-avoid-maximized" role="switch" aria-checked="true"></button>
+          </div>
           <div class="row">
             <span>
               锁定 Dock 位置
@@ -2603,6 +2610,7 @@ bindSwitch('#sw-collapse', 'collapseAfterLaunch');
 bindSwitch('#sw-app-recent', 'enableAppRecentPreview');
 bindSwitch('#sw-topmost', 'topmost');
 bindSwitch('#sw-fullscreen', 'avoidFullscreen');
+bindSwitch('#sw-avoid-maximized', 'avoidMaximizedWindows');
 bindSwitch('#sw-lock', 'lockPosition');
 bindSwitch('#sw-explorer-menu', 'explorerContextMenu', 'toggleExplorerMenu');
 bindSwitch('#sw-win11-menu', 'win11ClassicMenu', 'toggleWin11Menu');
@@ -3076,6 +3084,12 @@ function applyI18n() {
       maxSel.options[2].textContent = tr('仅快捷键呼出', 'Hotkey Only');
       maxSel.options[3].textContent = tr('普通悬停延时', 'Standard Hover Delay');
     }
+    if ($('#lbl-avoid-maximized-title')) {
+      $('#lbl-avoid-maximized-title').textContent = tr('最大化窗口时自动避让（macOS 风格）', 'Auto-Hide When Maximized (macOS Style)');
+      $('#lbl-avoid-maximized-desc').textContent = tr(
+        '仅在常驻显示并保持置顶时生效：前台窗口最大化时自动收起到屏幕边缘，推边/悬停可唤出，切回普通窗口后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制',
+        'Active only in Always Visible + Keep on Top: when the foreground window is maximized, PinDock tucks away to the screen edge and reveals on edge push/hover, then restores when a normal window is active; true fullscreen is still controlled by “Avoid fullscreen apps” above');
+    }
     const mode = (state.settings && state.settings.maximizedAutoHideMode) || 'EdgePush';
     const descMap = {
       EdgePush: tr(
@@ -3163,8 +3177,9 @@ function applySettingsToUi() {
   $('#rng-opacity').value = String(op);
   $('#lbl-opacity').textContent = op + '%';
 
+  const persistentAvoidOptions = s.displayMode === 'Persistent' && !!s.topmost && s.avoidMaximizedWindows !== false;
   if ($('#autohide-options')) {
-    $('#autohide-options').hidden = s.displayMode !== 'EdgeAutoHide';
+    $('#autohide-options').hidden = s.displayMode !== 'EdgeAutoHide' && !persistentAvoidOptions;
     const delayMs = typeof s.autoHideRevealDelayMs === 'number' ? s.autoHideRevealDelayMs : 200;
     $('#rng-autohide-delay').value = String(delayMs);
     $('#lbl-autohide-delay').textContent = formatAutoHideDelay(delayMs);
@@ -3175,6 +3190,10 @@ function applySettingsToUi() {
   if ($('#sw-app-recent')) $('#sw-app-recent').setAttribute('aria-checked', String(s.enableAppRecentPreview !== false));
   $('#sw-topmost').setAttribute('aria-checked', String(!!s.topmost));
   $('#sw-fullscreen').setAttribute('aria-checked', String(!!s.avoidFullscreen));
+  if ($('#sw-avoid-maximized')) {
+    $('#sw-avoid-maximized').setAttribute('aria-checked', String(s.avoidMaximizedWindows !== false));
+    $('#sw-avoid-maximized').disabled = s.displayMode !== 'Persistent' || !s.topmost;
+  }
   $('#sw-lock').setAttribute('aria-checked', String(!!s.lockPosition));
   $('#sw-explorer-menu').setAttribute('aria-checked', String(!!s.explorerContextMenu));
   if ($('#sw-win11-menu')) $('#sw-win11-menu').setAttribute('aria-checked', String(!!s.win11ClassicMenu));

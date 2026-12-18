@@ -188,6 +188,17 @@ try
     if (AutoHideLogic.ShouldRevealFromEdge(AutoHideState.Hidden, false, true, true)) throw new Exception("Must wait for cursor to exit edge after explicit HideNow");
     if (AutoHideLogic.ShouldRevealFromEdge(AutoHideState.Visible, false, true, false)) throw new Exception("Already visible dock does not need edge reveal");
 
+    // 常驻 + 置顶的类 macOS 最大化自动避让判定
+    if (!AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Persistent, true, true, false, true))
+        throw new Exception("Persistent topmost dock should avoid maximized foreground window");
+    if (AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.EdgeAutoHide, true, true, false, true) ||
+        AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Hotkey, true, true, false, true) ||
+        AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Persistent, false, true, false, true) ||
+        AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Persistent, true, false, false, true) ||
+        AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Persistent, true, true, true, true) ||
+        AutoHideLogic.ShouldUsePersistentAvoidance(DisplayMode.Persistent, true, true, false, false))
+        throw new Exception("Persistent avoidance guard conditions failed");
+
     var primaryMon = new ScreenRect(0, 0, 1920, 1080);
     if (FullscreenWatcher.EvaluateFullscreenState(5, true, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon))
         throw new Exception("QUNS_ACCEPTS_NOTIFICATIONS must not suppress");
@@ -314,17 +325,40 @@ try
     if (FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, true, primaryMon, "WorkerW", false, true, false, false, primaryMon, work))
         throw new Exception("Desktop shell window must not count as maximized");
 
-    // 6) 新设置持久化与边界校验
+    // 6) 标准最大化判定（排除真正全屏，后者交由 AvoidFullscreen 处理）
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Standard maximized window on dock monitor must be detected");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Borderless fullscreen covering whole monitor must be left to AvoidFullscreen");
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(0, 0, 1920, 1032), "WorkAreaApp", false, true, false, false, primaryMon, work))
+        throw new Exception("Borderless work-area maximized window must be detected");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(0, 0, 960, 1032), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Half-screen snapped window must not count as maximized");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(1912, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
+        throw new Exception("Maximized window on another monitor must not trigger persistent avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", true, true, false, false, primaryMon, work) ||
+        FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, true, primaryMon, work))
+        throw new Exception("Own-process or cloaked window must not trigger persistent avoidance");
+
+    // 7) 新设置持久化与边界校验
+    if (!new AppSettings().AvoidMaximizedWindows)
+        throw new Exception("AvoidMaximizedWindows must default to enabled");
     var autoHideSettingsData = new LibraryData
     {
         Items = [new Bookmark { Name = "ok", Path = @"C:\ok" }],
-        Settings = new AppSettings { AutoHideRevealDelayMs = 350, MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch }
+        Settings = new AppSettings
+        {
+            AutoHideRevealDelayMs = 350,
+            MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch,
+            AvoidMaximizedWindows = false
+        }
     };
     store.Save(autoHideSettingsData);
     store.Save(autoHideSettingsData);
     var loadedAutoHideSettings = store.Load();
     if (loadedAutoHideSettings.Settings.AutoHideRevealDelayMs != 350 ||
-        loadedAutoHideSettings.Settings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch)
+        loadedAutoHideSettings.Settings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch ||
+        loadedAutoHideSettings.Settings.AvoidMaximizedWindows)
         throw new Exception("Auto-hide anti-misclick settings round trip failed");
     File.WriteAllText(path, JsonSerializer.Serialize(new LibraryData { Settings = new AppSettings { AutoHideRevealDelayMs = 5000 } }));
     var delayRecovered = store.Load();
@@ -548,8 +582,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.22")
-        throw new Exception($"Expected version 0.1.22, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.23")
+        throw new Exception($"Expected version 0.1.23, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))

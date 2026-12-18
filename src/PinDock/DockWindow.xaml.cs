@@ -1513,6 +1513,18 @@ public partial class DockWindow : Window
         };
         sub.Items.Add(topmostItem);
 
+        var avoidMaximizedItem = new MenuItem
+        {
+            Tag = s.AvoidMaximizedWindows ? "✓" : "",
+            Header = T("最大化窗口时自动避让（macOS 风格）", "Auto-Hide When Maximized (macOS Style)")
+        };
+        avoidMaximizedItem.Click += (_, _) =>
+        {
+            s.AvoidMaximizedWindows = !s.AvoidMaximizedWindows;
+            QuickSettingsChanged?.Invoke();
+        };
+        sub.Items.Add(avoidMaximizedItem);
+
         if (s.DisplayMode == DisplayMode.EdgeAutoHide)
         {
             var maxSub = new MenuItem { Tag = "🛡", Header = T("最大化防误触模式", "Maximized Auto-Hide") };

@@ -9,12 +9,12 @@
 | File | Symbols | Symbol pages |
 | --- | ---: | --- |
 | [src/PinDock/App.xaml.cs](../../src/PinDock/App.xaml.cs) | 7 | [1](src_PinDock_App.xaml.cs-80bd509d-1.md) |
-| [src/PinDock/AppController.cs](../../src/PinDock/AppController.cs) | 63 | [1](src_PinDock_AppController.cs-640ef5d0-1.md) |
+| [src/PinDock/AppController.cs](../../src/PinDock/AppController.cs) | 66 | [1](src_PinDock_AppController.cs-640ef5d0-1.md) |
 | [src/PinDock/AppRecentService.cs](../../src/PinDock/AppRecentService.cs) | 18 | [1](src_PinDock_AppRecentService.cs-f2e18a38-1.md) |
-| [src/PinDock/AppSettings.cs](../../src/PinDock/AppSettings.cs) | 97 | [1](src_PinDock_AppSettings.cs-4c46b6aa-1.md) |
+| [src/PinDock/AppSettings.cs](../../src/PinDock/AppSettings.cs) | 98 | [1](src_PinDock_AppSettings.cs-4c46b6aa-1.md) |
 | [src/PinDock/AssemblyInfo.cs](../../src/PinDock/AssemblyInfo.cs) | 0 | [1](src_PinDock_AssemblyInfo.cs-7454da25-1.md) |
 | [src/PinDock/AutoHideController.cs](../../src/PinDock/AutoHideController.cs) | 26 | [1](src_PinDock_AutoHideController.cs-b2651759-1.md) |
-| [src/PinDock/AutoHideLogic.cs](../../src/PinDock/AutoHideLogic.cs) | 22 | [1](src_PinDock_AutoHideLogic.cs-ec829696-1.md) |
+| [src/PinDock/AutoHideLogic.cs](../../src/PinDock/AutoHideLogic.cs) | 23 | [1](src_PinDock_AutoHideLogic.cs-ec829696-1.md) |
 | [src/PinDock/BookmarkEditor.xaml.cs](../../src/PinDock/BookmarkEditor.xaml.cs) | 11 | [1](src_PinDock_BookmarkEditor.xaml.cs-dd4b6496-1.md) |
 | [src/PinDock/BookmarkKindHelper.cs](../../src/PinDock/BookmarkKindHelper.cs) | 4 | [1](src_PinDock_BookmarkKindHelper.cs-eb8cd3d6-1.md) |
 | [src/PinDock/BookmarkLauncher.cs](../../src/PinDock/BookmarkLauncher.cs) | 3 | [1](src_PinDock_BookmarkLauncher.cs-bfadf9fd-1.md) |
@@ -42,7 +42,7 @@
 | [src/PinDock/EdgeHandleWindow.xaml.cs](../../src/PinDock/EdgeHandleWindow.xaml.cs) | 9 | [1](src_PinDock_EdgeHandleWindow.xaml.cs-52e7dde9-1.md) |
 | [src/PinDock/ExplorerMenuService.cs](../../src/PinDock/ExplorerMenuService.cs) | 36 | [1](src_PinDock_ExplorerMenuService.cs-64b5d39a-1.md) |
 | [src/PinDock/FolderPopupWindow.xaml.cs](../../src/PinDock/FolderPopupWindow.xaml.cs) | 50 | [1](src_PinDock_FolderPopupWindow.xaml.cs-4f16ffd1-1.md) |
-| [src/PinDock/FullscreenWatcher.cs](../../src/PinDock/FullscreenWatcher.cs) | 25 | [1](src_PinDock_FullscreenWatcher.cs-2103578f-1.md) |
+| [src/PinDock/FullscreenWatcher.cs](../../src/PinDock/FullscreenWatcher.cs) | 27 | [1](src_PinDock_FullscreenWatcher.cs-2103578f-1.md) |
 | [src/PinDock/GlobalUsings.cs](../../src/PinDock/GlobalUsings.cs) | 0 | [1](src_PinDock_GlobalUsings.cs-e47550c3-1.md) |
 | [src/PinDock/GroupIconPresets.cs](../../src/PinDock/GroupIconPresets.cs) | 4 | [1](src_PinDock_GroupIconPresets.cs-40094964-1.md) |
 | [src/PinDock/GroupPopupWindow.xaml.cs](../../src/PinDock/GroupPopupWindow.xaml.cs) | 11 | [1](src_PinDock_GroupPopupWindow.xaml.cs-ad48ca70-1.md) |

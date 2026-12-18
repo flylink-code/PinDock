@@ -49,6 +49,8 @@ public sealed class AppSettings
     public List<CustomThemeDefinition> CustomThemes { get; set; } = [];
     public bool Topmost { get; set; } = true;
     public bool AvoidFullscreen { get; set; } = true;
+    // 类 macOS 行为：常驻 + 置顶时，若前台窗口在 Dock 所在显示器最大化，则临时收起到边缘（贴边/悬停呼出），切回普通窗口后恢复常驻。
+    public bool AvoidMaximizedWindows { get; set; } = true;
     public bool LockPosition { get; set; }
     public bool CollapseAfterLaunch { get; set; } = true;
     public int AutoHideRevealDelayMs { get; set; } = DefaultAutoHideRevealDelayMs;

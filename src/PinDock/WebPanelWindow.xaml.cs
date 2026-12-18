@@ -873,6 +873,8 @@ public partial class WebPanelWindow : Window
             s.Topmost = top.GetBoolean();
         if (sEl.TryGetProperty("avoidFullscreen", out var af))
             s.AvoidFullscreen = af.GetBoolean();
+        if (sEl.TryGetProperty("avoidMaximizedWindows", out var amw))
+            s.AvoidMaximizedWindows = amw.GetBoolean();
         if (sEl.TryGetProperty("lockPosition", out var lp))
             s.LockPosition = lp.GetBoolean();
         if (sEl.TryGetProperty("language", out var langEl) && langEl.GetString() is string langStr && !string.IsNullOrWhiteSpace(langStr))
@@ -1132,6 +1134,7 @@ public partial class WebPanelWindow : Window
                 }).ToList(),
                 topmost = s.Topmost,
                 avoidFullscreen = s.AvoidFullscreen,
+                avoidMaximizedWindows = s.AvoidMaximizedWindows,
                 lockPosition = s.LockPosition,
                 collapseAfterLaunch = s.CollapseAfterLaunch,
                 autoHideRevealDelayMs = s.AutoHideRevealDelayMs,
