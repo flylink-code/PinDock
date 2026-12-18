@@ -383,7 +383,8 @@ public static class ExplorerMenuService
         string stdout = proc.StandardOutput.ReadToEnd();
         if (!proc.WaitForExit(15_000))
         {
-            try { proc.Kill(); } catch (Exception) { }
+            try { proc.Kill(); }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { }
             throw new InvalidOperationException("PowerShell 注册超时。");
         }
         if (proc.ExitCode != 0)
@@ -421,8 +422,11 @@ public static class ExplorerMenuService
             shortcut.IconLocation = $"{executablePath},0";
             shortcut.Save();
         }
-        catch (Exception)
+        catch (Exception ex) when (
+            ex is UnauthorizedAccessException or IOException or InvalidOperationException or Win32Exception or
+            System.Security.SecurityException or COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         {
+            CrashLog.Report("ExplorerMenu.CreateSendToShortcut", ex);
         }
     }
 
@@ -435,8 +439,9 @@ public static class ExplorerMenuService
             string shortcutPath = Path.Combine(sendToDir, "PinDock.lnk");
             if (File.Exists(shortcutPath)) File.Delete(shortcutPath);
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException)
         {
+            CrashLog.Report("ExplorerMenu.RemoveSendToShortcut", ex);
         }
     }
 
@@ -446,8 +451,9 @@ public static class ExplorerMenuService
         {
             SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0x0000 /* SHCNF_IDLIST */, IntPtr.Zero, IntPtr.Zero);
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
         {
+            CrashLog.Report("ExplorerMenu.NotifyShell", ex);
         }
     }
 
@@ -458,13 +464,14 @@ public static class ExplorerMenuService
             foreach (var proc in Process.GetProcessesByName("explorer"))
             {
                 try { proc.Kill(); proc.WaitForExit(2000); }
-                catch (Exception) { }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException) { }
                 finally { proc.Dispose(); }
             }
             Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or System.Security.SecurityException)
         {
+            CrashLog.Report("ExplorerMenu.RestartExplorer", ex);
         }
     }
 

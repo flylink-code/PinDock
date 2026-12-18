@@ -4,26 +4,31 @@
 
 [Module](app.md) · [Source](../../src/PinDock/UpdateService.cs) · page 1/1
 
-Source SHA-256: 53b48760fa225af1d19ba5e9a923e5aa65c2cafdfa44d50a6c400f8455230407
+Source SHA-256: ea9a9a940680272a426730f2b625a8c2d56fa499eab915d79df3c8a2b874d2a2
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
-| PinDock | file_scoped_namespace_declaration |  | [10](../../src/PinDock/UpdateService.cs#L10) |
-| UpdateCheckResult | record_declaration | PinDock | [12](../../src/PinDock/UpdateService.cs#L12) |
-| UpdateService | class_declaration | PinDock | [21](../../src/PinDock/UpdateService.cs#L21) |
-| GetCurrentVersion | method_declaration | PinDock::UpdateService | [51](../../src/PinDock/UpdateService.cs#L51) |
-| ExtractRawGitHubUrl | method_declaration | PinDock::UpdateService | [64](../../src/PinDock/UpdateService.cs#L64) |
-| ApplyMirror | method_declaration | PinDock::UpdateService | [87](../../src/PinDock/UpdateService.cs#L87) |
-| IsNewerVersion | method_declaration | PinDock::UpdateService | [103](../../src/PinDock/UpdateService.cs#L103) |
-| ParseVersionCore | method_declaration | PinDock::UpdateService | [110](../../src/PinDock/UpdateService.cs#L110) |
-| TryExtractTagFromReleaseUrl | method_declaration | PinDock::UpdateService | [121](../../src/PinDock/UpdateService.cs#L121) |
-| TryParseLatestFromAtomXml | method_declaration | PinDock::UpdateService | [135](../../src/PinDock/UpdateService.cs#L135) |
-| TryParseLatestFromChangelog | method_declaration | PinDock::UpdateService | [168](../../src/PinDock/UpdateService.cs#L168) |
-| BuildReleaseResult | method_declaration | PinDock::UpdateService | [193](../../src/PinDock/UpdateService.cs#L193) |
-| BuildDownloadCandidateUrls | method_declaration | PinDock::UpdateService | [227](../../src/PinDock/UpdateService.cs#L227) |
-| CheckForUpdateAsync | method_declaration | PinDock::UpdateService | [254](../../src/PinDock/UpdateService.cs#L254) |
-| TryFetchChangelogNotesAsync | method_declaration | PinDock::UpdateService | [391](../../src/PinDock/UpdateService.cs#L391) |
-| DownloadInstallerAsync | method_declaration | PinDock::UpdateService | [413](../../src/PinDock/UpdateService.cs#L413) |
-| IsValidPeExecutable | method_declaration | PinDock::UpdateService | [478](../../src/PinDock/UpdateService.cs#L478) |
-| LaunchInstallerAndExit | method_declaration | PinDock::UpdateService | [496](../../src/PinDock/UpdateService.cs#L496) |
-| CreateHttpClient | method_declaration | PinDock::UpdateService | [507](../../src/PinDock/UpdateService.cs#L507) |
+| PinDock | file_scoped_namespace_declaration |  | [11](../../src/PinDock/UpdateService.cs#L11) |
+| UpdateCheckResult | record_declaration | PinDock | [13](../../src/PinDock/UpdateService.cs#L13) |
+| UpdateService | class_declaration | PinDock | [23](../../src/PinDock/UpdateService.cs#L23) |
+| GetCurrentVersion | method_declaration | PinDock::UpdateService | [57](../../src/PinDock/UpdateService.cs#L57) |
+| ExtractRawGitHubUrl | method_declaration | PinDock::UpdateService | [70](../../src/PinDock/UpdateService.cs#L70) |
+| ApplyMirror | method_declaration | PinDock::UpdateService | [93](../../src/PinDock/UpdateService.cs#L93) |
+| IsNewerVersion | method_declaration | PinDock::UpdateService | [109](../../src/PinDock/UpdateService.cs#L109) |
+| ParseVersionCore | method_declaration | PinDock::UpdateService | [116](../../src/PinDock/UpdateService.cs#L116) |
+| TryExtractTagFromReleaseUrl | method_declaration | PinDock::UpdateService | [127](../../src/PinDock/UpdateService.cs#L127) |
+| TryParseLatestFromAtomXml | method_declaration | PinDock::UpdateService | [141](../../src/PinDock/UpdateService.cs#L141) |
+| TryParseLatestFromChangelog | method_declaration | PinDock::UpdateService | [174](../../src/PinDock/UpdateService.cs#L174) |
+| TryParseSha256 | method_declaration | PinDock::UpdateService | [199](../../src/PinDock/UpdateService.cs#L199) |
+| TryNormalizeSha256 | method_declaration | PinDock::UpdateService | [211](../../src/PinDock/UpdateService.cs#L211) |
+| SelectInstallerAssetName | method_declaration | PinDock::UpdateService | [225](../../src/PinDock/UpdateService.cs#L225) |
+| BuildReleaseResult | method_declaration | PinDock::UpdateService | [237](../../src/PinDock/UpdateService.cs#L237) |
+| BuildDownloadCandidateUrls | method_declaration | PinDock::UpdateService | [278](../../src/PinDock/UpdateService.cs#L278) |
+| CheckForUpdateAsync | method_declaration | PinDock::UpdateService | [305](../../src/PinDock/UpdateService.cs#L305) |
+| EnsureAssetSha256Async | method_declaration | PinDock::UpdateService | [451](../../src/PinDock/UpdateService.cs#L451) |
+| TryFetchChangelogNotesAsync | method_declaration | PinDock::UpdateService | [483](../../src/PinDock/UpdateService.cs#L483) |
+| DownloadInstallerAsync | method_declaration | PinDock::UpdateService | [505](../../src/PinDock/UpdateService.cs#L505) |
+| ComputeFileSha256 | method_declaration | PinDock::UpdateService | [581](../../src/PinDock/UpdateService.cs#L581) |
+| IsValidPeExecutable | method_declaration | PinDock::UpdateService | [587](../../src/PinDock/UpdateService.cs#L587) |
+| LaunchInstallerAndExit | method_declaration | PinDock::UpdateService | [605](../../src/PinDock/UpdateService.cs#L605) |
+| CreateHttpClient | method_declaration | PinDock::UpdateService | [616](../../src/PinDock/UpdateService.cs#L616) |

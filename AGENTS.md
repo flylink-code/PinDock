@@ -11,7 +11,7 @@
   ```powershell
   powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
   ```
-  产物输出至 `dist\PinDock-Setup-<Version>.exe`，支持自动读取历史安装目录与勾选项、图形向导安装、静默覆盖升级（`/SILENT`）与标准卸载（`--uninstall`）。
+  产物输出至 `dist\PinDock-Setup-<Version>.exe`（同名 `.sha256` 校验文件用于在线升级完整性校验，发布时需与安装包一并上传），支持自动读取历史安装目录与勾选项、图形向导安装、静默覆盖升级（`/SILENT`）与标准卸载（`--uninstall`）。
 - **Microsoft Store (MSIX) 与 WinGet 清单生成**：
   - 生成微软商店 `.msix` 自包含上传包：`powershell -ExecutionPolicy Bypass -File scripts\build-msix.ps1`（输出至 `dist\PinDock-<Version>-x64.msix`）。
   - 生成 WinGet 官方软件源清单：`powershell -ExecutionPolicy Bypass -File scripts\generate-winget-manifest.ps1`（输出至 `installer\winget\flylink-code.PinDock\<Version>\`）。

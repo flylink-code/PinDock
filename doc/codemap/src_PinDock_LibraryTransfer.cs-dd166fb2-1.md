@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/LibraryTransfer.cs) · page 1/1
 
-Source SHA-256: 7615f0a4b7c3c444993e1eeba220a2019b0783826ebeae2ef73372b6edef93a5
+Source SHA-256: bd2c9128f50fb28b563ba76257dd6f1e5c8993ad1213e14bfef049653fc146d4
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |

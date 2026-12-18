@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/ExplorerMenuService.cs) · page 1/1
 
-Source SHA-256: c5e1030ccd7da7065fa8a3331bb490d485c6478fa967a3dcdbe520aee0ee1190
+Source SHA-256: 83081854c366ff28d7844562e6e5359e7420cd90c81dfa9ab76816d6c30dbcfd
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -37,10 +37,10 @@ Source SHA-256: c5e1030ccd7da7065fa8a3331bb490d485c6478fa967a3dcdbe520aee0ee1190
 | CleanPathArg | method_declaration | PinDock::ExplorerMenuService | [347](../../src/PinDock/ExplorerMenuService.cs#L347) |
 | WriteDesktopSubVerb | method_declaration | PinDock::ExplorerMenuService | [357](../../src/PinDock/ExplorerMenuService.cs#L357) |
 | RunPowerShell | method_declaration | PinDock::ExplorerMenuService | [366](../../src/PinDock/ExplorerMenuService.cs#L366) |
-| WriteVerb | method_declaration | PinDock::ExplorerMenuService | [396](../../src/PinDock/ExplorerMenuService.cs#L396) |
-| CreateSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [407](../../src/PinDock/ExplorerMenuService.cs#L407) |
-| RemoveSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [429](../../src/PinDock/ExplorerMenuService.cs#L429) |
-| NotifyShellAssociationChanged | method_declaration | PinDock::ExplorerMenuService | [443](../../src/PinDock/ExplorerMenuService.cs#L443) |
-| RestartExplorerProcess | method_declaration | PinDock::ExplorerMenuService | [454](../../src/PinDock/ExplorerMenuService.cs#L454) |
-| SHChangeNotify | method_declaration | PinDock::ExplorerMenuService | [471](../../src/PinDock/ExplorerMenuService.cs#L471) |
-| GetCurrentPackageFullName | method_declaration | PinDock::ExplorerMenuService | [474](../../src/PinDock/ExplorerMenuService.cs#L474) |
+| WriteVerb | method_declaration | PinDock::ExplorerMenuService | [397](../../src/PinDock/ExplorerMenuService.cs#L397) |
+| CreateSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [408](../../src/PinDock/ExplorerMenuService.cs#L408) |
+| RemoveSendToShortcut | method_declaration | PinDock::ExplorerMenuService | [433](../../src/PinDock/ExplorerMenuService.cs#L433) |
+| NotifyShellAssociationChanged | method_declaration | PinDock::ExplorerMenuService | [448](../../src/PinDock/ExplorerMenuService.cs#L448) |
+| RestartExplorerProcess | method_declaration | PinDock::ExplorerMenuService | [460](../../src/PinDock/ExplorerMenuService.cs#L460) |
+| SHChangeNotify | method_declaration | PinDock::ExplorerMenuService | [478](../../src/PinDock/ExplorerMenuService.cs#L478) |
+| GetCurrentPackageFullName | method_declaration | PinDock::ExplorerMenuService | [481](../../src/PinDock/ExplorerMenuService.cs#L481) |

@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -16,7 +17,8 @@ public sealed record UpdateCheckResult(
     string ReleaseNotes,
     string ReleasePageUrl,
     string? AssetName,
-    string? DownloadUrl);
+    string? DownloadUrl,
+    string? AssetSha256 = null);
 
 public static class UpdateService
 {
@@ -44,6 +46,10 @@ public static class UpdateService
     private static readonly Regex ChangelogHeadingRegex = new(
         @"^##\s*\[(?<ver>v?\d+\.\d+\.\d+[A-Za-z0-9.\-]*)\][^\r\n]*\r?\n?",
         RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly Regex Sha256Regex = new(
+        @"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])",
+        RegexOptions.Compiled);
 
     private static readonly HttpClient Http = CreateHttpClient(allowAutoRedirect: true);
     private static readonly HttpClient NoRedirectHttp = CreateHttpClient(allowAutoRedirect: false);
@@ -190,6 +196,44 @@ public static class UpdateService
         return version.Length > 0;
     }
 
+    public static bool TryParseSha256(string? text, out string sha256)
+    {
+        sha256 = string.Empty;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+        Match match = Sha256Regex.Match(text);
+        if (!match.Success)
+            return false;
+        sha256 = match.Value.ToLowerInvariant();
+        return true;
+    }
+
+    private static bool TryNormalizeSha256(string? raw, out string sha256)
+    {
+        sha256 = string.Empty;
+        if (string.IsNullOrWhiteSpace(raw))
+            return false;
+        string candidate = raw.Trim();
+        if (candidate.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            candidate = candidate[7..].Trim();
+        if (candidate.Length != 64 || candidate.Any(c => !Uri.IsHexDigit(c)))
+            return false;
+        sha256 = candidate.ToLowerInvariant();
+        return true;
+    }
+
+    public static string? SelectInstallerAssetName(IEnumerable<string> assetNames, string latestVersion)
+    {
+        string expected = $"PinDock-Setup-{latestVersion.Trim().TrimStart('v', 'V')}.exe";
+        var names = assetNames.Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+        string? exact = names.FirstOrDefault(n => string.Equals(n, expected, StringComparison.OrdinalIgnoreCase));
+        if (exact is not null)
+            return exact;
+        return names.FirstOrDefault(n =>
+            n.StartsWith("PinDock-Setup-", StringComparison.OrdinalIgnoreCase) &&
+            n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+    }
+
     public static UpdateCheckResult BuildReleaseResult(
         string currentVersion,
         string latestTagOrVersion,
@@ -198,7 +242,8 @@ public static class UpdateService
         string? mirrorUrl,
         string? explicitAssetName = null,
         string? explicitRawDownloadUrl = null,
-        string? explicitHtmlUrl = null)
+        string? explicitHtmlUrl = null,
+        string? explicitAssetSha256 = null)
     {
         string latestVer = latestTagOrVersion.Trim().TrimStart('v', 'V');
         string tagName = "v" + latestVer;
@@ -213,6 +258,11 @@ public static class UpdateService
             : $"https://github.com/{RepoSlug}/releases/tag/{tagName}";
         string finalDownloadUrl = ApplyMirror(rawDownloadUrl, useMirror, mirrorUrl);
         bool hasUpdate = IsNewerVersion(currentVersion, latestVer);
+        string? assetSha256 = null;
+        if (TryNormalizeSha256(explicitAssetSha256, out string normalizedSha))
+            assetSha256 = normalizedSha;
+        else if (TryParseSha256(releaseNotes, out string notesSha))
+            assetSha256 = notesSha;
 
         return new UpdateCheckResult(
             hasUpdate,
@@ -221,7 +271,8 @@ public static class UpdateService
             releaseNotes ?? string.Empty,
             htmlUrl,
             assetName,
-            finalDownloadUrl);
+            finalDownloadUrl,
+            assetSha256);
     }
 
     public static IReadOnlyList<string> BuildDownloadCandidateUrls(string downloadUrl, bool useMirror = true, string? mirrorUrl = null)
@@ -284,7 +335,8 @@ public static class UpdateService
                     if (TryExtractTagFromReleaseUrl(location, out string tag))
                     {
                         string notes = await TryFetchChangelogNotesAsync(useMirror, mirrorUrl, cancellationToken);
-                        return BuildReleaseResult(current, tag, notes, useMirror, mirrorUrl);
+                        var result = BuildReleaseResult(current, tag, notes, useMirror, mirrorUrl);
+                        return await EnsureAssetSha256Async(result, useMirror, mirrorUrl, cancellationToken);
                     }
                     if (location.TrimEnd('/').EndsWith("/releases", StringComparison.OrdinalIgnoreCase))
                     {
@@ -309,7 +361,8 @@ public static class UpdateService
                 string atomXml = await atomResp.Content.ReadAsStringAsync(cts.Token);
                 if (TryParseLatestFromAtomXml(atomXml, out string atomTag, out string atomNotes))
                 {
-                    return BuildReleaseResult(current, atomTag, atomNotes, useMirror, mirrorUrl);
+                    var result = BuildReleaseResult(current, atomTag, atomNotes, useMirror, mirrorUrl);
+                    return await EnsureAssetSha256Async(result, useMirror, mirrorUrl, cancellationToken);
                 }
             }
         }
@@ -332,7 +385,8 @@ public static class UpdateService
                     string md = await clResp.Content.ReadAsStringAsync(cts.Token);
                     if (TryParseLatestFromChangelog(md, out string clVer, out string clNotes))
                     {
-                        return BuildReleaseResult(current, clVer, clNotes, useMirror, mirrorUrl);
+                        var result = BuildReleaseResult(current, clVer, clNotes, useMirror, mirrorUrl);
+                        return await EnsureAssetSha256Async(result, useMirror, mirrorUrl, cancellationToken);
                     }
                 }
             }
@@ -362,23 +416,29 @@ public static class UpdateService
 
             string? assetName = null;
             string? rawDownloadUrl = null;
+            string? assetSha256 = null;
             if (root.TryGetProperty("assets", out var assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
             {
-                foreach (var asset in assetsEl.EnumerateArray())
+                var assets = assetsEl.EnumerateArray()
+                    .Select(asset => (
+                        Name: asset.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "" : "",
+                        Url: asset.TryGetProperty("browser_download_url", out var dEl) ? dEl.GetString() ?? "" : "",
+                        Digest: asset.TryGetProperty("digest", out var dgEl) ? dgEl.GetString() : null))
+                    .Where(asset => asset.Name.Length > 0 && asset.Url.Length > 0)
+                    .ToList();
+                string? selectedName = SelectInstallerAssetName(assets.Select(a => a.Name), tagName);
+                if (selectedName is not null)
                 {
-                    string? name = asset.TryGetProperty("name", out var nEl) ? nEl.GetString() : null;
-                    string? dl = asset.TryGetProperty("browser_download_url", out var dEl) ? dEl.GetString() : null;
-                    if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(dl) &&
-                        name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                    {
-                        assetName = name;
-                        rawDownloadUrl = dl;
-                        break;
-                    }
+                    var selected = assets.First(a => string.Equals(a.Name, selectedName, StringComparison.OrdinalIgnoreCase));
+                    assetName = selected.Name;
+                    rawDownloadUrl = selected.Url;
+                    if (TryNormalizeSha256(selected.Digest, out string digestSha))
+                        assetSha256 = digestSha;
                 }
             }
 
-            return BuildReleaseResult(current, tagName, notes, useMirror, mirrorUrl, assetName, rawDownloadUrl, htmlUrl);
+            var apiResult = BuildReleaseResult(current, tagName, notes, useMirror, mirrorUrl, assetName, rawDownloadUrl, htmlUrl, assetSha256);
+            return await EnsureAssetSha256Async(apiResult, useMirror, mirrorUrl, cancellationToken);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -386,6 +446,38 @@ public static class UpdateService
         }
 
         throw lastError ?? new HttpRequestException("无法连接 GitHub 或镜像源检查更新，请检查网络连接。");
+    }
+
+    private static async Task<UpdateCheckResult> EnsureAssetSha256Async(
+        UpdateCheckResult result,
+        bool useMirror,
+        string? mirrorUrl,
+        CancellationToken cancellationToken)
+    {
+        if (!result.HasUpdate ||
+            !string.IsNullOrWhiteSpace(result.AssetSha256) ||
+            string.IsNullOrWhiteSpace(result.AssetName))
+            return result;
+
+        string latestVer = result.LatestVersion.Trim().TrimStart('v', 'V');
+        string sidecarUrl = $"https://github.com/{RepoSlug}/releases/download/v{latestVer}/{result.AssetName}.sha256";
+        foreach (string url in BuildDownloadCandidateUrls(sidecarUrl, useMirror, mirrorUrl))
+        {
+            try
+            {
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                cts.CancelAfter(TimeSpan.FromSeconds(4));
+                using var resp = await Http.GetAsync(url, cts.Token);
+                if (!resp.IsSuccessStatusCode) continue;
+                string text = await resp.Content.ReadAsStringAsync(cts.Token);
+                if (TryParseSha256(text, out string sha256))
+                    return result with { AssetSha256 = sha256 };
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+            {
+            }
+        }
+        return result;
     }
 
     private static async Task<string> TryFetchChangelogNotesAsync(bool useMirror, string? mirrorUrl, CancellationToken cancellationToken)
@@ -403,7 +495,7 @@ public static class UpdateService
                 if (TryParseLatestFromChangelog(md, out _, out string notes))
                     return notes;
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
             {
             }
         }
@@ -414,8 +506,12 @@ public static class UpdateService
         string downloadUrl,
         string? assetName,
         Action<int>? onProgress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? expectedSha256 = null)
     {
+        if (!TryNormalizeSha256(expectedSha256, out string normalizedExpected))
+            throw new InvalidDataException("升级安装包缺少有效的 SHA256 校验值，已取消下载。");
+
         string safeName = string.IsNullOrWhiteSpace(assetName) ? "PinDock-Setup-Update.exe" : Path.GetFileName(assetName);
         string updateDir = Path.Combine(Path.GetTempPath(), "PinDock", "Updates");
         Directory.CreateDirectory(updateDir);
@@ -461,11 +557,18 @@ public static class UpdateService
                     throw new IOException("下载的文件不是有效的 Windows 安装程序（镜像源可能返回了错误页）。");
                 }
 
+                string actualSha256 = ComputeFileSha256(tempPath);
+                if (!string.Equals(actualSha256, normalizedExpected, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException(
+                        $"安装包 SHA256 校验失败（期望 {normalizedExpected}，实际 {actualSha256}）。");
+                }
+
                 File.Move(tempPath, targetPath, overwrite: true);
                 onProgress?.Invoke(100);
                 return targetPath;
             }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
+            catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)
             {
                 lastError = ex;
                 try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
@@ -473,6 +576,12 @@ public static class UpdateService
         }
 
         throw lastError ?? new HttpRequestException("下载升级安装包失败。");
+    }
+
+    private static string ComputeFileSha256(string filePath)
+    {
+        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
     }
 
     private static bool IsValidPeExecutable(string filePath)

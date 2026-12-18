@@ -4,11 +4,12 @@
 
 [Module](app.md) · [Source](../../src/PinDock/CrashLog.cs) · page 1/1
 
-Source SHA-256: 32cde4b2fb68cfe6ed837f359d37c83f1d3c2ab7e3f1e569573571c2680b1d00
+Source SHA-256: 767cb70c2a5dc30d161eb77619a372e5aa88a95667e61bbe805df92b584c9772
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [4](../../src/PinDock/CrashLog.cs#L4) |
 | CrashLog | class_declaration | PinDock | [10](../../src/PinDock/CrashLog.cs#L10) |
 | Install | method_declaration | PinDock::CrashLog | [20](../../src/PinDock/CrashLog.cs#L20) |
-| Write | method_declaration | PinDock::CrashLog | [39](../../src/PinDock/CrashLog.cs#L39) |
+| Report | method_declaration | PinDock::CrashLog | [39](../../src/PinDock/CrashLog.cs#L39) |
+| Write | method_declaration | PinDock::CrashLog | [41](../../src/PinDock/CrashLog.cs#L41) |

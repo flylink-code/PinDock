@@ -21,7 +21,7 @@
 | [src/PinDock/BookmarkRow.cs](../../src/PinDock/BookmarkRow.cs) | 16 | [1](src_PinDock_BookmarkRow.cs-335705d0-1.md) |
 | [src/PinDock/CardWindowBase.cs](../../src/PinDock/CardWindowBase.cs) | 6 | [1](src_PinDock_CardWindowBase.cs-fb3d7391-1.md) |
 | [src/PinDock/Collections.cs](../../src/PinDock/Collections.cs) | 73 | [1](src_PinDock_Collections.cs-e26172d2-1.md) |
-| [src/PinDock/CrashLog.cs](../../src/PinDock/CrashLog.cs) | 4 | [1](src_PinDock_CrashLog.cs-0fc60e73-1.md) |
+| [src/PinDock/CrashLog.cs](../../src/PinDock/CrashLog.cs) | 5 | [1](src_PinDock_CrashLog.cs-0fc60e73-1.md) |
 | [src/PinDock/Desktop/DesktopBoxManager.cs](../../src/PinDock/Desktop/DesktopBoxManager.cs) | 102 | [1](src_PinDock_Desktop_DesktopBoxManager.cs-af4391a2-1.md) [2](src_PinDock_Desktop_DesktopBoxManager.cs-af4391a2-2.md) |
 | [src/PinDock/Desktop/DesktopBoxModels.cs](../../src/PinDock/Desktop/DesktopBoxModels.cs) | 100 | [1](src_PinDock_Desktop_DesktopBoxModels.cs-142c2ba6-1.md) |
 | [src/PinDock/Desktop/DesktopBoxStore.cs](../../src/PinDock/Desktop/DesktopBoxStore.cs) | 7 | [1](src_PinDock_Desktop_DesktopBoxStore.cs-ac3fba48-1.md) |
@@ -76,5 +76,5 @@
 | [src/PinDock/ThemeService.cs](../../src/PinDock/ThemeService.cs) | 15 | [1](src_PinDock_ThemeService.cs-c58fdb5c-1.md) |
 | [src/PinDock/TrayFlyoutWindow.xaml.cs](../../src/PinDock/TrayFlyoutWindow.xaml.cs) | 31 | [1](src_PinDock_TrayFlyoutWindow.xaml.cs-5bccd4b7-1.md) |
 | [src/PinDock/TrayService.cs](../../src/PinDock/TrayService.cs) | 5 | [1](src_PinDock_TrayService.cs-66b0f4e9-1.md) |
-| [src/PinDock/UpdateService.cs](../../src/PinDock/UpdateService.cs) | 19 | [1](src_PinDock_UpdateService.cs-4928fecb-1.md) |
-| [src/PinDock/WebPanelWindow.xaml.cs](../../src/PinDock/WebPanelWindow.xaml.cs) | 35 | [1](src_PinDock_WebPanelWindow.xaml.cs-dda098ed-1.md) |
+| [src/PinDock/UpdateService.cs](../../src/PinDock/UpdateService.cs) | 24 | [1](src_PinDock_UpdateService.cs-4928fecb-1.md) |
+| [src/PinDock/WebPanelWindow.xaml.cs](../../src/PinDock/WebPanelWindow.xaml.cs) | 37 | [1](src_PinDock_WebPanelWindow.xaml.cs-dda098ed-1.md) |

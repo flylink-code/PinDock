@@ -122,9 +122,22 @@ $SourceSetupExe = Join-Path $SetupStaging "PinDock-Setup.exe"
 $TargetInstaller = Join-Path $DistDir "PinDock-Setup-$Version.exe"
 Copy-Item -Force $SourceSetupExe $TargetInstaller
 
+$Sha256 = [System.Security.Cryptography.SHA256]::Create()
+$InstallerStream = [System.IO.File]::OpenRead($TargetInstaller)
+try {
+    $HashBytes = $Sha256.ComputeHash($InstallerStream)
+} finally {
+    $InstallerStream.Dispose()
+    $Sha256.Dispose()
+}
+$InstallerHash = (-join ($HashBytes | ForEach-Object { $_.ToString("x2") })).ToUpperInvariant()
+$HashFile = "$TargetInstaller.sha256"
+Set-Content -Path $HashFile -Value "$InstallerHash  $(Split-Path -Leaf $TargetInstaller)" -Encoding ASCII
+
 # Clean up temporary payload.zip
 if (Test-Path $PayloadZip) { Remove-Item -Force $PayloadZip }
 
 $FileInfo = Get-Item $TargetInstaller
 $SizeMB = [Math]::Round($FileInfo.Length / 1MB, 2)
 Write-Host "==> [4/4] Installer built successfully: $TargetInstaller ($SizeMB MB)" -ForegroundColor Green
+Write-Host "==> SHA256: $InstallerHash ($HashFile)" -ForegroundColor Green

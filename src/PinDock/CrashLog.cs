@@ -36,6 +36,8 @@ internal static class CrashLog
         };
     }
 
+    public static void Report(string source, Exception? ex) => Write(source, ex);
+
     private static void Write(string source, Exception? ex)
     {
         try

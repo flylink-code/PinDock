@@ -385,6 +385,42 @@ try
     if (target.Items.Any(i => i.Group == "开发项目")) throw new Exception("Group remove did not clear items");
     if (target.Groups.Contains("开发项目")) throw new Exception("Group still listed");
 
+    string settingsExportPath = Path.Combine(directory, "export-settings.json");
+    LibraryTransfer.Export(new LibraryData
+    {
+        Items = [new Bookmark { Name = "S", Path = @"C:\S" }],
+        Settings = new AppSettings
+        {
+            ThemeContrast = 1.25,
+            ActiveCustomThemeId = "custom-export",
+            CustomThemes =
+            [
+                new CustomThemeDefinition
+                {
+                    Id = "custom-export",
+                    Name = "ExportTheme",
+                    LightPaper = "#112233",
+                    LightAccent = "#445566",
+                    DarkPaper = "#778899",
+                    DarkAccent = "#AABBCC"
+                }
+            ],
+            AutoHideRevealDelayMs = 420,
+            MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch,
+            EnableAppRecentPreview = false
+        }
+    }, settingsExportPath);
+    var exportedSettings = JsonSerializer.Deserialize<LibraryData>(File.ReadAllText(settingsExportPath))!.Settings;
+    if (exportedSettings.ThemeContrast != 1.25 ||
+        exportedSettings.ActiveCustomThemeId != "custom-export" ||
+        exportedSettings.CustomThemes.Count != 1 ||
+        exportedSettings.CustomThemes[0].Name != "ExportTheme" ||
+        exportedSettings.CustomThemes[0].DarkAccent != "#AABBCC" ||
+        exportedSettings.AutoHideRevealDelayMs != 420 ||
+        exportedSettings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch ||
+        exportedSettings.EnableAppRecentPreview)
+        throw new Exception("Export did not preserve all settings fields");
+
     // 快捷键清除（不使用）与扩展按键解析测试
     var clearedSettings = new AppSettings { HotkeyModifiers = "", HotkeyKey = "" };
     if (clearedSettings.HasHotkey) throw new Exception("Cleared hotkey must report HasHotkey = false");
@@ -582,8 +618,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.23")
-        throw new Exception($"Expected version 0.1.23, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.24")
+        throw new Exception($"Expected version 0.1.24, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -623,6 +659,29 @@ try
     var candidates = UpdateService.BuildDownloadCandidateUrls(builtRes.DownloadUrl!, true, "https://ghfast.top/");
     if (candidates.Count < 3 || candidates[^1] != "https://github.com/flylink-code/PinDock/releases/download/v0.1.6/PinDock-Setup-0.1.6.exe")
         throw new Exception("BuildDownloadCandidateUrls failed");
+    string sampleHash = "5B252A2CF0D1F5C7BDB0E4EBD02A67E6BF5B60A4BD36E8CFD799ADC3D5F547F2";
+    if (!UpdateService.TryParseSha256($"- 安装包：`PinDock-Setup-0.1.23.exe`（SHA256：`{sampleHash}`）", out string parsedHash) ||
+        parsedHash != sampleHash.ToLowerInvariant() ||
+        UpdateService.TryParseSha256("no hash here", out _))
+        throw new Exception("TryParseSha256 failed");
+    if (UpdateService.SelectInstallerAssetName(["portable.exe", "PinDock-Setup-0.1.23.exe", "PinDock-Setup-0.1.24.exe"], "v0.1.24") != "PinDock-Setup-0.1.24.exe" ||
+        UpdateService.SelectInstallerAssetName(["portable.exe"], "v0.1.24") is not null)
+        throw new Exception("SelectInstallerAssetName failed");
+    var hashedRes = UpdateService.BuildReleaseResult("0.1.23", "v0.1.24", $"安装包：`PinDock-Setup-0.1.24.exe`（SHA256：`{sampleHash}`）", false, null);
+    var digestRes = UpdateService.BuildReleaseResult("0.1.23", "v0.1.24", "", false, null, "PinDock-Setup-0.1.24.exe", null, null, "sha256:" + sampleHash);
+    if (hashedRes.AssetSha256 != sampleHash.ToLowerInvariant() || digestRes.AssetSha256 != sampleHash.ToLowerInvariant())
+        throw new Exception("BuildReleaseResult did not preserve SHA256");
+    bool rejectedMissingHash = false;
+    try
+    {
+        UpdateService.DownloadInstallerAsync("https://example.invalid/PinDock-Setup-0.1.24.exe", "PinDock-Setup-0.1.24.exe").GetAwaiter().GetResult();
+    }
+    catch (InvalidDataException)
+    {
+        rejectedMissingHash = true;
+    }
+    if (!rejectedMissingHash)
+        throw new Exception("Updater must reject installer download without SHA256");
     if (StartupService.BuildCommand(@"C:\App\PinDock.exe") != "\"C:\\App\\PinDock.exe\"")
         throw new Exception("StartupService BuildCommand failed");
 

@@ -45,10 +45,10 @@ public partial class WebPanelWindow : Window
     public void Prewarm()
     {
         SyncBrowserBackgroundColor();
-        _ = EnsureInitializedAsync();
+        _ = RunAfterReadyAsync("Prewarm", null);
     }
 
-    public async void ShowLibrary(bool moreOverflow = false, bool focusInstalledApps = false)
+    public void ShowLibrary(bool moreOverflow = false, bool focusInstalledApps = false)
     {
         pendingView = "library";
         pendingOverflow = moreOverflow;
@@ -57,45 +57,75 @@ public partial class WebPanelWindow : Window
         pendingSettingsPage = null;
         pendingGroupModalName = null;
         ShowAndFocus();
-        await EnsureInitializedAsync();
-        if (webReady) PushState("library", moreOverflow, pendingFilter);
+        _ = RunAfterReadyAsync("ShowLibrary", () => PushState("library", moreOverflow, pendingFilter));
     }
 
-    public async void ShowSettings(string? page = null)
+    public void ShowSettings(string? page = null)
     {
         pendingView = "settings";
         hasPendingEditor = false;
         pendingSettingsPage = page;
         pendingGroupModalName = null;
         ShowAndFocus();
-        await EnsureInitializedAsync();
-        if (webReady) PushState("settings", false, null, settingsPage: page);
+        _ = RunAfterReadyAsync("ShowSettings", () => PushState("settings", false, null, settingsPage: page));
     }
 
-    public async void ShowGroupModal(string groupName)
+    public void ShowGroupModal(string groupName)
     {
         if (!IsVisible)
             pendingView = "library";
         hasPendingEditor = false;
         pendingGroupModalName = groupName;
         ShowAndFocus();
-        await EnsureInitializedAsync();
-        if (webReady)
+        _ = RunAfterReadyAsync("ShowGroupModal", () =>
         {
             PushState(pendingView, false, null, groupModalName: groupName);
             pendingGroupModalName = null;
-        }
+        });
     }
 
-    public async void ShowEditor(Bookmark? item)
+    public void ShowEditor(Bookmark? item)
     {
         if (!IsVisible)
             pendingView = "library";
         pendingEditorItem = item;
         hasPendingEditor = true;
         ShowAndFocus();
-        await EnsureInitializedAsync();
-        if (webReady) PushState(pendingView, false, null, openEditor: true, editorItem: item);
+        _ = RunAfterReadyAsync("ShowEditor", () => PushState(pendingView, false, null, openEditor: true, editorItem: item));
+    }
+
+    private async Task RunAfterReadyAsync(string source, Action? whenReady)
+    {
+        try
+        {
+            await EnsureInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            initTask = null;
+            CrashLog.Report("WebPanel." + source, ex);
+            return;
+        }
+        try
+        {
+            if (webReady) whenReady?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Report("WebPanel." + source, ex);
+        }
+    }
+
+    private static async Task RunSafeAsync(string source, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Report(source, ex);
+        }
     }
 
     public void RefreshIfVisible()
@@ -630,11 +660,12 @@ public partial class WebPanelWindow : Window
             case "downloadAndInstallUpdate":
                 string dlUrl = root.TryGetProperty("downloadUrl", out var dlEl) ? (dlEl.GetString() ?? "") : "";
                 string assetName = root.TryGetProperty("assetName", out var anEl) ? (anEl.GetString() ?? "") : "";
+                string assetSha256 = root.TryGetProperty("assetSha256", out var shaEl) ? (shaEl.GetString() ?? "") : "";
                 if (!string.IsNullOrWhiteSpace(dlUrl))
                 {
                     var curSettings = controller.Data.Settings;
                     string effectiveUrl = UpdateService.ApplyMirror(dlUrl, curSettings.UseGithubMirror, curSettings.GithubMirrorUrl);
-                    _ = HandleDownloadAndInstallUpdateAsync(effectiveUrl, assetName);
+                    _ = HandleDownloadAndInstallUpdateAsync(effectiveUrl, assetName, assetSha256);
                 }
                 break;
 
@@ -657,22 +688,23 @@ public partial class WebPanelWindow : Window
                 if (root.TryGetProperty("paths", out var pathsEl) && pathsEl.ValueKind == JsonValueKind.Array)
                 {
                     var list = pathsEl.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrWhiteSpace(x)).Cast<string>().ToList();
-                    _ = LoadIconsAsync(list);
+                    _ = RunSafeAsync("WebPanel.LoadIcons", () => LoadIconsAsync(list));
                 }
                 break;
         }
     }
 
-    private async void HandleLaunch(JsonElement root)
+    private void HandleLaunch(JsonElement root)
     {
         if (TryFindBookmark(root, out var bm))
         {
-            await controller.LaunchAsync(bm);
+            _ = RunSafeAsync("WebPanel.Launch", () => controller.LaunchAsync(bm));
             return;
         }
         if (root.TryGetProperty("path", out var pEl) && pEl.GetString() is string path && !string.IsNullOrWhiteSpace(path))
         {
-            await controller.LaunchAsync(new Bookmark { Name = BookmarkEditor.SuggestDisplayName(path), Path = path });
+            _ = RunSafeAsync("WebPanel.LaunchPath", () =>
+                controller.LaunchAsync(new Bookmark { Name = BookmarkEditor.SuggestDisplayName(path), Path = path }));
         }
     }
 
@@ -749,7 +781,7 @@ public partial class WebPanelWindow : Window
         }
     }
 
-    private async void HandlePickIconForBookmark()
+    private void HandlePickIconForBookmark()
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
@@ -758,16 +790,20 @@ public partial class WebPanelWindow : Window
             DereferenceLinks = false
         };
         if (dlg.ShowDialog(this) != true) return;
-        string? dataUri = await icons.GetDataUriAsync(dlg.FileName);
-        PostJson(new
+        string filePath = dlg.FileName;
+        _ = RunSafeAsync("WebPanel.PickBookmarkIcon", async () =>
         {
-            type = "pickedBookmarkIcon",
-            path = dlg.FileName,
-            dataUri
+            string? dataUri = await icons.GetDataUriAsync(filePath);
+            PostJson(new
+            {
+                type = "pickedBookmarkIcon",
+                path = filePath,
+                dataUri
+            });
         });
     }
 
-    private async void HandlePickIconForGroup()
+    private void HandlePickIconForGroup()
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
@@ -776,12 +812,16 @@ public partial class WebPanelWindow : Window
             DereferenceLinks = false
         };
         if (dlg.ShowDialog(this) != true) return;
-        string? dataUri = await icons.GetDataUriAsync(dlg.FileName);
-        PostJson(new
+        string filePath = dlg.FileName;
+        _ = RunSafeAsync("WebPanel.PickGroupIcon", async () =>
         {
-            type = "pickedGroupIcon",
-            path = dlg.FileName,
-            dataUri
+            string? dataUri = await icons.GetDataUriAsync(filePath);
+            PostJson(new
+            {
+                type = "pickedGroupIcon",
+                path = filePath,
+                dataUri
+            });
         });
     }
 
@@ -802,7 +842,8 @@ public partial class WebPanelWindow : Window
                 releaseNotes = result.ReleaseNotes,
                 releasePageUrl = result.ReleasePageUrl,
                 assetName = result.AssetName,
-                downloadUrl = result.DownloadUrl
+                downloadUrl = result.DownloadUrl,
+                assetSha256 = result.AssetSha256
             });
             PostToast(result.HasUpdate ? $"发现新版本 v{result.LatestVersion}" : $"当前已是最新版本 v{result.CurrentVersion}");
         }
@@ -816,9 +857,20 @@ public partial class WebPanelWindow : Window
             });
             PostToast($"检查更新失败：{ex.Message}");
         }
+        catch (Exception ex)
+        {
+            CrashLog.Report("WebPanel.CheckUpdate", ex);
+            PostJson(new
+            {
+                type = "updateStatus",
+                ok = false,
+                error = ex.Message
+            });
+            PostToast($"检查更新失败：{ex.Message}");
+        }
     }
 
-    private async Task HandleDownloadAndInstallUpdateAsync(string downloadUrl, string assetName)
+    private async Task HandleDownloadAndInstallUpdateAsync(string downloadUrl, string assetName, string assetSha256)
     {
         try
         {
@@ -826,13 +878,20 @@ public partial class WebPanelWindow : Window
             string installerPath = await UpdateService.DownloadInstallerAsync(
                 downloadUrl,
                 assetName,
-                pct => _ = Dispatcher.InvokeAsync(() => PostJson(new { type = "updateProgress", percent = pct })));
+                pct => _ = Dispatcher.InvokeAsync(() => PostJson(new { type = "updateProgress", percent = pct })),
+                expectedSha256: assetSha256);
             PostToast("安装包下载完成，正在启动升级安装程序…");
             await Task.Delay(500);
             UpdateService.LaunchInstallerAndExit(installerPath);
         }
-        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or TaskCanceledException or Win32Exception)
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or IOException or InvalidDataException or TaskCanceledException or Win32Exception)
         {
+            PostJson(new { type = "updateError", error = ex.Message });
+            PostToast($"下载或启动升级包失败：{ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Report("WebPanel.DownloadUpdate", ex);
             PostJson(new { type = "updateError", error = ex.Message });
             PostToast($"下载或启动升级包失败：{ex.Message}");
         }
@@ -883,12 +942,18 @@ public partial class WebPanelWindow : Window
             if (s.ExplorerContextMenu)
             {
                 try { ExplorerMenuService.SetRegistered(true, null, s.IsEnglish); }
-                catch (Exception) { }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
+                {
+                    CrashLog.Report("WebPanel.ExplorerMenuLanguage", ex);
+                }
             }
             if (ExplorerMenuService.IsDesktopBackgroundRegistered())
             {
                 try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, s.IsEnglish); }
-                catch (Exception) { }
+                catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
+                {
+                    CrashLog.Report("WebPanel.DesktopMenuLanguage", ex);
+                }
             }
         }
         if (sEl.TryGetProperty("showIconLabels", out var silEl))

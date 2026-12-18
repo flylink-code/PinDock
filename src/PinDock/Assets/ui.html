@@ -1532,6 +1532,7 @@ let toastTimer = null;
 let selectedPresetKey = 'code';
 let pendingUpdateDownloadUrl = '';
 let pendingUpdateAssetName = '';
+let pendingUpdateAssetSha256 = '';
 
 function send(cmd, payload = {}) {
   if (window.chrome && window.chrome.webview) {
@@ -2539,7 +2540,8 @@ $('#btn-install-update').onclick = () => {
   if (!pendingUpdateDownloadUrl) return;
   send('downloadAndInstallUpdate', {
     downloadUrl: pendingUpdateDownloadUrl,
-    assetName: pendingUpdateAssetName
+    assetName: pendingUpdateAssetName,
+    assetSha256: pendingUpdateAssetSha256
   });
 };
 
@@ -3314,9 +3316,10 @@ if (window.chrome && window.chrome.webview) {
       }
       if (msg.hasUpdate) {
         $('#lbl-update-status').textContent = `发现新版本 v${msg.latestVersion}（当前 v${msg.currentVersion}）`;
-        if (msg.downloadUrl) {
+        if (msg.downloadUrl && msg.assetSha256) {
           pendingUpdateDownloadUrl = msg.downloadUrl;
           pendingUpdateAssetName = msg.assetName || `PinDock-Setup-${msg.latestVersion}.exe`;
+          pendingUpdateAssetSha256 = msg.assetSha256;
           $('#btn-install-update').hidden = false;
           $('#btn-install-update').disabled = false;
           $('#btn-install-update').textContent = `立即升级 v${msg.latestVersion}`;
@@ -3324,7 +3327,8 @@ if (window.chrome && window.chrome.webview) {
             if (!pendingUpdateDownloadUrl) return;
             send('downloadAndInstallUpdate', {
               downloadUrl: pendingUpdateDownloadUrl,
-              assetName: pendingUpdateAssetName
+              assetName: pendingUpdateAssetName,
+              assetSha256: pendingUpdateAssetSha256
             });
           };
         } else {

@@ -174,14 +174,18 @@ public sealed class AppController : IDisposable
                 ExplorerMenuService.SetRegistered(true, null, Data.Settings.IsEnglish);
                 Data.Settings.ExplorerContextMenu = true;
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
             {
+                CrashLog.Report("ExplorerMenu.StartupRegister", ex);
             }
         }
         if (ExplorerMenuService.IsDesktopBackgroundRegistered())
         {
             try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, Data.Settings.IsEnglish); }
-            catch (Exception) { }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
+            {
+                CrashLog.Report("ExplorerMenu.StartupDesktopRegister", ex);
+            }
         }
 
         dock.Bind(Data);
@@ -365,12 +369,18 @@ public sealed class AppController : IDisposable
         if (Data.Settings.ExplorerContextMenu)
         {
             try { ExplorerMenuService.SetRegistered(true, null, Data.Settings.IsEnglish); }
-            catch (Exception) { }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
+            {
+                CrashLog.Report("ExplorerMenu.ToggleLanguage", ex);
+            }
         }
         if (ExplorerMenuService.IsDesktopBackgroundRegistered())
         {
             try { ExplorerMenuService.SetDesktopBackgroundRegistered(true, null, Data.Settings.IsEnglish); }
-            catch (Exception) { }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException or Win32Exception)
+            {
+                CrashLog.Report("ExplorerMenu.ToggleLanguageDesktop", ex);
+            }
         }
         ApplySettings();
         webPanel.RefreshIfVisible();

@@ -2,6 +2,13 @@
 
 All notable changes to **PinDock** will be documented in this file.
 
+## [0.1.24] - 2026-12-18
+
+### Fixed & Improved
+- **修复收藏导出 JSON 丢失部分设置**：补齐 `ThemeContrast`、`ActiveCustomThemeId`、`CustomThemes`（深拷贝）、`AutoHideRevealDelayMs`、`MaximizedAutoHideMode`、`EnableAppRecentPreview`，保证导出配置完整保留。
+- **增强在线升级安全性与可靠性**：自动更新仅匹配 `PinDock-Setup-*.exe` 安装包资产，并通过 GitHub Release 资产 `digest`、发布说明或同名 `.sha256` 校验文件获取 SHA256；下载必须校验 SHA256，缺失或校验失败将中止升级，单个镜像校验失败自动切换下一个候选源。构建脚本同步生成 `PinDock-Setup-<Version>.exe.sha256`，发布时需一并上传。
+- **治理 WebView 面板异步异常与静默吞错**：移除面板全部 `async void` 入口，统一捕获异常并写入 `crash.log`；WebView2 初始化失败后可重试；收窄资源管理器右键菜单注册、语言切换等处的宽泛异常捕获，并记录失败上下文，避免错误被静默吞掉。
+
 ## [0.1.23] - 2026-12-18
 
 ### Added & Changed
