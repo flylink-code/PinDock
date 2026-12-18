@@ -1128,8 +1128,8 @@ input[type="range"] {
           </div>
           <div class="row" id="row-avoid-maximized">
             <span>
-              <strong id="lbl-avoid-maximized-title">最大化窗口时自动避让（macOS 风格）</strong>
-              <small id="lbl-avoid-maximized-desc">仅在常驻显示并保持置顶时生效：前台窗口最大化时自动收起到屏幕边缘，推边/悬停可唤出，切回普通窗口后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制</small>
+              <strong id="lbl-avoid-maximized-title">最大化或大窗口遮挡时自动避让（macOS 风格）</strong>
+              <small id="lbl-avoid-maximized-desc">仅在常驻显示并保持置顶时生效：前台窗口最大化，或接近全屏的大窗口遮挡 Dock 时自动收起到屏幕边缘，推边/悬停可唤出，移开/缩小后恢复常驻；普通小窗口不触发，真正全屏仍由上方「全屏应用时自动避让」控制</small>
             </span>
             <button class="switch" id="sw-avoid-maximized" role="switch" aria-checked="true"></button>
           </div>
@@ -3087,10 +3087,10 @@ function applyI18n() {
       maxSel.options[3].textContent = tr('普通悬停延时', 'Standard Hover Delay');
     }
     if ($('#lbl-avoid-maximized-title')) {
-      $('#lbl-avoid-maximized-title').textContent = tr('最大化窗口时自动避让（macOS 风格）', 'Auto-Hide When Maximized (macOS Style)');
+      $('#lbl-avoid-maximized-title').textContent = tr('最大化或大窗口遮挡时自动避让（macOS 风格）', 'Auto-Hide When Maximized or Obscured (macOS Style)');
       $('#lbl-avoid-maximized-desc').textContent = tr(
-        '仅在常驻显示并保持置顶时生效：前台窗口最大化时自动收起到屏幕边缘，推边/悬停可唤出，切回普通窗口后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制',
-        'Active only in Always Visible + Keep on Top: when the foreground window is maximized, PinDock tucks away to the screen edge and reveals on edge push/hover, then restores when a normal window is active; true fullscreen is still controlled by “Avoid fullscreen apps” above');
+        '仅在常驻显示并保持置顶时生效：前台窗口最大化，或接近全屏的大窗口遮挡 Dock 时自动收起到屏幕边缘，推边/悬停可唤出，移开/缩小后恢复常驻；普通小窗口不触发，真正全屏仍由上方「全屏应用时自动避让」控制',
+        'Active only in Always Visible + Keep on Top: when the foreground window is maximized, or a near-fullscreen large window overlaps the Dock, PinDock tucks away to the screen edge and reveals on edge push/hover, then restores after the window moves or shrinks; small windows do not trigger this, and true fullscreen is still controlled by “Avoid fullscreen apps” above');
     }
     const mode = (state.settings && state.settings.maximizedAutoHideMode) || 'EdgePush';
     const descMap = {

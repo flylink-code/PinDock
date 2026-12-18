@@ -340,6 +340,19 @@ try
         FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, true, primaryMon, work))
         throw new Exception("Own-process or cloaked window must not trigger persistent avoidance");
 
+    // 非最大化但接近全屏的大窗口遮挡 Dock 时也应触发避让
+    var topDock = new ScreenRect(472, 18, 895, 88);
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 900), "Qt51514QWindowIcon", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Near-fullscreen restored window overlapping top Dock must trigger avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 140, 1800, 850), "BelowDockWindow", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Large window that does not overlap Dock must not trigger avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(900, 60, 200, 200), "SmallWindow", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Small window overlapping Dock must not trigger avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 600), "WideShortWindow", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Wide but short window must not trigger large-window avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, primaryMon, "BorderlessFullscreen", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("True fullscreen overlapping Dock must still be left to AvoidFullscreen");
+
     // 7) 新设置持久化与边界校验
     if (!new AppSettings().AvoidMaximizedWindows)
         throw new Exception("AvoidMaximizedWindows must default to enabled");
@@ -618,8 +631,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.24")
-        throw new Exception($"Expected version 0.1.24, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.25")
+        throw new Exception($"Expected version 0.1.25, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))

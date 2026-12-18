@@ -155,8 +155,8 @@ public sealed class FullscreenWatcher : IDisposable
             workArea);
     }
 
-    /// <summary>实时判断当前前台窗口在 Dock 所在显示器上是否处于标准最大化（不覆盖整块显示器的无边框最大化也算）。</summary>
-    public static bool IsForegroundMaximized(ScreenRect? monitorBounds, ScreenRect? workArea)
+    /// <summary>实时判断当前前台窗口是否最大化了 Dock 所在显示器，或大窗口遮挡了 Dock 区域。</summary>
+    public static bool IsForegroundMaximized(ScreenRect? monitorBounds, ScreenRect? workArea, ScreenRect? dockBounds = null)
     {
         IntPtr fg = GetForegroundWindow();
         if (fg == IntPtr.Zero)
@@ -180,12 +180,13 @@ public sealed class FullscreenWatcher : IDisposable
             minimized,
             cloaked,
             monitorBounds,
-            workArea);
+            workArea,
+            dockBounds);
     }
 
     /// <summary>
-    /// 标准最大化判定：覆盖整块显示器的无边框窗口视为真正全屏，由 AvoidFullscreen 独立处理，
-    /// 此处只返回“占满工作区但未覆盖整块显示器”的最大化/无边框最大化状态。
+    /// 标准最大化与大窗口遮挡判定：覆盖整块显示器的无边框窗口视为真正全屏，由 AvoidFullscreen 独立处理；
+    /// 此外接近全屏的非最大化窗口如果与 Dock 区域重叠，也视为需要临时避让的遮挡状态。
     /// </summary>
     public static bool EvaluateMaximizedState(
         bool hasForeground,
@@ -197,7 +198,8 @@ public sealed class FullscreenWatcher : IDisposable
         bool isForegroundMinimized,
         bool isForegroundCloaked,
         ScreenRect? monitorBounds,
-        ScreenRect? workArea)
+        ScreenRect? workArea,
+        ScreenRect? dockBounds = null)
     {
         if (monitorBounds is not ScreenRect mon || mon.Width <= 0 || mon.Height <= 0)
             return false;
@@ -228,15 +230,28 @@ public sealed class FullscreenWatcher : IDisposable
                               fg.Y <= target.Y + tolerance &&
                               fg.X + fg.Width >= target.X + target.Width - tolerance &&
                               fg.Y + fg.Height >= target.Y + target.Height - tolerance;
-        if (!coversWorkArea)
-            return false;
 
         const double monitorTolerance = 2;
         bool coversMonitor = fg.X <= mon.X + monitorTolerance &&
                              fg.Y <= mon.Y + monitorTolerance &&
                              fg.X + fg.Width >= mon.X + mon.Width - monitorTolerance &&
                              fg.Y + fg.Height >= mon.Y + mon.Height - monitorTolerance;
-        return !coversMonitor;
+        if (coversWorkArea)
+            return !coversMonitor;
+
+        if (dockBounds is not ScreenRect dock || dock.Width <= 0 || dock.Height <= 0)
+            return false;
+
+        const double minWidthRatio = 0.85;
+        const double minHeightRatio = 0.80;
+        if (fg.Width < target.Width * minWidthRatio || fg.Height < target.Height * minHeightRatio)
+            return false;
+
+        const double dockPadding = 4;
+        return fg.X < dock.X + dock.Width + dockPadding &&
+               fg.X + fg.Width > dock.X - dockPadding &&
+               fg.Y < dock.Y + dock.Height + dockPadding &&
+               fg.Y + fg.Height > dock.Y - dockPadding;
     }
 
     public static bool EvaluateMaximizedOrFullscreenState(

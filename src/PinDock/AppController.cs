@@ -10,6 +10,9 @@ namespace PinDock;
 
 public sealed class AppController : IDisposable
 {
+    private const int PersistentAvoidEnterDelayMs = 200;
+    private const int PersistentAvoidExitDelayMs = 300;
+
     private readonly LibraryStore store;
     private readonly ShellIconService icons = new();
     private readonly ThemeService theme = new();
@@ -27,6 +30,8 @@ public sealed class AppController : IDisposable
     private bool dialogOpen;
     private bool suppressedByFullscreen;
     private bool persistentAvoidActive;
+    private long persistentAvoidMatchSince;
+    private long persistentAvoidClearSince;
     private bool disposed;
     // 常驻模式下表示“被快捷键临时收起”，快捷键呼出模式下表示“被快捷键呼出”。
     private bool toggled;
@@ -139,7 +144,7 @@ public sealed class AppController : IDisposable
             () => Data.Settings.DockEdge,
             () => Data.Settings.AutoHideRevealDelayMs,
             () => Data.Settings.MaximizedAutoHideMode,
-            () => FullscreenWatcher.IsForegroundMaximizedOrFullscreen(dock.CurrentMonitorBounds, dock.CurrentWorkArea),
+            () => persistentAvoidActive || FullscreenWatcher.IsForegroundMaximizedOrFullscreen(dock.CurrentMonitorBounds, dock.CurrentWorkArea),
             OnAutoHideHiddenHealthCheck);
         autoHide.StateChanged += _ => SyncVisuals();
         autoHide.MaximizedEdgeSuppressionChanged += _ => SyncVisuals();
@@ -808,6 +813,8 @@ public sealed class AppController : IDisposable
         appliedMode = Data.Settings.DisplayMode;
         toggled = false;
         persistentAvoidActive = false;
+        persistentAvoidMatchSince = 0;
+        persistentAvoidClearSince = 0;
         foregroundMaxPollTimer.Stop();
         autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide);
         UpdatePersistentAvoidancePolling();
@@ -830,6 +837,8 @@ public sealed class AppController : IDisposable
         }
 
         foregroundMaxPollTimer.Stop();
+        persistentAvoidMatchSince = 0;
+        persistentAvoidClearSince = 0;
         if (persistentAvoidActive)
         {
             persistentAvoidActive = false;
@@ -843,17 +852,46 @@ public sealed class AppController : IDisposable
         if (disposed)
             return;
 
-        bool active = IsPersistentAvoidanceConfigured &&
-                      AutoHideLogic.ShouldUsePersistentAvoidance(
-                          appliedMode,
-                          Data.Settings.Topmost,
-                          Data.Settings.AvoidMaximizedWindows,
-                          suppressedByFullscreen,
-                          FullscreenWatcher.IsForegroundMaximized(dock.CurrentMonitorBounds, dock.CurrentWorkArea));
-        if (active == persistentAvoidActive)
-            return;
+        bool obstructing = IsPersistentAvoidanceConfigured &&
+                           AutoHideLogic.ShouldUsePersistentAvoidance(
+                               appliedMode,
+                               Data.Settings.Topmost,
+                               Data.Settings.AvoidMaximizedWindows,
+                               suppressedByFullscreen,
+                               FullscreenWatcher.IsForegroundMaximized(
+                                   dock.CurrentMonitorBounds,
+                                   dock.CurrentWorkArea,
+                                   dock.CurrentBounds));
+        long now = Environment.TickCount64;
 
-        persistentAvoidActive = active;
+        if (!obstructing)
+        {
+            persistentAvoidMatchSince = 0;
+            if (!persistentAvoidActive)
+            {
+                persistentAvoidClearSince = 0;
+                return;
+            }
+            if (persistentAvoidClearSince == 0)
+                persistentAvoidClearSince = now;
+            if (now - persistentAvoidClearSince < PersistentAvoidExitDelayMs)
+                return;
+            persistentAvoidClearSince = 0;
+            persistentAvoidActive = false;
+            autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide);
+            SyncVisuals();
+            return;
+        }
+
+        persistentAvoidClearSince = 0;
+        if (persistentAvoidActive)
+            return;
+        if (persistentAvoidMatchSince == 0)
+            persistentAvoidMatchSince = now;
+        if (now - persistentAvoidMatchSince < PersistentAvoidEnterDelayMs)
+            return;
+        persistentAvoidMatchSince = 0;
+        persistentAvoidActive = true;
         autoHide.SetEnabled(appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive);
         SyncVisuals();
     }

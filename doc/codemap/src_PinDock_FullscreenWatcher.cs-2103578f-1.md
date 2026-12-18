@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/FullscreenWatcher.cs) · page 1/1
 
-Source SHA-256: ccac618a456145e4c2710ce8e8b771a5aceedb2fa613e2f2f5580c7dfb3dbe8e
+Source SHA-256: 7507e45e5ec1c4eaaf7c96c695bb7a63f187b70f6ab21a031e5940cdf7e07db5
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -20,18 +20,18 @@ Source SHA-256: ccac618a456145e4c2710ce8e8b771a5aceedb2fa613e2f2f5580c7dfb3dbe8e
 | EvaluateFullscreenState | method_declaration | PinDock::FullscreenWatcher | [93](../../src/PinDock/FullscreenWatcher.cs#L93) |
 | IsForegroundMaximizedOrFullscreen | method_declaration | PinDock::FullscreenWatcher | [130](../../src/PinDock/FullscreenWatcher.cs#L130) |
 | IsForegroundMaximized | method_declaration | PinDock::FullscreenWatcher | [159](../../src/PinDock/FullscreenWatcher.cs#L159) |
-| EvaluateMaximizedState | method_declaration | PinDock::FullscreenWatcher | [190](../../src/PinDock/FullscreenWatcher.cs#L190) |
-| EvaluateMaximizedOrFullscreenState | method_declaration | PinDock::FullscreenWatcher | [242](../../src/PinDock/FullscreenWatcher.cs#L242) |
-| TryGetForegroundRect | method_declaration | PinDock::FullscreenWatcher | [285](../../src/PinDock/FullscreenWatcher.cs#L285) |
-| GetWindowClassName | method_declaration | PinDock::FullscreenWatcher | [299](../../src/PinDock/FullscreenWatcher.cs#L299) |
-| Rect | struct_declaration | PinDock::FullscreenWatcher | [306](../../src/PinDock/FullscreenWatcher.cs#L306) |
-| SHQueryUserNotificationState | method_declaration | PinDock::FullscreenWatcher | [309](../../src/PinDock/FullscreenWatcher.cs#L309) |
-| GetForegroundWindow | method_declaration | PinDock::FullscreenWatcher | [312](../../src/PinDock/FullscreenWatcher.cs#L312) |
-| IsWindowVisible | method_declaration | PinDock::FullscreenWatcher | [315](../../src/PinDock/FullscreenWatcher.cs#L315) |
-| IsIconic | method_declaration | PinDock::FullscreenWatcher | [319](../../src/PinDock/FullscreenWatcher.cs#L319) |
-| IsZoomed | method_declaration | PinDock::FullscreenWatcher | [323](../../src/PinDock/FullscreenWatcher.cs#L323) |
-| GetWindowThreadProcessId | method_declaration | PinDock::FullscreenWatcher | [327](../../src/PinDock/FullscreenWatcher.cs#L327) |
-| GetClassName | method_declaration | PinDock::FullscreenWatcher | [330](../../src/PinDock/FullscreenWatcher.cs#L330) |
-| GetWindowRect | method_declaration | PinDock::FullscreenWatcher | [333](../../src/PinDock/FullscreenWatcher.cs#L333) |
-| DwmGetWindowAttribute | method_declaration | PinDock::FullscreenWatcher | [337](../../src/PinDock/FullscreenWatcher.cs#L337) |
-| DwmGetWindowAttributeRect | method_declaration | PinDock::FullscreenWatcher | [340](../../src/PinDock/FullscreenWatcher.cs#L340) |
+| EvaluateMaximizedState | method_declaration | PinDock::FullscreenWatcher | [191](../../src/PinDock/FullscreenWatcher.cs#L191) |
+| EvaluateMaximizedOrFullscreenState | method_declaration | PinDock::FullscreenWatcher | [257](../../src/PinDock/FullscreenWatcher.cs#L257) |
+| TryGetForegroundRect | method_declaration | PinDock::FullscreenWatcher | [300](../../src/PinDock/FullscreenWatcher.cs#L300) |
+| GetWindowClassName | method_declaration | PinDock::FullscreenWatcher | [314](../../src/PinDock/FullscreenWatcher.cs#L314) |
+| Rect | struct_declaration | PinDock::FullscreenWatcher | [321](../../src/PinDock/FullscreenWatcher.cs#L321) |
+| SHQueryUserNotificationState | method_declaration | PinDock::FullscreenWatcher | [324](../../src/PinDock/FullscreenWatcher.cs#L324) |
+| GetForegroundWindow | method_declaration | PinDock::FullscreenWatcher | [327](../../src/PinDock/FullscreenWatcher.cs#L327) |
+| IsWindowVisible | method_declaration | PinDock::FullscreenWatcher | [330](../../src/PinDock/FullscreenWatcher.cs#L330) |
+| IsIconic | method_declaration | PinDock::FullscreenWatcher | [334](../../src/PinDock/FullscreenWatcher.cs#L334) |
+| IsZoomed | method_declaration | PinDock::FullscreenWatcher | [338](../../src/PinDock/FullscreenWatcher.cs#L338) |
+| GetWindowThreadProcessId | method_declaration | PinDock::FullscreenWatcher | [342](../../src/PinDock/FullscreenWatcher.cs#L342) |
+| GetClassName | method_declaration | PinDock::FullscreenWatcher | [345](../../src/PinDock/FullscreenWatcher.cs#L345) |
+| GetWindowRect | method_declaration | PinDock::FullscreenWatcher | [348](../../src/PinDock/FullscreenWatcher.cs#L348) |
+| DwmGetWindowAttribute | method_declaration | PinDock::FullscreenWatcher | [352](../../src/PinDock/FullscreenWatcher.cs#L352) |
+| DwmGetWindowAttributeRect | method_declaration | PinDock::FullscreenWatcher | [355](../../src/PinDock/FullscreenWatcher.cs#L355) |

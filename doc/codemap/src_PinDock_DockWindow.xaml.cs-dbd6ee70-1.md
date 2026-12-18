@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/DockWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 2da656622ab4f76d5f0a3cc74a417f9d459ab81828afc95c7c3b6a0f673583bd
+Source SHA-256: 8effb22d92e61a95354dbaea5e8db065801673805c3121fb8f453e024d28232b
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |

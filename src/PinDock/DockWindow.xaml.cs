@@ -1516,7 +1516,7 @@ public partial class DockWindow : Window
         var avoidMaximizedItem = new MenuItem
         {
             Tag = s.AvoidMaximizedWindows ? "✓" : "",
-            Header = T("最大化窗口时自动避让（macOS 风格）", "Auto-Hide When Maximized (macOS Style)")
+            Header = T("最大化或大窗口遮挡时自动避让（macOS 风格）", "Auto-Hide When Maximized or Obscured (macOS Style)")
         };
         avoidMaximizedItem.Click += (_, _) =>
         {
