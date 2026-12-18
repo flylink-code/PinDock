@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs) · page 1/1
 
-Source SHA-256: 049457f8b439e41c41c55cc87b5df0616e38eba5da051d0d204addaa14b9e606
+Source SHA-256: d6234e481276c073701b7ea916daceb37238945b6c79a1662228ab08b484c037
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -50,18 +50,18 @@ Source SHA-256: 049457f8b439e41c41c55cc87b5df0616e38eba5da051d0d204addaa14b9e606
 | ResizeWindowByPixels | method_declaration | PinDock.Desktop::DesktopBoxWindow | [916](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L916) |
 | Resize_DragCompleted | method_declaration | PinDock.Desktop::DesktopBoxWindow | [924](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L924) |
 | Window_DragOver | method_declaration | PinDock.Desktop::DesktopBoxWindow | [933](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L933) |
-| Window_Drop | method_declaration | PinDock.Desktop::DesktopBoxWindow | [952](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L952) |
-| TransferPathsIntoDirectory | method_declaration | PinDock.Desktop::DesktopBoxWindow | [982](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L982) |
-| SetupFolderWatcher | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1039](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1039) |
-| ScheduleFolderRefresh | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1068](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1068) |
-| DisposeFolderWatcher | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1078](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1078) |
-| GetEffectiveFolderPath | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1086](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1086) |
-| GetCollapsedPixelHeight | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1089](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1089) |
-| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1092](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1092) |
-| GetDisplayLabel | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1104](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1104) |
-| BuildItemTooltip | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1113](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1113) |
-| OpenPathInExplorer | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1120](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1120) |
-| TrySetClipboardText | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1135](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1135) |
-| NormalizeDir | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1141](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1141) |
-| IsInsideButton | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1144](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1144) |
-| T | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1153](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1153) |
+| Window_Drop | method_declaration | PinDock.Desktop::DesktopBoxWindow | [955](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L955) |
+| TransferPathsIntoDirectory | method_declaration | PinDock.Desktop::DesktopBoxWindow | [991](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L991) |
+| SetupFolderWatcher | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1048](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1048) |
+| ScheduleFolderRefresh | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1077](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1077) |
+| DisposeFolderWatcher | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1087](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1087) |
+| GetEffectiveFolderPath | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1095](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1095) |
+| GetCollapsedPixelHeight | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1098](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1098) |
+| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1101](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1101) |
+| GetDisplayLabel | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1113](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1113) |
+| BuildItemTooltip | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1122](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1122) |
+| OpenPathInExplorer | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1129](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1129) |
+| TrySetClipboardText | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1144](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1144) |
+| NormalizeDir | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1150](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1150) |
+| IsInsideButton | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1153](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1153) |
+| T | method_declaration | PinDock.Desktop::DesktopBoxWindow | [1162](../../src/PinDock/Desktop/DesktopBoxWindow.xaml.cs#L1162) |

@@ -4,13 +4,13 @@
 
 [Module](tests.md) · [Source](../../tests/PinDock.Tests/Program.cs) · page 1/1
 
-Source SHA-256: 3b1a3b79a072bd05b40dadb902aa26dc9ff3869732a4d11ad6a43d8088409ebd
+Source SHA-256: e199886fb581dd98578ae8854c5e16abc5ee96b408cea96c09b6181fe41f4963
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | (no extracted declarations) | | | |
 
-Parser recovery: 220 diagnostic(s). Inspect source; extraction may be incomplete.
+Parser recovery: 233 diagnostic(s). Inspect source; extraction may be incomplete.
 - line 1: ERROR
 - line 571: ERROR
 - line 571: ERROR

@@ -420,6 +420,14 @@ public partial class WebPanelWindow : Window
                     : I18n.T(controller.Data.Settings, "已关闭桌面整理模式（已恢复原生桌面）", "Desktop Mode turned off"));
                 break;
 
+            case "desktopToggleNativeHybrid":
+                bool nativeHybrid = root.TryGetProperty("enabled", out var nhEl) && nhEl.GetBoolean();
+                controller.DesktopBoxes.SetNativeHybridMode(nativeHybrid);
+                PostToast(nativeHybrid
+                    ? I18n.T(controller.Data.Settings, "已开启原生桌面混合模式：未整理文件保留原生图标与排序", "Native hybrid desktop enabled")
+                    : I18n.T(controller.Data.Settings, "已切换为经典模拟桌面模式", "Switched to classic emulated desktop mode"));
+                break;
+
             case "desktopToggleHideNative":
                 bool hideNative = root.TryGetProperty("hide", out var hnEl) && hnEl.GetBoolean();
                 controller.SetHideNativeDesktopIcons(hideNative);
@@ -1150,6 +1158,8 @@ public partial class WebPanelWindow : Window
             ["desktop"] = new
             {
                 enabled = controller.DesktopBoxes.Workspace.DesktopModeEnabled,
+                nativeHybridMode = controller.DesktopBoxes.Workspace.NativeHybridMode,
+                parkedNativeCount = controller.DesktopBoxes.Workspace.ParkedNativeIcons.Count,
                 hideNativeIcons = controller.DesktopBoxes.Workspace.HideNativeDesktopIcons,
                 smartAppCategorization = controller.DesktopBoxes.Workspace.SmartAppCategorization,
                 organizeAsFolderIcons = controller.DesktopBoxes.Workspace.OrganizeAsFolderIcons,

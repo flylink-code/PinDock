@@ -862,7 +862,15 @@ input[type="range"] {
             <button class="switch" id="sw-desktop-mode" role="switch" aria-checked="false"></button>
           </div>
 
-          <div class="row">
+          <div class="row" id="row-desktop-native-hybrid">
+            <span>
+              <strong id="lbl-desktop-native-hybrid">原生桌面混合模式（保留原生图标与排序）</strong>
+              <small id="lbl-desktop-native-hybrid-desc">未整理的文件保留 Windows 原生桌面图标与排序，可把原生图标拖入分类文件夹接管；关闭则退回模拟桌面图标模式</small>
+            </span>
+            <button class="switch" id="sw-desktop-native-hybrid" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="row" id="row-desktop-hide-native">
             <span>
               <strong id="lbl-desktop-hide-native">隐藏系统原生桌面图标</strong>
               <small id="lbl-desktop-hide-native-desc">仅在桌面模式开启时生效；退出 PinDock 或关闭桌面模式时自动恢复原生图标</small>
@@ -870,7 +878,7 @@ input[type="range"] {
             <button class="switch" id="sw-desktop-hide-native" role="switch" aria-checked="false"></button>
           </div>
 
-          <div class="row">
+          <div class="row" id="row-desktop-keep-sys">
             <span>
               <strong id="lbl-desktop-keep-sys">隐藏原生图标时，保留系统图标在桌面不动</strong>
               <small id="lbl-desktop-keep-sys-desc">自动读取原生位置原地保留所选系统图标（支持双击打开、拖动位置、拖文件进回收站与右键清空）</small>
@@ -2690,6 +2698,10 @@ if ($('#sw-desktop-mode')) {
     const next = !(state.desktop && state.desktop.enabled);
     send('desktopToggleMode', { enabled: next });
   };
+  $('#sw-desktop-native-hybrid').onclick = () => {
+    const next = !(state.desktop && state.desktop.nativeHybridMode !== false);
+    send('desktopToggleNativeHybrid', { enabled: next });
+  };
   $('#sw-desktop-hide-native').onclick = () => {
     const next = !(state.desktop && state.desktop.hideNativeIcons);
     send('desktopToggleHideNative', { hide: next });
@@ -2744,12 +2756,26 @@ function renderDesktopSettingsUi() {
   if (!swMode || !swHide) return;
 
   swMode.setAttribute('aria-checked', String(!!d.enabled));
+  const hybrid = d.nativeHybridMode !== false;
+  const swHybrid = $('#sw-desktop-native-hybrid');
+  if (swHybrid) {
+    swHybrid.setAttribute('aria-checked', String(hybrid));
+    swHybrid.disabled = !d.enabled;
+  }
+  const rowHybrid = $('#row-desktop-native-hybrid');
+  if (rowHybrid) rowHybrid.hidden = false;
+  const rowHideNative = $('#row-desktop-hide-native');
+  if (rowHideNative) rowHideNative.hidden = hybrid;
   swHide.setAttribute('aria-checked', String(!!d.hideNativeIcons));
-  swHide.disabled = !d.enabled;
+  swHide.disabled = !d.enabled || hybrid;
 
   const swKeepSys = $('#sw-desktop-keep-sys');
   const keepEnabled = d.keepSystemIcons !== false;
+  const rowKeepSys = $('#row-desktop-keep-sys');
+  if (rowKeepSys) rowKeepSys.hidden = hybrid;
   if (swKeepSys) swKeepSys.setAttribute('aria-checked', String(keepEnabled));
+  const rowSysIcons = $('#row-desktop-sys-icons');
+  if (rowSysIcons) rowSysIcons.hidden = hybrid || !keepEnabled;
   const swSmartCat = $('#sw-desktop-smart-cat');
   if (swSmartCat) swSmartCat.setAttribute('aria-checked', String(d.smartAppCategorization !== false));
   const useFolderIcons = d.organizeAsFolderIcons !== false;

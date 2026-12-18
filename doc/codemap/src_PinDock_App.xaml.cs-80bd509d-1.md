@@ -4,13 +4,14 @@
 
 [Module](app.md) · [Source](../../src/PinDock/App.xaml.cs) · page 1/1
 
-Source SHA-256: 4c0aa299e6166a442ef249b21d634ea64b65e717ad4360386879a43bb0776929
+Source SHA-256: 6c8570c48e5b704e9a38e3cfb2be6d23327f91a38f69c68b21cd17a06c525874
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [6](../../src/PinDock/App.xaml.cs#L6) |
 | App | class_declaration | PinDock | [8](../../src/PinDock/App.xaml.cs#L8) |
 | OnStartup | method_declaration | PinDock::App | [16](../../src/PinDock/App.xaml.cs#L16) |
-| SendToRunningInstance | method_declaration | PinDock::App | [61](../../src/PinDock/App.xaml.cs#L61) |
-| ListenForCommandsAsync | method_declaration | PinDock::App | [75](../../src/PinDock/App.xaml.cs#L75) |
-| OnExit | method_declaration | PinDock::App | [114](../../src/PinDock/App.xaml.cs#L114) |
+| TryRunDesktopIconGuard | method_declaration | PinDock::App | [71](../../src/PinDock/App.xaml.cs#L71) |
+| SendToRunningInstance | method_declaration | PinDock::App | [109](../../src/PinDock/App.xaml.cs#L109) |
+| ListenForCommandsAsync | method_declaration | PinDock::App | [123](../../src/PinDock/App.xaml.cs#L123) |
+| OnExit | method_declaration | PinDock::App | [162](../../src/PinDock/App.xaml.cs#L162) |

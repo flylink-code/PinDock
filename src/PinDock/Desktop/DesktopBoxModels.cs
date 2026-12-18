@@ -148,6 +148,14 @@ public sealed class DesktopWorkspaceData
     public bool DesktopModeEnabled { get; set; }
     public bool HideNativeDesktopIcons { get; set; }
     public bool NativeIconsHiddenByPinDock { get; set; }
+    // 原生桌面混合模式：保留 Explorer 原生桌面（未接管文件保持原生图标与排序），
+    // 仅把已归入可见分类盒子的桌面图标通过 IFolderView 移到屏外；关闭时退回旧版“隐藏原生图标 + 桌面图标窗口模拟”。
+    public bool NativeHybridMode { get; set; } = true;
+    // 被移到屏外的原生桌面图标路径 → 接管前的原始视图坐标（用于退出/崩溃后恢复）
+    public Dictionary<string, DesktopIconPosition> ParkedNativeIcons { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    // 接管屏外图标期间临时关闭的桌面视图标志（自动排列/对齐网格）
+    public bool HasSavedDesktopFolderFlags { get; set; }
+    public uint SavedDesktopFolderFlags { get; set; }
     public bool SmartAppCategorization { get; set; } = true;
     public bool OrganizeAsFolderIcons { get; set; } = true;
     public DesktopFolderAnchor FolderAnchor { get; set; } = DesktopFolderAnchor.Right;

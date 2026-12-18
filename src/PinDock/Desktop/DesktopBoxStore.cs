@@ -128,6 +128,21 @@ public sealed class DesktopBoxStore
         }
         data.CategoryOverrides = cleanedOverrides;
 
+        var cleanedParked = new Dictionary<string, DesktopIconPosition>(StringComparer.OrdinalIgnoreCase);
+        if (data.ParkedNativeIcons is not null)
+        {
+            foreach (var kv in data.ParkedNativeIcons)
+            {
+                if (string.IsNullOrWhiteSpace(kv.Key) || kv.Value is null ||
+                    !double.IsFinite(kv.Value.X) || !double.IsFinite(kv.Value.Y))
+                    continue;
+                cleanedParked[kv.Key.Trim()] = kv.Value;
+            }
+        }
+        data.ParkedNativeIcons = cleanedParked;
+        if (!data.HasSavedDesktopFolderFlags)
+            data.SavedDesktopFolderFlags = 0;
+
         var seen = new HashSet<Guid>();
         var cleaned = new List<DesktopBoxConfig>(data.Boxes.Count);
         foreach (var box in data.Boxes)

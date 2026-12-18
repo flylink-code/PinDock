@@ -548,8 +548,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.21")
-        throw new Exception($"Expected version 0.1.21, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.22")
+        throw new Exception($"Expected version 0.1.22, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -1137,6 +1137,55 @@ try
             unmanagedCandidates, communicationOnly, smartAppCategorization: true,
             excludedPaths: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { reportDoc.FullPath }).Contains(reportDoc.FullPath))
         throw new Exception("FindUnmanagedDesktopPaths must skip explicitly excluded paths");
+
+    // 原生桌面混合模式：找出被可见分类盒子接管的桌面路径（其余项目由原生桌面继续显示与排序）
+    var managedPaths = DesktopOrganizerService.FindManagedDesktopPaths(
+        unmanagedCandidates, communicationOnly, smartAppCategorization: true);
+    if (!managedPaths.Contains(wechatShortcut.FullPath) ||
+        managedPaths.Contains(reportDoc.FullPath) ||
+        managedPaths.Contains(newFolder.FullPath) ||
+        managedPaths.Contains(unknownApp.FullPath))
+        throw new Exception("FindManagedDesktopPaths did not separate covered and uncovered desktop items");
+    if (!DesktopOrganizerService.FindManagedDesktopPaths(
+            unmanagedCandidates, communicationOnly, smartAppCategorization: true,
+            categoryOverrides: overrideToCommunication).Contains(reportDoc.FullPath))
+        throw new Exception("FindManagedDesktopPaths ignored category overrides");
+    if (DesktopOrganizerService.FindManagedDesktopPaths(
+            unmanagedCandidates, communicationOnly, smartAppCategorization: true,
+            excludedPaths: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { wechatShortcut.FullPath }).Contains(wechatShortcut.FullPath))
+        throw new Exception("FindManagedDesktopPaths must skip explicitly excluded paths");
+    if (DesktopOrganizerService.IsOnDesktop(reportDoc.FullPath))
+        throw new Exception("IsOnDesktop must reject paths outside desktop directories");
+    var realDesktop = DesktopOrganizerService.GetSystemDesktopDirectories().FirstOrDefault();
+    if (realDesktop is not null && !DesktopOrganizerService.IsOnDesktop(Path.Combine(realDesktop, "PinDock-probe.txt")))
+        throw new Exception("IsOnDesktop did not recognize a direct desktop child path");
+    if (!DesktopNativeIconService.IsParked((DesktopNativeIconService.ParkX, DesktopNativeIconService.ParkY)) ||
+        DesktopNativeIconService.IsParked((1934, 102)))
+        throw new Exception("Native icon parked-position threshold check failed");
+
+    var newHybridWorkspace = new DesktopWorkspaceData();
+    if (!newHybridWorkspace.NativeHybridMode || newHybridWorkspace.ParkedNativeIcons.Count != 0 ||
+        newHybridWorkspace.HasSavedDesktopFolderFlags)
+        throw new Exception("Native hybrid defaults are unexpected");
+    desktopStore.Save(new DesktopWorkspaceData
+    {
+        NativeHybridMode = false,
+        ParkedNativeIcons = new Dictionary<string, DesktopIconPosition>(StringComparer.OrdinalIgnoreCase)
+        {
+            [fakeShortcut] = new DesktopIconPosition { X = 30000, Y = 30000 },
+            ["   "] = new DesktopIconPosition { X = 1, Y = 2 }
+        },
+        HasSavedDesktopFolderFlags = true,
+        SavedDesktopFolderFlags = 0x4
+    });
+    var loadedHybridState = desktopStore.Load();
+    if (loadedHybridState.NativeHybridMode ||
+        loadedHybridState.ParkedNativeIcons.Count != 1 ||
+        !loadedHybridState.ParkedNativeIcons.TryGetValue(fakeShortcut.ToUpperInvariant(), out var parkedPos) ||
+        parkedPos.X != 30000 || parkedPos.Y != 30000 ||
+        !loadedHybridState.HasSavedDesktopFolderFlags ||
+        loadedHybridState.SavedDesktopFolderFlags != 0x4)
+        throw new Exception("Native hybrid parked positions or saved folder flags did not survive round trip");
 
     desktopStore.Save(new DesktopWorkspaceData
     {

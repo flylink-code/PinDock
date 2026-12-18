@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -28,14 +29,25 @@ public sealed class DesktopBoxManager : IDisposable
     private readonly Dictionary<string, DesktopDetachedIconWindow> openDetachedIconWindows = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<FileSystemWatcher> desktopWatchers = [];
     private readonly DispatcherTimer desktopRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(260) };
+    private readonly DesktopNativeIconService nativeIconService = new();
+    private readonly DispatcherTimer nativeParkingTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer nativeParkingDebounceTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private DesktopFolderFlyoutWindow? folderFlyout;
     private DesktopFolderIconWindow? hoveredDropTargetFolder;
     private readonly DesktopMarqueeSelector marqueeSelector;
     private DockEdge lastDockEdge;
     private DisplayMode lastDockDisplayMode;
+    private bool nativeParkingBusy;
+    private bool nativeParkingReschedule;
+    private bool nativeGuardStarted;
+    private int nativePollTicks;
+    private IntPtr nativeListViewHwnd;
+    private IntPtr nativeWinEventHook;
+    private WinEventProc? nativeWinEventProc;
     private bool disposed;
 
     public DesktopWorkspaceData Workspace { get; }
+    public bool IsNativeHybridActive => Workspace.DesktopModeEnabled && Workspace.NativeHybridMode;
     public bool IsContextMenuOpen { get; private set; }
     public DesktopFolderAnchor EffectiveFolderAnchor =>
         DesktopOrganizerService.ResolveEffectiveFolderAnchor(Workspace.FolderAnchor, controller.Data.Settings.DockEdge);
@@ -65,6 +77,12 @@ public sealed class DesktopBoxManager : IDisposable
             if (disposed) return;
             foreach (string dir in DesktopOrganizerService.GetSystemDesktopDirectories())
                 DirectoryBrowserService.InvalidateCache(dir);
+            if (IsNativeHybridActive)
+            {
+                RefreshCategoryBoxes();
+                ReconcileNativeDesktopParking();
+                return;
+            }
             bool autoChanged = ReconcileAutoUnmanagedDesktopItems();
             RefreshCategoryBoxes();
             SyncDetachedIconWindows();
@@ -74,15 +92,43 @@ public sealed class DesktopBoxManager : IDisposable
                 NotifyStateChanged();
             }
         };
+
+        nativeParkingDebounceTimer.Tick += (_, _) =>
+        {
+            nativeParkingDebounceTimer.Stop();
+            if (disposed || !IsNativeHybridActive) return;
+            ReconcileNativeDesktopParking();
+        };
+
+        nativeParkingTimer.Tick += (_, _) =>
+        {
+            if (disposed || !IsNativeHybridActive)
+            {
+                StopNativeParkingWatch();
+                return;
+            }
+            var handles = DesktopHostService.FindDesktopShellHandles();
+            if (handles.ListView != nativeListViewHwnd)
+            {
+                HookNativeDesktopListView(handles.ListView);
+                RequestReconcileNativeParking();
+                return;
+            }
+            // 常规刷新/排序由 WinEvent 钩子即时触发；这里仅作兜底（约 16 秒一次）
+            if ((Workspace.ParkedNativeIcons.Count > 0 || Workspace.HasSavedDesktopFolderFlags) &&
+                ++nativePollTicks % 8 == 0)
+                RequestReconcileNativeParking();
+        };
     }
 
     public void Initialize()
     {
-        if (Workspace.NativeIconsHiddenByPinDock && (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons))
+        if (Workspace.NativeIconsHiddenByPinDock &&
+            (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons || Workspace.NativeHybridMode))
         {
             RestoreNativeIconsIfHiddenByUs();
         }
-        if (!Workspace.DesktopModeEnabled)
+        if (!Workspace.DesktopModeEnabled || Workspace.NativeHybridMode)
         {
             Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
         }
@@ -90,6 +136,11 @@ public sealed class DesktopBoxManager : IDisposable
         if (Workspace.DesktopModeEnabled)
         {
             ApplyActiveDesktopMode();
+        }
+        else if (Workspace.ParkedNativeIcons.Count > 0 || Workspace.HasSavedDesktopFolderFlags)
+        {
+            RestoreParkedNativeIcons();
+            Save();
         }
     }
 
@@ -190,6 +241,8 @@ public sealed class DesktopBoxManager : IDisposable
         else
         {
             marqueeSelector.SetEnabled(false);
+            StopNativeParkingTimer();
+            RestoreParkedNativeIcons();
             folderFlyout?.Hide();
             CloseAllBoxWindows();
             CloseAllSystemIconWindows();
@@ -207,7 +260,7 @@ public sealed class DesktopBoxManager : IDisposable
     {
         Workspace.HideNativeDesktopIcons = hide;
 
-        if (Workspace.DesktopModeEnabled)
+        if (Workspace.DesktopModeEnabled && !Workspace.NativeHybridMode)
         {
             if (hide)
             {
@@ -227,6 +280,12 @@ public sealed class DesktopBoxManager : IDisposable
             SyncDesktopWatchers();
             marqueeSelector.SetEnabled(Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons);
         }
+        else if (Workspace.NativeHybridMode)
+        {
+            // 原生混合模式始终保留 Explorer 原生桌面图标，该开关只属于旧版模拟模式
+            RestoreNativeIconsIfHiddenByUs();
+            SyncDesktopWatchers();
+        }
         else
         {
             marqueeSelector.SetEnabled(false);
@@ -239,6 +298,62 @@ public sealed class DesktopBoxManager : IDisposable
 
         Save();
         NotifyStateChanged();
+    }
+
+    public void SetNativeHybridMode(bool enabled)
+    {
+        if (Workspace.NativeHybridMode == enabled)
+            return;
+
+        if (!enabled)
+        {
+            StopNativeParkingTimer();
+            RestoreParkedNativeIcons();
+            if (Workspace.DesktopModeEnabled)
+                Workspace.HideNativeDesktopIcons = true;
+        }
+
+        Workspace.NativeHybridMode = enabled;
+        if (enabled)
+            Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
+
+        if (Workspace.DesktopModeEnabled)
+        {
+            ApplyActiveDesktopMode();
+        }
+        else if (!enabled)
+        {
+            CloseAllSystemIconWindows();
+        }
+
+        Save();
+        NotifyStateChanged();
+    }
+
+    /// <summary>
+    /// 判断桌面拖放来源是否包含原生桌面项目；原生混合模式下拖入分类控件即接管并隐藏原生图标。
+    /// </summary>
+    public static bool ContainsDesktopPaths(IEnumerable<string>? paths) =>
+        paths is not null && paths.Any(DesktopOrganizerService.IsOnDesktop);
+
+    /// <summary>
+    /// 原生混合模式：接收从原生桌面拖入分类文件夹/分类盒子的文件，按目标分类接管（必要时覆盖分类）。
+    /// </summary>
+    public bool ManageDroppedDesktopPaths(IReadOnlyList<string> paths, Guid targetBoxId)
+    {
+        if (!IsNativeHybridActive) return false;
+        var box = Workspace.Boxes.FirstOrDefault(b => b.Id == targetBoxId);
+        if (box is null || box.Kind != DesktopBoxKind.DesktopCategory) return false;
+
+        var desktopPaths = paths
+            .Where(DesktopOrganizerService.IsOnDesktop)
+            .Select(p => p.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (desktopPaths.Count == 0) return false;
+
+        MoveItemsToCategory(desktopPaths, box.Category);
+        return true;
     }
 
     public void SetKeepSystemIconsOnDesktop(bool keep)
@@ -273,6 +388,19 @@ public sealed class DesktopBoxManager : IDisposable
         if (Workspace.SmartAppCategorization == enabled)
             return;
         Workspace.SmartAppCategorization = enabled;
+        if (Workspace.DesktopModeEnabled)
+        {
+            if (Workspace.NativeHybridMode)
+            {
+                RefreshCategoryBoxes();
+                ReconcileNativeDesktopParking();
+            }
+            else if (Workspace.HideNativeDesktopIcons)
+            {
+                ReconcileAutoUnmanagedDesktopItems();
+                SyncDetachedIconWindows();
+            }
+        }
         Save();
         NotifyStateChanged();
     }
@@ -347,6 +475,12 @@ public sealed class DesktopBoxManager : IDisposable
         if (string.IsNullOrWhiteSpace(fullPath)) return;
         string normalized = fullPath.Trim();
 
+        if (IsNativeHybridActive)
+        {
+            DetachItemToNativeDesktop(normalized, displayName, dropX, dropY);
+            return;
+        }
+
         openDetachedIconWindows.TryGetValue(normalized, out var existingWin);
         var (dpiX, dpiY) = GetActiveDpiScale();
         double pixelW = Math.Round(84 * dpiX);
@@ -378,6 +512,44 @@ public sealed class DesktopBoxManager : IDisposable
         NotifyStateChanged();
     }
 
+    /// <summary>
+    /// 原生混合模式：拖出分类控件的文件恢复成桌面上的原生图标（取消接管并尽量放到落点）。
+    /// </summary>
+    private void DetachItemToNativeDesktop(string path, string displayName, double dropX, double dropY)
+    {
+        double resolvedX = double.IsFinite(dropX) ? Math.Round(dropX) : 120;
+        double resolvedY = double.IsFinite(dropY) ? Math.Round(dropY) : 120;
+        var existing = Workspace.DetachedDesktopItems.FirstOrDefault(i =>
+            string.Equals(i.Path, path, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+        {
+            Workspace.DetachedDesktopItems.Add(new DetachedDesktopItem
+            {
+                Path = path,
+                Name = string.IsNullOrWhiteSpace(displayName) ? BookmarkEditor.SuggestDisplayName(path) : displayName.Trim(),
+                X = resolvedX,
+                Y = resolvedY,
+                AutoUnmanaged = false
+            });
+        }
+        else
+        {
+            existing.AutoUnmanaged = false;
+            existing.X = resolvedX;
+            existing.Y = resolvedY;
+        }
+
+        // 先保存“显式拖出 + 原屏外位置”，再移动原生图标；若移动失败，后续对账会先恢复到原位置避免丢失在屏外。
+        Save();
+        bool moved = nativeIconService.TrySetScreenTopLeft(path, (int)resolvedX, (int)resolvedY);
+        if (moved && Workspace.ParkedNativeIcons.Remove(path))
+            Save();
+
+        ReconcileNativeDesktopParking();
+        RefreshCategoryBoxes();
+        NotifyStateChanged();
+    }
+
     public void ReattachItemToOrganizer(string fullPath)
     {
         if (string.IsNullOrWhiteSpace(fullPath)) return;
@@ -390,8 +562,15 @@ public sealed class DesktopBoxManager : IDisposable
             win.Close();
 
         var createdBoxes = EnsureCategoryBoxesForPaths([normalized]);
-        ReconcileAutoUnmanagedDesktopItems();
-        SyncDetachedIconWindows();
+        if (Workspace.NativeHybridMode)
+        {
+            ReconcileNativeDesktopParking();
+        }
+        else
+        {
+            ReconcileAutoUnmanagedDesktopItems();
+            SyncDetachedIconWindows();
+        }
         if (createdBoxes.Count > 0 && Workspace.OrganizeAsFolderIcons && Workspace.FolderAnchor != DesktopFolderAnchor.Free)
         {
             ArrangeAllDesktopIcons(DesktopIconSortMode.Default, arrangeSystemIcons: false);
@@ -444,8 +623,15 @@ public sealed class DesktopBoxManager : IDisposable
 
         if (!changed) return;
 
-        ReconcileAutoUnmanagedDesktopItems();
-        SyncDetachedIconWindows();
+        if (Workspace.NativeHybridMode)
+        {
+            ReconcileNativeDesktopParking();
+        }
+        else
+        {
+            ReconcileAutoUnmanagedDesktopItems();
+            SyncDetachedIconWindows();
+        }
         RefreshCategoryBoxes();
         Save();
         NotifyStateChanged();
@@ -618,7 +804,14 @@ public sealed class DesktopBoxManager : IDisposable
         Workspace.DetachedDesktopItems.Clear();
         CloseAllDetachedIconWindows();
         var createdBoxes = EnsureCategoryBoxesForPaths(paths);
-        ReconcileAutoUnmanagedDesktopItems();
+        if (Workspace.NativeHybridMode)
+        {
+            ReconcileNativeDesktopParking();
+        }
+        else
+        {
+            ReconcileAutoUnmanagedDesktopItems();
+        }
         if (createdBoxes.Count > 0 && Workspace.OrganizeAsFolderIcons && Workspace.FolderAnchor != DesktopFolderAnchor.Free)
         {
             ArrangeAllDesktopIcons(DesktopIconSortMode.Default, arrangeSystemIcons: false);
@@ -1096,7 +1289,10 @@ public sealed class DesktopBoxManager : IDisposable
             return 0;
 
         var monitor = MonitorQuery.Resolve(controller.Data.Settings);
-        bool reserveSysColumn = hideNativeIcons && Workspace.KeepSystemIconsOnDesktop && Workspace.KeptSystemIcons.Count > 0;
+        bool reserveSysColumn = !Workspace.NativeHybridMode &&
+                                hideNativeIcons &&
+                                Workspace.KeepSystemIconsOnDesktop &&
+                                Workspace.KeptSystemIcons.Count > 0;
         var style = Workspace.OrganizeAsFolderIcons ? DesktopBoxDisplayStyle.FolderIcon : DesktopBoxDisplayStyle.ExpandedBox;
         var (dpiX, dpiY) = GetActiveDpiScale();
         var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
@@ -1223,7 +1419,11 @@ public sealed class DesktopBoxManager : IDisposable
         {
             if (visible) EnsureBoxWindowShown(box);
             else CloseBoxWindow(id);
-            if (Workspace.HideNativeDesktopIcons)
+            if (Workspace.NativeHybridMode)
+            {
+                ReconcileNativeDesktopParking();
+            }
+            else if (Workspace.HideNativeDesktopIcons)
             {
                 ReconcileAutoUnmanagedDesktopItems();
                 SyncDetachedIconWindows();
@@ -1240,10 +1440,17 @@ public sealed class DesktopBoxManager : IDisposable
         folderFlyout?.Hide();
         CloseBoxWindow(id);
         Workspace.Boxes.RemoveAll(b => b.Id == id);
-        if (Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons)
+        if (Workspace.DesktopModeEnabled)
         {
-            ReconcileAutoUnmanagedDesktopItems();
-            SyncDetachedIconWindows();
+            if (Workspace.NativeHybridMode)
+            {
+                ReconcileNativeDesktopParking();
+            }
+            else if (Workspace.HideNativeDesktopIcons)
+            {
+                ReconcileAutoUnmanagedDesktopItems();
+                SyncDetachedIconWindows();
+            }
         }
         SyncDesktopWatchers();
         Save();
@@ -1253,6 +1460,7 @@ public sealed class DesktopBoxManager : IDisposable
     public void ClearCategoryBoxesAndRestoreDesktop()
     {
         folderFlyout?.Hide();
+        StopNativeParkingTimer();
         var categoryIds = Workspace.Boxes
             .Where(b => b.Kind == DesktopBoxKind.DesktopCategory)
             .Select(b => b.Id)
@@ -1262,6 +1470,7 @@ public sealed class DesktopBoxManager : IDisposable
 
         Workspace.Boxes.RemoveAll(b => b.Kind == DesktopBoxKind.DesktopCategory);
         Workspace.HideNativeDesktopIcons = false;
+        RestoreParkedNativeIcons();
         marqueeSelector.SetEnabled(false);
         CloseAllSystemIconWindows();
         Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
@@ -1317,6 +1526,8 @@ public sealed class DesktopBoxManager : IDisposable
             sysWin.ApplyPosition();
         foreach (var detWin in openDetachedIconWindows.Values)
             detWin.ApplyPosition();
+        if (IsNativeHybridActive)
+            ReconcileNativeDesktopParking();
     }
 
     public void HandleExplorerRestarted()
@@ -1331,6 +1542,14 @@ public sealed class DesktopBoxManager : IDisposable
             DesktopHostService.ReattachOwnerAndBottom(sysWin);
         foreach (var detWin in openDetachedIconWindows.Values)
             DesktopHostService.ReattachOwnerAndBottom(detWin);
+
+        if (Workspace.NativeHybridMode)
+        {
+            // Explorer 重启后桌面视图重建，已移走的图标会被拉回可见区，需要重新停靠到屏外
+            ReconcileNativeDesktopParking();
+            SyncDesktopWatchers();
+            return;
+        }
 
         if (Workspace.HideNativeDesktopIcons)
         {
@@ -1363,6 +1582,7 @@ public sealed class DesktopBoxManager : IDisposable
         disposed = true;
 
         desktopRefreshTimer.Stop();
+        StopNativeParkingWatch();
         marqueeSelector.Dispose();
         folderFlyout?.Close();
         folderFlyout = null;
@@ -1370,8 +1590,334 @@ public sealed class DesktopBoxManager : IDisposable
         CloseAllSystemIconWindows();
         CloseAllDetachedIconWindows();
         StopDesktopWatchers();
+        RestoreParkedNativeIcons();
         RestoreNativeIconsIfHiddenByUs();
         Save();
+    }
+
+    private const uint EventObjectCreate = 0x8000;
+    private const uint EventObjectDestroy = 0x8001;
+    private const uint EventObjectReorder = 0x8004;
+    private const uint EventObjectLocationChange = 0x800B;
+    private const uint WinEventOutOfContext = 0;
+
+    private delegate void WinEventProc(
+        IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+
+    private void StopNativeParkingTimer() => StopNativeParkingWatch();
+
+    private void StopNativeParkingWatch()
+    {
+        nativeParkingTimer.Stop();
+        nativeParkingDebounceTimer.Stop();
+        UnhookNativeDesktopListView();
+    }
+
+    private void StartNativeParkingWatch()
+    {
+        IntPtr lv = DesktopHostService.FindDesktopShellHandles().ListView;
+        if (lv != IntPtr.Zero && lv != nativeListViewHwnd)
+            HookNativeDesktopListView(lv);
+        if (!nativeParkingTimer.IsEnabled)
+        {
+            nativePollTicks = 0;
+            nativeParkingTimer.Start();
+        }
+    }
+
+    private void RequestReconcileNativeParking()
+    {
+        if (disposed || !IsNativeHybridActive) return;
+
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(RequestReconcileNativeParking);
+            return;
+        }
+
+        nativeParkingDebounceTimer.Stop();
+        nativeParkingDebounceTimer.Start();
+    }
+
+    private void HookNativeDesktopListView(IntPtr lv)
+    {
+        UnhookNativeDesktopListView();
+        if (lv == IntPtr.Zero) return;
+        GetWindowThreadProcessId(lv, out uint pid);
+        nativeWinEventProc ??= OnNativeWinEvent;
+        nativeWinEventHook = SetWinEventHook(
+            EventObjectCreate, EventObjectLocationChange, IntPtr.Zero,
+            nativeWinEventProc, pid, 0, WinEventOutOfContext);
+        nativeListViewHwnd = lv;
+    }
+
+    private void UnhookNativeDesktopListView()
+    {
+        if (nativeWinEventHook != IntPtr.Zero)
+        {
+            UnhookWinEvent(nativeWinEventHook);
+            nativeWinEventHook = IntPtr.Zero;
+        }
+        nativeListViewHwnd = IntPtr.Zero;
+    }
+
+    private void OnNativeWinEvent(
+        IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+    {
+        if (hwnd != nativeListViewHwnd) return;
+        if (ev == EventObjectCreate || ev == EventObjectDestroy ||
+            ev == EventObjectReorder || ev == EventObjectLocationChange)
+        {
+            RequestReconcileNativeParking();
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(
+        uint eventMin, uint eventMax, IntPtr hmodWinEventProc,
+        WinEventProc lpfnWinEventProc, uint idProcess, uint idThread, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    private bool RestoreParkedNativeIcons()
+    {
+        if (Workspace.ParkedNativeIcons.Count == 0 && !Workspace.HasSavedDesktopFolderFlags)
+            return true;
+        return DesktopNativeIconService.RestoreParkedWorkspace(Workspace);
+    }
+
+    private void EnsureNativeParkingGuard()
+    {
+        if (nativeGuardStarted || Workspace.ParkedNativeIcons.Count == 0)
+            return;
+        nativeGuardStarted = true;
+        try
+        {
+            string? exe = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exe)) return;
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = exe,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+            };
+            psi.ArgumentList.Add("--desktop-icon-guard");
+            psi.ArgumentList.Add(Environment.ProcessId.ToString());
+            using var guard = System.Diagnostics.Process.Start(psi);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+        }
+    }
+
+    private HashSet<string> GetManagedDesktopPaths()
+    {
+        var managedCategories = Workspace.Boxes
+            .Where(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory)
+            .Select(b => b.Category)
+            .ToHashSet();
+        if (managedCategories.Count == 0)
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var entries = DesktopOrganizerService.ScanDesktopEntries();
+        return DesktopOrganizerService.FindManagedDesktopPaths(
+            entries,
+            managedCategories,
+            Workspace.SmartAppCategorization,
+            GetDetachedPathSet(),
+            Workspace.CategoryOverrides);
+    }
+
+    /// <summary>
+    /// 原生混合模式的核心对账：把可见分类盒子接管的桌面图标保存原位置后移到屏外，
+    /// 把不再接管的图标恢复原位，并在有屏外图标期间临时关闭“自动排列/对齐网格”以保证显式坐标生效。
+    /// </summary>
+    private void ReconcileNativeDesktopParking()
+    {
+        if (disposed || !IsNativeHybridActive)
+            return;
+        if (nativeParkingBusy)
+        {
+            nativeParkingReschedule = true;
+            return;
+        }
+
+        nativeParkingBusy = true;
+        try
+        {
+            do
+            {
+                nativeParkingReschedule = false;
+                ReconcileNativeDesktopParkingCore();
+            }
+            while (nativeParkingReschedule && !disposed && IsNativeHybridActive);
+        }
+        finally
+        {
+            nativeParkingBusy = false;
+        }
+    }
+
+    private void ReconcileNativeDesktopParkingCore()
+    {
+        // 原生桌面上显式拖出的项目若文件已删除/改名，及时清理记录，避免长期占用“取消接管”路径。
+        if (Workspace.DetachedDesktopItems.RemoveAll(i => !File.Exists(i.Path) && !Directory.Exists(i.Path)) > 0)
+        {
+            Save();
+            NotifyStateChanged();
+        }
+
+        bool hasVisibleCategoryBoxes = Workspace.Boxes.Any(b =>
+            b.Visible && b.Kind == DesktopBoxKind.DesktopCategory);
+        if (!hasVisibleCategoryBoxes &&
+            Workspace.ParkedNativeIcons.Count == 0 &&
+            !Workspace.HasSavedDesktopFolderFlags)
+        {
+            StopNativeParkingWatch();
+            return;
+        }
+
+        var managedPaths = GetManagedDesktopPaths();
+        if (managedPaths.Count == 0 &&
+            Workspace.ParkedNativeIcons.Count == 0 &&
+            !Workspace.HasSavedDesktopFolderFlags)
+        {
+            StopNativeParkingWatch();
+            return;
+        }
+
+        StartNativeParkingWatch();
+        if (Workspace.ParkedNativeIcons.Count > 0)
+            EnsureNativeParkingGuard();
+
+        if (!nativeIconService.TryGetPositions(out var current))
+            return;
+
+        bool stateChanged = false;
+        bool changedBeforeMoves = false;
+        var parkMoves = new List<(string Path, int X, int Y)>();
+        var restoreMoves = new List<(string Path, int X, int Y)>();
+        var restoreResolvedPaths = new List<string>();
+
+        // 已不再接管的记录：仍在屏外则恢复原位置；缺失文件直接清理记录
+        foreach (var kv in Workspace.ParkedNativeIcons.ToList())
+        {
+            if (managedPaths.Contains(kv.Key)) continue;
+
+            if (current.TryGetValue(kv.Key, out var pos))
+            {
+                if (DesktopNativeIconService.IsParked(pos))
+                {
+                    restoreMoves.Add((kv.Key, (int)Math.Round(kv.Value.X), (int)Math.Round(kv.Value.Y)));
+                    restoreResolvedPaths.Add(kv.Key);
+                }
+                else
+                {
+                    Workspace.ParkedNativeIcons.Remove(kv.Key);
+                    stateChanged = true;
+                    changedBeforeMoves = true;
+                }
+            }
+            else if (!File.Exists(kv.Key) && !Directory.Exists(kv.Key))
+            {
+                Workspace.ParkedNativeIcons.Remove(kv.Key);
+                stateChanged = true;
+                changedBeforeMoves = true;
+            }
+        }
+
+        // 新接管图标：先记录原位置（落盘后再移动），再收集屏外移动
+        foreach (string path in managedPaths)
+        {
+            if (!current.TryGetValue(path, out var pos)) continue;
+            if (DesktopNativeIconService.IsParked(pos)) continue;
+
+            if (!Workspace.ParkedNativeIcons.ContainsKey(path))
+            {
+                Workspace.ParkedNativeIcons[path] = new DesktopIconPosition { X = pos.X, Y = pos.Y };
+                stateChanged = true;
+                changedBeforeMoves = true;
+            }
+            parkMoves.Add((path, DesktopNativeIconService.ParkX, DesktopNativeIconService.ParkY));
+        }
+
+        // 仅在有已接管/待接管图标时关闭自动排列与对齐网格，并保存原始标志
+        bool hasManagedOrParked = managedPaths.Count > 0 || Workspace.ParkedNativeIcons.Count > 0;
+        if (hasManagedOrParked && nativeIconService.TryGetFolderFlags(out uint flags))
+        {
+            uint blockingOn = flags & DesktopNativeIconService.BlockingFlags;
+            if (blockingOn != 0)
+            {
+                Workspace.SavedDesktopFolderFlags = Workspace.HasSavedDesktopFolderFlags
+                    ? Workspace.SavedDesktopFolderFlags | blockingOn
+                    : blockingOn;
+                Workspace.HasSavedDesktopFolderFlags = true;
+                stateChanged = true;
+                changedBeforeMoves = true;
+                nativeIconService.TrySetFolderFlags(DesktopNativeIconService.BlockingFlags, 0);
+            }
+        }
+
+        if (changedBeforeMoves)
+        {
+            Save();
+            NotifyStateChanged();
+        }
+        else if (stateChanged)
+        {
+            Save();
+            NotifyStateChanged();
+        }
+
+        if (parkMoves.Count > 0)
+            nativeIconService.TrySetPositions(parkMoves);
+
+        bool restoreSucceeded = true;
+        if (restoreMoves.Count > 0)
+            restoreSucceeded = nativeIconService.TrySetPositions(restoreMoves);
+
+        if (restoreSucceeded && restoreResolvedPaths.Count > 0)
+        {
+            bool removed = false;
+            foreach (string path in restoreResolvedPaths)
+                removed |= Workspace.ParkedNativeIcons.Remove(path);
+            if (removed)
+            {
+                Save();
+                NotifyStateChanged();
+            }
+        }
+
+        // 所有接管都已释放后恢复桌面视图原始标志
+        bool stillHasManagedOrParked = managedPaths.Count > 0 || Workspace.ParkedNativeIcons.Count > 0;
+        if (!stillHasManagedOrParked && Workspace.HasSavedDesktopFolderFlags)
+        {
+            if (nativeIconService.TrySetFolderFlags(
+                    DesktopNativeIconService.BlockingFlags, Workspace.SavedDesktopFolderFlags))
+            {
+                Workspace.HasSavedDesktopFolderFlags = false;
+                Workspace.SavedDesktopFolderFlags = 0;
+                Save();
+                NotifyStateChanged();
+            }
+        }
+
+        if (managedPaths.Count > 0 || Workspace.ParkedNativeIcons.Count > 0)
+        {
+            EnsureNativeParkingGuard();
+            StartNativeParkingWatch();
+        }
+        else
+        {
+            StopNativeParkingWatch();
+        }
     }
 
     private void ApplyActiveDesktopMode()
@@ -1384,16 +1930,26 @@ public sealed class DesktopBoxManager : IDisposable
                 CloseBoxWindow(box.Id);
         }
 
-        if (Workspace.HideNativeDesktopIcons)
-        {
-            CaptureNativeSystemIconPositions();
-            if (DesktopHostService.SetNativeDesktopIconsVisible(false))
-                Workspace.NativeIconsHiddenByPinDock = true;
-        }
-        else
+        if (Workspace.NativeHybridMode)
         {
             RestoreNativeIconsIfHiddenByUs();
             Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
+        }
+        else
+        {
+            StopNativeParkingTimer();
+            RestoreParkedNativeIcons();
+            if (Workspace.HideNativeDesktopIcons)
+            {
+                CaptureNativeSystemIconPositions();
+                if (DesktopHostService.SetNativeDesktopIconsVisible(false))
+                    Workspace.NativeIconsHiddenByPinDock = true;
+            }
+            else
+            {
+                RestoreNativeIconsIfHiddenByUs();
+                Workspace.DetachedDesktopItems.RemoveAll(i => i.AutoUnmanaged);
+            }
         }
 
         // 旧版退出时可能已将多个停靠文件夹保存到同一个屏幕边角。
@@ -1401,6 +1957,18 @@ public sealed class DesktopBoxManager : IDisposable
             openFolderIconWindows.Values.Select(w => w.GetPixelBounds()).DistinctBy(b => (b.X, b.Y)).Count() < openFolderIconWindows.Count)
         {
             ArrangeAllDesktopIcons(arrangeSystemIcons: false);
+        }
+
+        if (Workspace.NativeHybridMode)
+        {
+            CloseAllSystemIconWindows();
+            CloseAllDetachedIconWindows();
+            marqueeSelector.SetEnabled(false);
+            ResolveExistingOverlaps();
+            SyncDesktopWatchers();
+            ReconcileNativeDesktopParking();
+            Save();
+            return;
         }
 
         SyncSystemIconWindows();
@@ -1553,6 +2121,7 @@ public sealed class DesktopBoxManager : IDisposable
     private void SyncSystemIconWindows()
     {
         bool shouldShow = Workspace.DesktopModeEnabled &&
+                          !Workspace.NativeHybridMode &&
                           Workspace.HideNativeDesktopIcons &&
                           Workspace.KeepSystemIconsOnDesktop;
 
@@ -1594,7 +2163,7 @@ public sealed class DesktopBoxManager : IDisposable
     /// </summary>
     private bool ReconcileAutoUnmanagedDesktopItems()
     {
-        if (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons)
+        if (!Workspace.DesktopModeEnabled || !Workspace.HideNativeDesktopIcons || Workspace.NativeHybridMode)
             return false;
 
         var explicitPaths = GetExplicitDetachedPathSet();
@@ -1742,6 +2311,7 @@ public sealed class DesktopBoxManager : IDisposable
         var safeWork = DesktopOrganizerService.GetSafeDesktopWorkArea(
             monitor.WorkingArea, controller.Data.Settings, dpiX, dpiY);
         bool reserveSystemColumn = Workspace.DesktopModeEnabled &&
+                                   !Workspace.NativeHybridMode &&
                                    Workspace.HideNativeDesktopIcons &&
                                    Workspace.KeepSystemIconsOnDesktop &&
                                    Workspace.KeptSystemIcons.Count > 0;
@@ -1777,7 +2347,9 @@ public sealed class DesktopBoxManager : IDisposable
 
     private void SyncDetachedIconWindows()
     {
-        bool shouldShow = Workspace.DesktopModeEnabled && Workspace.HideNativeDesktopIcons;
+        bool shouldShow = Workspace.DesktopModeEnabled &&
+                          !Workspace.NativeHybridMode &&
+                          Workspace.HideNativeDesktopIcons;
         if (!shouldShow)
         {
             CloseAllDetachedIconWindows();

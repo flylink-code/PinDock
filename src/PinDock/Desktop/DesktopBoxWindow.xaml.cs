@@ -942,6 +942,9 @@ public partial class DesktopBoxWindow : Window
         e.Effects = Config.Kind switch
         {
             DesktopBoxKind.Collection => DragDropEffects.Link,
+            DesktopBoxKind.DesktopCategory when manager.Workspace.NativeHybridMode &&
+                e.Data.GetData(DataFormats.FileDrop) is string[] desktopPaths &&
+                DesktopBoxManager.ContainsDesktopPaths(desktopPaths) => DragDropEffects.Link,
             DesktopBoxKind.FolderPortal when Directory.Exists(GetEffectiveFolderPath()) =>
                 (e.KeyStates & DragDropKeyStates.ControlKey) != 0 ? DragDropEffects.Copy : DragDropEffects.Move,
             _ => DragDropEffects.None
@@ -955,6 +958,12 @@ public partial class DesktopBoxWindow : Window
             return;
 
         e.Handled = true;
+
+        if (Config.Kind == DesktopBoxKind.DesktopCategory && manager.Workspace.NativeHybridMode)
+        {
+            manager.ManageDroppedDesktopPaths(droppedPaths, Config.Id);
+            return;
+        }
 
         if (Config.Kind == DesktopBoxKind.Collection)
         {

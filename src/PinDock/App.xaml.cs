@@ -15,6 +15,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (TryRunDesktopIconGuard(e.Args))
+        {
+            Shutdown(0);
+            return;
+        }
+
         Environment.SetEnvironmentVariable("CHROME_CRASHPAD_PIPE_NAME", null);
         Environment.SetEnvironmentVariable("ELECTRON_RUN_AS_NODE", null);
         CrashLog.Install();
@@ -56,6 +62,48 @@ public partial class App : Application
         }
         pipeCts = new CancellationTokenSource();
         _ = ListenForCommandsAsync(pipeCts.Token);
+    }
+
+    /// <summary>
+    /// 崩溃恢复守护进程：主进程异常退出后，把被移到屏外的原生桌面图标与临时关闭的视图标志恢复。
+    /// 正常退出时主进程已恢复并保存状态，守护进程发现无待恢复项后直接退出。
+    /// </summary>
+    private static bool TryRunDesktopIconGuard(string[] args)
+    {
+        if (args.Length < 2 ||
+            !string.Equals(args[0], "--desktop-icon-guard", StringComparison.Ordinal) ||
+            !int.TryParse(args[1], out int pid) || pid <= 0)
+            return false;
+
+        try
+        {
+            using var target = System.Diagnostics.Process.GetProcessById(pid);
+            target.WaitForExit();
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+        }
+
+        try
+        {
+            string dataDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PinDock");
+            if (!File.Exists(Path.Combine(dataDir, "desktop-boxes.json")))
+                return true;
+
+            var store = new Desktop.DesktopBoxStore(dataDir);
+            var workspace = store.Load();
+            if (workspace.ParkedNativeIcons.Count > 0 || workspace.HasSavedDesktopFolderFlags)
+            {
+                if (Desktop.DesktopNativeIconService.RestoreParkedWorkspace(workspace))
+                    store.Save(workspace);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+        {
+        }
+
+        return true;
     }
 
     private static void SendToRunningInstance(string payload)

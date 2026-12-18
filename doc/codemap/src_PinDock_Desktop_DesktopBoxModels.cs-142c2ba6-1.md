@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxModels.cs) · page 1/1
 
-Source SHA-256: 88369c921d621b697cfcfd6b0a38a34ce1249df6a7ed964cf5bd7dc13a86d6fe
+Source SHA-256: 592575688c72b57d279a17595d225e6e0e3c6e4644e587f7729b0c43b2707011
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -95,12 +95,16 @@ Source SHA-256: 88369c921d621b697cfcfd6b0a38a34ce1249df6a7ed964cf5bd7dc13a86d6fe
 | DesktopModeEnabled | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [148](../../src/PinDock/Desktop/DesktopBoxModels.cs#L148) |
 | HideNativeDesktopIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [149](../../src/PinDock/Desktop/DesktopBoxModels.cs#L149) |
 | NativeIconsHiddenByPinDock | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [150](../../src/PinDock/Desktop/DesktopBoxModels.cs#L150) |
-| SmartAppCategorization | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [151](../../src/PinDock/Desktop/DesktopBoxModels.cs#L151) |
-| OrganizeAsFolderIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [152](../../src/PinDock/Desktop/DesktopBoxModels.cs#L152) |
-| FolderAnchor | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [153](../../src/PinDock/Desktop/DesktopBoxModels.cs#L153) |
-| KeepSystemIconsOnDesktop | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [154](../../src/PinDock/Desktop/DesktopBoxModels.cs#L154) |
-| KeptSystemIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [155](../../src/PinDock/Desktop/DesktopBoxModels.cs#L155) |
-| SystemIconPositions | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [160](../../src/PinDock/Desktop/DesktopBoxModels.cs#L160) |
-| DetachedDesktopItems | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [161](../../src/PinDock/Desktop/DesktopBoxModels.cs#L161) |
-| CategoryOverrides | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [162](../../src/PinDock/Desktop/DesktopBoxModels.cs#L162) |
-| Boxes | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [163](../../src/PinDock/Desktop/DesktopBoxModels.cs#L163) |
+| NativeHybridMode | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [153](../../src/PinDock/Desktop/DesktopBoxModels.cs#L153) |
+| ParkedNativeIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [155](../../src/PinDock/Desktop/DesktopBoxModels.cs#L155) |
+| HasSavedDesktopFolderFlags | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [157](../../src/PinDock/Desktop/DesktopBoxModels.cs#L157) |
+| SavedDesktopFolderFlags | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [158](../../src/PinDock/Desktop/DesktopBoxModels.cs#L158) |
+| SmartAppCategorization | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [159](../../src/PinDock/Desktop/DesktopBoxModels.cs#L159) |
+| OrganizeAsFolderIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [160](../../src/PinDock/Desktop/DesktopBoxModels.cs#L160) |
+| FolderAnchor | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [161](../../src/PinDock/Desktop/DesktopBoxModels.cs#L161) |
+| KeepSystemIconsOnDesktop | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [162](../../src/PinDock/Desktop/DesktopBoxModels.cs#L162) |
+| KeptSystemIcons | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [163](../../src/PinDock/Desktop/DesktopBoxModels.cs#L163) |
+| SystemIconPositions | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [168](../../src/PinDock/Desktop/DesktopBoxModels.cs#L168) |
+| DetachedDesktopItems | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [169](../../src/PinDock/Desktop/DesktopBoxModels.cs#L169) |
+| CategoryOverrides | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [170](../../src/PinDock/Desktop/DesktopBoxModels.cs#L170) |
+| Boxes | property_declaration | PinDock.Desktop::DesktopWorkspaceData | [171](../../src/PinDock/Desktop/DesktopBoxModels.cs#L171) |

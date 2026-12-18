@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs) · page 1/1
 
-Source SHA-256: db39e5685e7c94fb95e63fe44eee7a4f421959bf1c6692e4c28d5f03f7ce91a7
+Source SHA-256: 18f4b4ed39adf551dcd753a1553589269eb893547228955c42f675ff19c43dfe
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -37,13 +37,13 @@ Source SHA-256: db39e5685e7c94fb95e63fe44eee7a4f421959bf1c6692e4c28d5f03f7ce91a7
 | EndLeftInteraction | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [324](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L324) |
 | TileBorder_MouseRightButtonUp | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [352](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L352) |
 | Window_DragOver | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [431](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L431) |
-| Window_Drop | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [440](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L440) |
-| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [470](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L470) |
-| T | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [480](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L480) |
-| IsDarkTheme | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [482](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L482) |
-| ApplyContrastPlateStyle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [488](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L488) |
-| BlendRgb | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [518](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L518) |
-| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [524](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L524) |
-| CreateFrozenGradient | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [531](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L531) |
-| CreateFrozenScale | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [538](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L538) |
-| CreateFrozenShadow | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [545](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L545) |
+| Window_Drop | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [453](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L453) |
+| GetDefaultTitle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [491](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L491) |
+| T | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [501](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L501) |
+| IsDarkTheme | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [503](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L503) |
+| ApplyContrastPlateStyle | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [509](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L509) |
+| BlendRgb | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [539](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L539) |
+| CreateFrozenBrush | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [545](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L545) |
+| CreateFrozenGradient | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [552](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L552) |
+| CreateFrozenScale | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [559](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L559) |
+| CreateFrozenShadow | method_declaration | PinDock.Desktop::DesktopFolderIconWindow | [566](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs#L566) |

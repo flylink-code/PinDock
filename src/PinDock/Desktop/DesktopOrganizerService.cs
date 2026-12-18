@@ -151,6 +151,30 @@ public static class DesktopOrganizerService
         return dirs;
     }
 
+    public static bool IsOnDesktop(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        try
+        {
+            string full = Path.GetFullPath(path.Trim());
+            string? dir = Path.GetDirectoryName(full);
+            if (string.IsNullOrEmpty(dir)) return false;
+            string normalizedDir = dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            foreach (string root in GetSystemDesktopDirectories())
+            {
+                string normalizedRoot = Path.GetFullPath(root)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                if (string.Equals(normalizedDir, normalizedRoot, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+        return false;
+    }
+
     public static IReadOnlyList<DirectoryEntryItem> ScanDesktopEntries(
         IEnumerable<string>? directories = null,
         DirectorySortMode sortMode = DirectorySortMode.NameAsc)
@@ -296,6 +320,31 @@ public static class DesktopOrganizerService
                 ? overridden
                 : Classify(entry, smartAppCategorization);
             if (!managedCategories.Contains(effective))
+                result.Add(entry.FullPath);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// 找出当前由可见分类盒子接管的桌面项目路径。原生混合模式下这些项目会从 Explorer 视图移到屏外，
+    /// 其余桌面项目继续由原生桌面显示、排序和拖放。
+    /// </summary>
+    public static HashSet<string> FindManagedDesktopPaths(
+        IReadOnlyList<DirectoryEntryItem> entries,
+        IReadOnlySet<DesktopCategoryKind> managedCategories,
+        bool smartAppCategorization = true,
+        IReadOnlySet<string>? excludedPaths = null,
+        IReadOnlyDictionary<string, DesktopCategoryKind>? categoryOverrides = null)
+    {
+        var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (excludedPaths is not null && excludedPaths.Contains(entry.FullPath))
+                continue;
+            var effective = categoryOverrides is not null && categoryOverrides.TryGetValue(entry.FullPath, out var overridden)
+                ? overridden
+                : Classify(entry, smartAppCategorization);
+            if (managedCategories.Contains(effective))
                 result.Add(entry.FullPath);
         }
         return result;

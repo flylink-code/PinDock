@@ -430,7 +430,20 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
 
     private void Window_DragOver(object sender, DragEventArgs e)
     {
-        if (Config.Kind == DesktopBoxKind.Collection && e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop) ||
+            e.Data.GetData(DataFormats.FileDrop) is not string[] paths ||
+            paths.Length == 0)
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        if (Config.Kind == DesktopBoxKind.Collection)
+            e.Effects = DragDropEffects.Link;
+        else if (Config.Kind == DesktopBoxKind.DesktopCategory &&
+                 manager.Workspace.NativeHybridMode &&
+                 DesktopBoxManager.ContainsDesktopPaths(paths))
             e.Effects = DragDropEffects.Link;
         else
             e.Effects = DragDropEffects.None;
@@ -439,8 +452,7 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
 
     private void Window_Drop(object sender, DragEventArgs e)
     {
-        if (Config.Kind != DesktopBoxKind.Collection ||
-            !e.Data.GetDataPresent(DataFormats.FileDrop) ||
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop) ||
             e.Data.GetData(DataFormats.FileDrop) is not string[] dropped ||
             dropped.Length == 0)
         {
@@ -448,6 +460,15 @@ public partial class DesktopFolderIconWindow : Window, IDesktopSelectableIcon
         }
 
         e.Handled = true;
+        if (Config.Kind == DesktopBoxKind.DesktopCategory && manager.Workspace.NativeHybridMode)
+        {
+            if (manager.ManageDroppedDesktopPaths(dropped, Config.Id))
+                RefreshContent();
+            return;
+        }
+
+        if (Config.Kind != DesktopBoxKind.Collection)
+            return;
         if (!string.IsNullOrWhiteSpace(Config.LinkedGroupName))
         {
             controller.AddPathsToGroup(dropped, Config.LinkedGroupName);
