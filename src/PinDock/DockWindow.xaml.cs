@@ -15,6 +15,9 @@ public partial class DockWindow : Window
     private const int WmDisplayChange = 0x007E;
     private const int WmDpiChanged = 0x02E0;
     private const int SpiSetWorkArea = 0x002F;
+    private const int WmWindowPosChanging = 0x0046;
+    private const uint SwpNozorder = 0x0004;
+    private static readonly IntPtr DesktopBottom = new(1);
 
     private readonly ShellIconService icons;
     private readonly GroupPopupWindow groupPopup;
@@ -43,7 +46,13 @@ public partial class DockWindow : Window
     private bool isUtilityHoverRevealed;
     private bool isContextMenuOpen;
     private bool isExternalDragOver;
+    private bool desktopLayerPinned;
+    private IntPtr desktopLayerHost;
+    private IntPtr desktopLayerOriginalOwner;
+    private IntPtr summonReturnForeground;
 
+    public bool IsDesktopSummoned { get; private set; }
+    public event Action? SummonedDeactivated;
     public event Action<Bookmark>? LaunchRequested;
     public event Action<Bookmark, AppRecentItem>? AppRecentLaunchRequested;
     public event Action<Bookmark>? EditRequested;
@@ -101,6 +110,11 @@ public partial class DockWindow : Window
         this.icons = icons;
         InitializeComponent();
         NativeWindow.HideFromAltTab(this);
+        Deactivated += (_, _) =>
+        {
+            if (IsDesktopSummoned)
+                SummonedDeactivated?.Invoke();
+        };
         taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
         HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(WndProc);
         groupPopup = new GroupPopupWindow(icons);
@@ -175,7 +189,8 @@ public partial class DockWindow : Window
     {
         data = library;
         folderPopup.Bind(library);
-        Topmost = library.Settings.Topmost;
+        bool desktopLayerOnly = library.Settings.DisplayMode == DisplayMode.Persistent && library.Settings.DesktopLayerOnly;
+        Topmost = !desktopLayerOnly && library.Settings.Topmost;
         Opacity = library.Settings.Opacity;
     }
 
@@ -227,23 +242,118 @@ public partial class DockWindow : Window
         Reposition(visibleCount);
     }
 
-    public void ShowDock()
+    public void ShowDock(bool topmost)
     {
-        if (IsShown && IsVisible)
+        LeaveDesktopLayerMode();
+        if (!IsShown || !IsVisible)
+            EnsureShown();
+        Topmost = topmost;
+        NativeWindow.SetTopmost(this, topmost);
+    }
+
+    /// <summary>
+    /// 仅桌面显示子模式：平时贴桌面层（普通窗口可覆盖，Win+D 可见），呼出时临时置顶并激活。
+    /// </summary>
+    public void ShowOnDesktopLayer(bool summoned)
+    {
+        if (summoned)
         {
-            NativeWindow.SetTopmost(this, data.Settings.Topmost);
+            bool becameSummoned = !IsDesktopSummoned || desktopLayerPinned;
+            if (desktopLayerPinned)
+            {
+                NativeWindow.SetWindowOwner(this, desktopLayerOriginalOwner);
+                desktopLayerPinned = false;
+                desktopLayerHost = IntPtr.Zero;
+            }
+            NativeWindow.SetNoActivate(this, false);
+            if (!IsShown || !IsVisible)
+                EnsureShown();
+            IsDesktopSummoned = true;
+            if (becameSummoned)
+            {
+                summonReturnForeground = NativeWindow.GetForegroundWindowHandle();
+                var self = new WindowInteropHelper(this).Handle;
+                if (summonReturnForeground == self || NativeWindow.IsOwnProcessWindow(summonReturnForeground))
+                    summonReturnForeground = IntPtr.Zero;
+                Activate();
+                if (!NativeWindow.IsForeground(this))
+                    NativeWindow.TrySetForegroundWindow(self);
+            }
+            // Activate()/SetForegroundWindow 可能把窗口提到普通 Z 序带，激活后再恢复置顶。
+            Topmost = true;
+            NativeWindow.SetTopmost(this, true);
             return;
         }
+
+        if (desktopLayerPinned && IsShown && IsVisible)
+        {
+            if (Topmost) Topmost = false;
+            RefreshDesktopLayerAttachment();
+            return;
+        }
+
+        bool restoreSummonFocus = IsDesktopSummoned && NativeWindow.IsForeground(this);
+        IsDesktopSummoned = false;
+        if (restoreSummonFocus && summonReturnForeground != IntPtr.Zero)
+            NativeWindow.TrySetForegroundWindow(summonReturnForeground);
+        summonReturnForeground = IntPtr.Zero;
+
+        NativeWindow.SetNoActivate(this, false);
+        Topmost = false;
+        EnsureShown();
+        NativeWindow.SetTopmost(this, false);
+        NativeWindow.SetNoActivate(this, true);
+        PinDesktopLayer();
+    }
+
+    private void EnsureShown()
+    {
         IsShown = true;
         Opacity = data.Settings.Opacity;
         if (!IsVisible) Show();
         UpdateLayout();
         Reposition(placement.Capacity);
-        NativeWindow.SetTopmost(this, data.Settings.Topmost);
+    }
+
+    private void PinDesktopLayer()
+    {
+        if (!desktopLayerPinned)
+            desktopLayerOriginalOwner = NativeWindow.GetWindowOwner(this);
+        desktopLayerHost = NativeWindow.GetDesktopLayerHostWindow();
+        NativeWindow.SetWindowOwner(this, desktopLayerHost);
+        desktopLayerPinned = true;
+        NativeWindow.SendToDesktopLayer(this);
+    }
+
+    private void RefreshDesktopLayerAttachment()
+    {
+        IntPtr host = NativeWindow.GetDesktopLayerHostWindow();
+        if (host != desktopLayerHost || NativeWindow.GetWindowOwner(this) != host)
+        {
+            desktopLayerHost = host;
+            NativeWindow.SetWindowOwner(this, host);
+            NativeWindow.SendToDesktopLayer(this);
+        }
+    }
+
+    private void LeaveDesktopLayerMode()
+    {
+        if (IsDesktopSummoned && summonReturnForeground != IntPtr.Zero && NativeWindow.IsForeground(this))
+            NativeWindow.TrySetForegroundWindow(summonReturnForeground);
+        if (desktopLayerPinned)
+        {
+            NativeWindow.SetWindowOwner(this, desktopLayerOriginalOwner);
+            desktopLayerPinned = false;
+            desktopLayerHost = IntPtr.Zero;
+        }
+        NativeWindow.SetNoActivate(this, false);
+        IsDesktopSummoned = false;
+        summonReturnForeground = IntPtr.Zero;
     }
 
     public void HideDock()
     {
+        LeaveDesktopLayerMode();
         IsShown = false;
         dragStartCursor = null;
         IsDragging = false;
@@ -1501,10 +1611,26 @@ public partial class DockWindow : Window
         AddModeItem(DisplayMode.EdgeAutoHide, "贴边自动隐藏", "Auto-Hide at Edge");
         AddModeItem(DisplayMode.Hotkey, "快捷键呼出", "Hotkey Only");
 
+        bool desktopLayerOnlyActive = s.DisplayMode == DisplayMode.Persistent && s.DesktopLayerOnly;
+
+        var desktopOnlyItem = new MenuItem
+        {
+            Tag = s.DesktopLayerOnly ? "✓" : "",
+            Header = T("仅桌面显示（快捷键置顶呼出）", "Desktop Only (Hotkey Summons to Top)"),
+            IsEnabled = s.DisplayMode == DisplayMode.Persistent
+        };
+        desktopOnlyItem.Click += (_, _) =>
+        {
+            s.DesktopLayerOnly = !s.DesktopLayerOnly;
+            QuickSettingsChanged?.Invoke();
+        };
+        sub.Items.Add(desktopOnlyItem);
+
         var topmostItem = new MenuItem
         {
             Tag = s.Topmost ? "✓" : "",
-            Header = T("保持置顶显示", "Keep Always on Top")
+            Header = T("保持置顶显示", "Keep Always on Top"),
+            IsEnabled = !desktopLayerOnlyActive
         };
         topmostItem.Click += (_, _) =>
         {
@@ -1516,7 +1642,8 @@ public partial class DockWindow : Window
         var avoidMaximizedItem = new MenuItem
         {
             Tag = s.AvoidMaximizedWindows ? "✓" : "",
-            Header = T("最大化或大窗口遮挡时自动避让（macOS 风格）", "Auto-Hide When Maximized or Obscured (macOS Style)")
+            Header = T("窗口遮挡 Dock 时自动避让（macOS 风格）", "Auto-Hide When Obscured by Windows (macOS Style)"),
+            IsEnabled = !desktopLayerOnlyActive
         };
         avoidMaximizedItem.Click += (_, _) =>
         {
@@ -1862,7 +1989,14 @@ public partial class DockWindow : Window
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WmDisplayChange ||
+        if (msg == WmWindowPosChanging && desktopLayerPinned && lParam != IntPtr.Zero)
+        {
+            var pos = Marshal.PtrToStructure<WindowPos>(lParam);
+            pos.hwndInsertAfter = DesktopBottom;
+            pos.flags &= ~SwpNozorder;
+            Marshal.StructureToPtr(pos, lParam, false);
+        }
+        else if (msg == WmDisplayChange ||
             msg == WmDpiChanged ||
             (msg == WmSettingChange && wParam.ToInt32() == SpiSetWorkArea) ||
             (taskbarCreatedMessage != 0 && msg == (int)taskbarCreatedMessage))
@@ -1870,6 +2004,18 @@ public partial class DockWindow : Window
             EnvironmentChanged?.Invoke();
         }
         return IntPtr.Zero;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowPos
+    {
+        public IntPtr hwnd;
+        public IntPtr hwndInsertAfter;
+        public int x;
+        public int y;
+        public int cx;
+        public int cy;
+        public uint flags;
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]

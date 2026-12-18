@@ -38,8 +38,8 @@ public static class AutoHideLogic
     }
 
     /// <summary>
-    /// 类 macOS 智能避让：仅常驻 + 置顶 + 开启“最大化或大窗口遮挡时自动避让”且未被真正全屏压制时，
-    /// 前台窗口在 Dock 所在显示器最大化或大窗口遮挡 Dock 区域才临时进入自动隐藏/边缘唤出状态。
+    /// 类 macOS 智能避让：仅常驻 + 置顶 + 开启“窗口遮挡时自动避让”且未被真正全屏压制时，
+    /// 前台窗口在 Dock 所在显示器与 Dock 区域重叠才临时进入自动隐藏/边缘唤出状态。
     /// </summary>
     public static bool ShouldUsePersistentAvoidance(
         DisplayMode mode,

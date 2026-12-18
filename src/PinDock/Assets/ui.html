@@ -826,7 +826,7 @@ input[type="range"] {
           <div class="row">
             <span>
               启动收藏项后收起
-              <small>仅在快捷键呼出与贴边自动隐藏模式下生效</small>
+              <small>仅在快捷键呼出、贴边自动隐藏与仅桌面显示模式下生效</small>
             </span>
             <button class="switch" id="sw-collapse" role="switch" aria-checked="true"></button>
           </div>
@@ -1118,6 +1118,13 @@ input[type="range"] {
             <option value="FollowCursor">呼出时跟随鼠标</option>
           </select>
           <div class="monitor-map" id="monitor-list"></div>
+          <div class="row" id="row-desktop-only">
+            <span>
+              <strong id="lbl-desktop-only-title">仅桌面显示（快捷键置顶呼出）</strong>
+              <small id="lbl-desktop-only-desc">仅在常驻显示模式下生效：Dock 默认保持在桌面层，普通窗口与全屏窗口可直接覆盖；按快捷键或托盘图标临时呼出到最顶层，再次按下、失焦或启动收藏项后自动回到桌面层</small>
+            </span>
+            <button class="switch" id="sw-desktop-only" role="switch" aria-checked="false"></button>
+          </div>
           <div class="row">
             <span>保持在普通窗口上方</span>
             <button class="switch" id="sw-topmost" role="switch" aria-checked="true"></button>
@@ -1128,8 +1135,8 @@ input[type="range"] {
           </div>
           <div class="row" id="row-avoid-maximized">
             <span>
-              <strong id="lbl-avoid-maximized-title">最大化或大窗口遮挡时自动避让（macOS 风格）</strong>
-              <small id="lbl-avoid-maximized-desc">仅在常驻显示并保持置顶时生效：前台窗口最大化，或接近全屏的大窗口遮挡 Dock 时自动收起到屏幕边缘，推边/悬停可唤出，移开/缩小后恢复常驻；普通小窗口不触发，真正全屏仍由上方「全屏应用时自动避让」控制</small>
+              <strong id="lbl-avoid-maximized-title">窗口遮挡 Dock 时自动避让（macOS 风格）</strong>
+              <small id="lbl-avoid-maximized-desc">仅在常驻显示并保持置顶时生效：前台窗口与 Dock 区域重叠（包括最大化与普通窗口）时自动收起到屏幕边缘，推边/悬停可唤出，移开后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制</small>
             </span>
             <button class="switch" id="sw-avoid-maximized" role="switch" aria-checked="true"></button>
           </div>
@@ -2612,6 +2619,7 @@ bindSwitch('#sw-collapse', 'collapseAfterLaunch');
 bindSwitch('#sw-app-recent', 'enableAppRecentPreview');
 bindSwitch('#sw-topmost', 'topmost');
 bindSwitch('#sw-fullscreen', 'avoidFullscreen');
+bindSwitch('#sw-desktop-only', 'desktopLayerOnly');
 bindSwitch('#sw-avoid-maximized', 'avoidMaximizedWindows');
 bindSwitch('#sw-lock', 'lockPosition');
 bindSwitch('#sw-explorer-menu', 'explorerContextMenu', 'toggleExplorerMenu');
@@ -3086,11 +3094,17 @@ function applyI18n() {
       maxSel.options[2].textContent = tr('仅快捷键呼出', 'Hotkey Only');
       maxSel.options[3].textContent = tr('普通悬停延时', 'Standard Hover Delay');
     }
+    if ($('#lbl-desktop-only-title')) {
+      $('#lbl-desktop-only-title').textContent = tr('仅桌面显示（快捷键置顶呼出）', 'Desktop Only (Summon with Hotkey)');
+      $('#lbl-desktop-only-desc').textContent = tr(
+        '仅在常驻显示模式下生效：Dock 默认保持在桌面层，普通窗口与全屏窗口可直接覆盖；按快捷键或托盘图标临时呼出到最顶层，再次按下、失焦或启动收藏项后自动回到桌面层',
+        'Active only in Always Visible mode: the Dock stays on the desktop layer and can be covered by normal or fullscreen windows; press the hotkey or click the tray icon to temporarily summon it on top, then press again, lose focus, or launch an item to return it to the desktop');
+    }
     if ($('#lbl-avoid-maximized-title')) {
-      $('#lbl-avoid-maximized-title').textContent = tr('最大化或大窗口遮挡时自动避让（macOS 风格）', 'Auto-Hide When Maximized or Obscured (macOS Style)');
+      $('#lbl-avoid-maximized-title').textContent = tr('窗口遮挡 Dock 时自动避让（macOS 风格）', 'Auto-Hide When Obscured by Windows (macOS Style)');
       $('#lbl-avoid-maximized-desc').textContent = tr(
-        '仅在常驻显示并保持置顶时生效：前台窗口最大化，或接近全屏的大窗口遮挡 Dock 时自动收起到屏幕边缘，推边/悬停可唤出，移开/缩小后恢复常驻；普通小窗口不触发，真正全屏仍由上方「全屏应用时自动避让」控制',
-        'Active only in Always Visible + Keep on Top: when the foreground window is maximized, or a near-fullscreen large window overlaps the Dock, PinDock tucks away to the screen edge and reveals on edge push/hover, then restores after the window moves or shrinks; small windows do not trigger this, and true fullscreen is still controlled by “Avoid fullscreen apps” above');
+        '仅在常驻显示并保持置顶时生效：前台窗口与 Dock 区域重叠（包括最大化与普通窗口）时自动收起到屏幕边缘，推边/悬停可唤出，移开后恢复常驻；真正全屏仍由上方「全屏应用时自动避让」控制',
+        'Active only in Always Visible + Keep on Top: when the foreground window overlaps the Dock area (including maximized and normal windows), PinDock tucks away to the screen edge and reveals on edge push/hover, then restores after the window moves away; true fullscreen is still controlled by “Avoid fullscreen apps” above');
     }
     const mode = (state.settings && state.settings.maximizedAutoHideMode) || 'EdgePush';
     const descMap = {
@@ -3179,7 +3193,7 @@ function applySettingsToUi() {
   $('#rng-opacity').value = String(op);
   $('#lbl-opacity').textContent = op + '%';
 
-  const persistentAvoidOptions = s.displayMode === 'Persistent' && !!s.topmost && s.avoidMaximizedWindows !== false;
+  const persistentAvoidOptions = s.displayMode === 'Persistent' && !s.desktopLayerOnly && !!s.topmost && s.avoidMaximizedWindows !== false;
   if ($('#autohide-options')) {
     $('#autohide-options').hidden = s.displayMode !== 'EdgeAutoHide' && !persistentAvoidOptions;
     const delayMs = typeof s.autoHideRevealDelayMs === 'number' ? s.autoHideRevealDelayMs : 200;
@@ -3190,11 +3204,18 @@ function applySettingsToUi() {
 
   $('#sw-collapse').setAttribute('aria-checked', String(!!s.collapseAfterLaunch));
   if ($('#sw-app-recent')) $('#sw-app-recent').setAttribute('aria-checked', String(s.enableAppRecentPreview !== false));
+  const desktopLayerOnlyActive = s.displayMode === 'Persistent' && !!s.desktopLayerOnly;
+  if ($('#sw-desktop-only')) {
+    $('#sw-desktop-only').setAttribute('aria-checked', String(!!s.desktopLayerOnly));
+    $('#sw-desktop-only').disabled = s.displayMode !== 'Persistent';
+  }
   $('#sw-topmost').setAttribute('aria-checked', String(!!s.topmost));
+  $('#sw-topmost').disabled = desktopLayerOnlyActive;
   $('#sw-fullscreen').setAttribute('aria-checked', String(!!s.avoidFullscreen));
+  $('#sw-fullscreen').disabled = desktopLayerOnlyActive;
   if ($('#sw-avoid-maximized')) {
     $('#sw-avoid-maximized').setAttribute('aria-checked', String(s.avoidMaximizedWindows !== false));
-    $('#sw-avoid-maximized').disabled = s.displayMode !== 'Persistent' || !s.topmost;
+    $('#sw-avoid-maximized').disabled = s.displayMode !== 'Persistent' || !s.topmost || desktopLayerOnlyActive;
   }
   $('#sw-lock').setAttribute('aria-checked', String(!!s.lockPosition));
   $('#sw-explorer-menu').setAttribute('aria-checked', String(!!s.explorerContextMenu));

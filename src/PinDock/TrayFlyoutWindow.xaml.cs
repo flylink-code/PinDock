@@ -106,11 +106,16 @@ public partial class TrayFlyoutWindow : Window
         HotkeyHintText.Text = s.HasHotkey
             ? HotkeyService.FormatDisplay(s.HotkeyModifiers, s.HotkeyKey)
             : T("无热键", "No Hotkey");
-        TxtToggleDock.Text = controller.IsDockVisible
-            ? T("Dock: 显示中", "Dock: Shown")
-            : T("Dock: 已隐藏", "Dock: Hidden");
+        TxtToggleDock.Text = controller.IsDesktopLayerOnly
+            ? controller.IsDesktopSummoned
+                ? T("Dock: 已置顶呼出", "Dock: Summoned")
+                : T("Dock: 桌面层", "Dock: Desktop")
+            : controller.IsDockVisible
+                ? T("Dock: 显示中", "Dock: Shown")
+                : T("Dock: 已隐藏", "Dock: Hidden");
         TxtCycleMode.Text = s.DisplayMode switch
         {
+            DisplayMode.Persistent when s.DesktopLayerOnly => T("模式: 常驻(桌面)", "Mode: Always (Desktop)"),
             DisplayMode.Persistent => T("模式: 常驻", "Mode: Always"),
             DisplayMode.EdgeAutoHide => T("模式: 贴边", "Mode: Edge"),
             DisplayMode.Hotkey => T("模式: 热键", "Mode: Hotkey"),

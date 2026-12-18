@@ -7,8 +7,10 @@ namespace PinDock;
 public static class NativeWindow
 {
     private const int GwlExstyle = -20;
+    private const int GwlpHwndParent = -8;
     private const int WsExTopmost = 0x00000008;
     private const int WsExToolwindow = 0x00000080;
+    private const int WsExNoActivate = 0x08000000;
     private const int WsExAppwindow = 0x00040000;
     private const uint SwpNosize = 0x0001;
     private const uint SwpNomove = 0x0002;
@@ -18,6 +20,7 @@ public static class NativeWindow
     private const int DwmwaCloaked = 14;
     private static readonly IntPtr HwndTopmost = new(-1);
     private static readonly IntPtr HwndNotTopmost = new(-2);
+    private static readonly IntPtr HwndBottom = new(1);
 
     public static void HideFromAltTab(Window window)
     {
@@ -37,6 +40,18 @@ public static class NativeWindow
     {
         var handle = new WindowInteropHelper(window).Handle;
         return handle != IntPtr.Zero && GetForegroundWindow() == handle;
+    }
+
+    public static IntPtr GetForegroundWindowHandle() => GetForegroundWindow();
+
+    public static bool TrySetForegroundWindow(IntPtr hwnd)
+        => hwnd != IntPtr.Zero && SetForegroundWindow(hwnd);
+
+    public static bool IsOwnProcessWindow(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        _ = GetWindowThreadProcessId(hwnd, out uint pid);
+        return pid == (uint)Environment.ProcessId;
     }
 
     public static bool IsTopmost(Window window)
@@ -145,6 +160,47 @@ public static class NativeWindow
             throw new InvalidOperationException($"SetWindowPos 失败：{window.GetType().Name}");
     }
 
+    /// <summary>切换窗口的 WS_EX_NOACTIVATE：桌面层模式下点击 Dock 不应抢占前台焦点。</summary>
+    public static void SetNoActivate(Window window, bool enabled)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+        int style = GetWindowLong(handle, GwlExstyle);
+        int updated = enabled ? style | WsExNoActivate : style & ~WsExNoActivate;
+        if (updated != style)
+            SetWindowLong(handle, GwlExstyle, updated);
+    }
+
+    public static IntPtr GetDesktopLayerHostWindow()
+    {
+        var handles = PinDock.Desktop.DesktopHostService.FindDesktopShellHandles();
+        if (handles.HostWindow != IntPtr.Zero)
+            return handles.HostWindow;
+        IntPtr progman = FindWindow("Progman", null);
+        return progman != IntPtr.Zero ? progman : FindWindow("WorkerW", null);
+    }
+
+    public static IntPtr GetWindowOwner(Window window)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+        return GetWindowLongPtr(handle, GwlpHwndParent);
+    }
+
+    public static void SetWindowOwner(Window window, IntPtr owner)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+        if (GetWindowLongPtr(handle, GwlpHwndParent) == owner)
+            return;
+        SetWindowLongPtr(handle, GwlpHwndParent, owner);
+    }
+
+    /// <summary>把窗口挂到桌面层：以桌面宿主为 owner 并压到 Z 序底部，普通窗口可自然覆盖，Win+D 也能显示。</summary>
+    public static void SendToDesktopLayer(Window window)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+        if (!SetWindowPos(handle, HwndBottom, 0, 0, 0, 0, SwpNosize | SwpNomove | SwpNoactivate))
+            throw new InvalidOperationException($"SetWindowPos 失败：{window.GetType().Name}");
+    }
+
     public static void EnableHardwareRoundedCorners(Window window)
     {
         var handle = new WindowInteropHelper(window).EnsureHandle();
@@ -173,6 +229,19 @@ public static class NativeWindow
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);

@@ -4,34 +4,46 @@
 
 [Module](app.md) · [Source](../../src/PinDock/NativeWindow.cs) · page 1/1
 
-Source SHA-256: 4e98a4da5811055dbe5144d066983d57965fa5b4a70a03d3b3f8d2c999036c4b
+Source SHA-256: 548a9c8a6cb2c9dbab870ea7e7ab1325ad213636d6bf0aa84682b4335b3209e4
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
 | PinDock | file_scoped_namespace_declaration |  | [5](../../src/PinDock/NativeWindow.cs#L5) |
 | NativeWindow | class_declaration | PinDock | [7](../../src/PinDock/NativeWindow.cs#L7) |
-| HideFromAltTab | method_declaration | PinDock::NativeWindow | [22](../../src/PinDock/NativeWindow.cs#L22) |
-| IsWindowVisible | method_declaration | PinDock::NativeWindow | [30](../../src/PinDock/NativeWindow.cs#L30) |
-| IsForeground | method_declaration | PinDock::NativeWindow | [36](../../src/PinDock/NativeWindow.cs#L36) |
-| IsTopmost | method_declaration | PinDock::NativeWindow | [42](../../src/PinDock/NativeWindow.cs#L42) |
-| ShouldRefreshEdgeHandleTopmost | method_declaration | PinDock::NativeWindow | [53](../../src/PinDock/NativeWindow.cs#L53) |
-| IsTransientShellOrMenuWindow | method_declaration | PinDock::NativeWindow | [95](../../src/PinDock/NativeWindow.cs#L95) |
-| IsCloaked | method_declaration | PinDock::NativeWindow | [103](../../src/PinDock/NativeWindow.cs#L103) |
-| GetWindowClassName | method_declaration | PinDock::NativeWindow | [108](../../src/PinDock/NativeWindow.cs#L108) |
-| GetPixelBounds | method_declaration | PinDock::NativeWindow | [115](../../src/PinDock/NativeWindow.cs#L115) |
-| MoveTo | method_declaration | PinDock::NativeWindow | [123](../../src/PinDock/NativeWindow.cs#L123) |
-| SetBounds | method_declaration | PinDock::NativeWindow | [130](../../src/PinDock/NativeWindow.cs#L130) |
-| SetTopmost | method_declaration | PinDock::NativeWindow | [141](../../src/PinDock/NativeWindow.cs#L141) |
-| EnableHardwareRoundedCorners | method_declaration | PinDock::NativeWindow | [148](../../src/PinDock/NativeWindow.cs#L148) |
-| Rect | struct_declaration | PinDock::NativeWindow | [155](../../src/PinDock/NativeWindow.cs#L155) |
-| DwmSetWindowAttribute | method_declaration | PinDock::NativeWindow | [158](../../src/PinDock/NativeWindow.cs#L158) |
-| DwmGetWindowAttribute | method_declaration | PinDock::NativeWindow | [161](../../src/PinDock/NativeWindow.cs#L161) |
-| GetWindowLong | method_declaration | PinDock::NativeWindow | [164](../../src/PinDock/NativeWindow.cs#L164) |
-| SetWindowLong | method_declaration | PinDock::NativeWindow | [167](../../src/PinDock/NativeWindow.cs#L167) |
-| IsWindowVisible | method_declaration | PinDock::NativeWindow | [170](../../src/PinDock/NativeWindow.cs#L170) |
-| GetForegroundWindow | method_declaration | PinDock::NativeWindow | [174](../../src/PinDock/NativeWindow.cs#L174) |
-| GetWindow | method_declaration | PinDock::NativeWindow | [177](../../src/PinDock/NativeWindow.cs#L177) |
-| GetWindowThreadProcessId | method_declaration | PinDock::NativeWindow | [180](../../src/PinDock/NativeWindow.cs#L180) |
-| GetClassName | method_declaration | PinDock::NativeWindow | [183](../../src/PinDock/NativeWindow.cs#L183) |
-| GetWindowRect | method_declaration | PinDock::NativeWindow | [186](../../src/PinDock/NativeWindow.cs#L186) |
-| SetWindowPos | method_declaration | PinDock::NativeWindow | [190](../../src/PinDock/NativeWindow.cs#L190) |
+| HideFromAltTab | method_declaration | PinDock::NativeWindow | [25](../../src/PinDock/NativeWindow.cs#L25) |
+| IsWindowVisible | method_declaration | PinDock::NativeWindow | [33](../../src/PinDock/NativeWindow.cs#L33) |
+| IsForeground | method_declaration | PinDock::NativeWindow | [39](../../src/PinDock/NativeWindow.cs#L39) |
+| GetForegroundWindowHandle | method_declaration | PinDock::NativeWindow | [45](../../src/PinDock/NativeWindow.cs#L45) |
+| TrySetForegroundWindow | method_declaration | PinDock::NativeWindow | [47](../../src/PinDock/NativeWindow.cs#L47) |
+| IsOwnProcessWindow | method_declaration | PinDock::NativeWindow | [50](../../src/PinDock/NativeWindow.cs#L50) |
+| IsTopmost | method_declaration | PinDock::NativeWindow | [57](../../src/PinDock/NativeWindow.cs#L57) |
+| ShouldRefreshEdgeHandleTopmost | method_declaration | PinDock::NativeWindow | [68](../../src/PinDock/NativeWindow.cs#L68) |
+| IsTransientShellOrMenuWindow | method_declaration | PinDock::NativeWindow | [110](../../src/PinDock/NativeWindow.cs#L110) |
+| IsCloaked | method_declaration | PinDock::NativeWindow | [118](../../src/PinDock/NativeWindow.cs#L118) |
+| GetWindowClassName | method_declaration | PinDock::NativeWindow | [123](../../src/PinDock/NativeWindow.cs#L123) |
+| GetPixelBounds | method_declaration | PinDock::NativeWindow | [130](../../src/PinDock/NativeWindow.cs#L130) |
+| MoveTo | method_declaration | PinDock::NativeWindow | [138](../../src/PinDock/NativeWindow.cs#L138) |
+| SetBounds | method_declaration | PinDock::NativeWindow | [145](../../src/PinDock/NativeWindow.cs#L145) |
+| SetTopmost | method_declaration | PinDock::NativeWindow | [156](../../src/PinDock/NativeWindow.cs#L156) |
+| SetNoActivate | method_declaration | PinDock::NativeWindow | [164](../../src/PinDock/NativeWindow.cs#L164) |
+| GetDesktopLayerHostWindow | method_declaration | PinDock::NativeWindow | [173](../../src/PinDock/NativeWindow.cs#L173) |
+| GetWindowOwner | method_declaration | PinDock::NativeWindow | [182](../../src/PinDock/NativeWindow.cs#L182) |
+| SetWindowOwner | method_declaration | PinDock::NativeWindow | [188](../../src/PinDock/NativeWindow.cs#L188) |
+| SendToDesktopLayer | method_declaration | PinDock::NativeWindow | [197](../../src/PinDock/NativeWindow.cs#L197) |
+| EnableHardwareRoundedCorners | method_declaration | PinDock::NativeWindow | [204](../../src/PinDock/NativeWindow.cs#L204) |
+| Rect | struct_declaration | PinDock::NativeWindow | [211](../../src/PinDock/NativeWindow.cs#L211) |
+| DwmSetWindowAttribute | method_declaration | PinDock::NativeWindow | [214](../../src/PinDock/NativeWindow.cs#L214) |
+| DwmGetWindowAttribute | method_declaration | PinDock::NativeWindow | [217](../../src/PinDock/NativeWindow.cs#L217) |
+| GetWindowLong | method_declaration | PinDock::NativeWindow | [220](../../src/PinDock/NativeWindow.cs#L220) |
+| SetWindowLong | method_declaration | PinDock::NativeWindow | [223](../../src/PinDock/NativeWindow.cs#L223) |
+| IsWindowVisible | method_declaration | PinDock::NativeWindow | [226](../../src/PinDock/NativeWindow.cs#L226) |
+| GetForegroundWindow | method_declaration | PinDock::NativeWindow | [230](../../src/PinDock/NativeWindow.cs#L230) |
+| SetForegroundWindow | method_declaration | PinDock::NativeWindow | [233](../../src/PinDock/NativeWindow.cs#L233) |
+| FindWindow | method_declaration | PinDock::NativeWindow | [237](../../src/PinDock/NativeWindow.cs#L237) |
+| GetWindowLongPtr | method_declaration | PinDock::NativeWindow | [240](../../src/PinDock/NativeWindow.cs#L240) |
+| SetWindowLongPtr | method_declaration | PinDock::NativeWindow | [243](../../src/PinDock/NativeWindow.cs#L243) |
+| GetWindow | method_declaration | PinDock::NativeWindow | [246](../../src/PinDock/NativeWindow.cs#L246) |
+| GetWindowThreadProcessId | method_declaration | PinDock::NativeWindow | [249](../../src/PinDock/NativeWindow.cs#L249) |
+| GetClassName | method_declaration | PinDock::NativeWindow | [252](../../src/PinDock/NativeWindow.cs#L252) |
+| GetWindowRect | method_declaration | PinDock::NativeWindow | [255](../../src/PinDock/NativeWindow.cs#L255) |
+| SetWindowPos | method_declaration | PinDock::NativeWindow | [259](../../src/PinDock/NativeWindow.cs#L259) |

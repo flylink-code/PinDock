@@ -27,6 +27,7 @@ public sealed class AppController : IDisposable
     private readonly DispatcherTimer environmentRelayoutTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private readonly DispatcherTimer foregroundMaxPollTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private DisplayMode appliedMode;
+    private bool appliedDesktopLayerOnly;
     private bool dialogOpen;
     private bool suppressedByFullscreen;
     private bool persistentAvoidActive;
@@ -35,12 +36,16 @@ public sealed class AppController : IDisposable
     private bool disposed;
     // 常驻模式下表示“被快捷键临时收起”，快捷键呼出模式下表示“被快捷键呼出”。
     private bool toggled;
+    // 仅桌面显示子模式：表示被快捷键/托盘临时呼出到最顶层。
+    private bool desktopSummoned;
 
     public LibraryData Data { get; }
     public DesktopBoxManager DesktopBoxes { get; }
     public InstalledAppsService InstalledApps { get; } = new();
     public IReadOnlyList<Bookmark> OverflowItems => dock.OverflowItems;
     public bool IsDockVisible => dock.IsShown;
+    public bool IsDesktopLayerOnly => IsDesktopLayerOnlyConfigured;
+    public bool IsDesktopSummoned => IsDesktopLayerOnlyConfigured && desktopSummoned;
     public bool IsDesktopModeEnabled => DesktopBoxes.Workspace.DesktopModeEnabled;
 
     public AppController(string? initialAddPath = null)
@@ -107,6 +112,14 @@ public sealed class AppController : IDisposable
             webPanel.RefreshIfVisible();
         };
         dock.EnvironmentChanged += ScheduleEnvironmentRelayout;
+        dock.SummonedDeactivated += () =>
+        {
+            if (IsDesktopLayerOnlyConfigured && desktopSummoned)
+            {
+                desktopSummoned = false;
+                SyncVisuals();
+            }
+        };
 
         environmentRelayoutTimer.Tick += (_, _) =>
         {
@@ -196,9 +209,7 @@ public sealed class AppController : IDisposable
         dock.Bind(Data);
         dock.Relayout();
         ApplyDisplayMode();
-        if (appliedMode == DisplayMode.Persistent && persistentAvoidActive)
-            SyncVisuals();
-        else
+        if (!IsDesktopLayerOnlyConfigured && !(appliedMode == DisplayMode.Persistent && persistentAvoidActive))
             RevealDock();
         RegisterHotkey();
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
@@ -415,6 +426,7 @@ public sealed class AppController : IDisposable
     public void UpdateOpacityOnly()
     {
         dock.Bind(Data);
+        SyncVisuals();
         Persist();
     }
 
@@ -426,6 +438,14 @@ public sealed class AppController : IDisposable
 
     public void RevealDock()
     {
+        if (IsDesktopLayerOnlyConfigured)
+        {
+            if (Data.Settings.MonitorPolicy == MonitorPolicy.FollowCursor)
+                dock.Relayout();
+            desktopSummoned = true;
+            SyncVisuals();
+            return;
+        }
         if (appliedMode == DisplayMode.Persistent && IsPersistentAvoidanceConfigured)
             EvaluatePersistentAvoidance();
         if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)
@@ -450,7 +470,8 @@ public sealed class AppController : IDisposable
         fullscreen.SetEnabled(Data.Settings.AvoidFullscreen);
         autoHide.RefreshConfig();
         dock.Relayout();
-        if (Data.Settings.DisplayMode != appliedMode)
+        bool desktopLayerTarget = Data.Settings.DisplayMode == DisplayMode.Persistent && Data.Settings.DesktopLayerOnly;
+        if (Data.Settings.DisplayMode != appliedMode || desktopLayerTarget != appliedDesktopLayerOnly)
         {
             ApplyDisplayMode();
         }
@@ -483,6 +504,11 @@ public sealed class AppController : IDisposable
             toggled = false;
             SyncVisuals();
         }
+        else if (IsDesktopLayerOnlyConfigured && desktopSummoned)
+        {
+            desktopSummoned = false;
+            SyncVisuals();
+        }
     }
 
     public async Task LaunchAppRecentAsync(Bookmark appBookmark, AppRecentItem recentItem)
@@ -508,6 +534,11 @@ public sealed class AppController : IDisposable
         else if (appliedMode == DisplayMode.Hotkey)
         {
             toggled = false;
+            SyncVisuals();
+        }
+        else if (IsDesktopLayerOnlyConfigured && desktopSummoned)
+        {
+            desktopSummoned = false;
             SyncVisuals();
         }
     }
@@ -811,7 +842,9 @@ public sealed class AppController : IDisposable
     private void ApplyDisplayMode()
     {
         appliedMode = Data.Settings.DisplayMode;
+        appliedDesktopLayerOnly = appliedMode == DisplayMode.Persistent && Data.Settings.DesktopLayerOnly;
         toggled = false;
+        desktopSummoned = false;
         persistentAvoidActive = false;
         persistentAvoidMatchSince = 0;
         persistentAvoidClearSince = 0;
@@ -821,8 +854,11 @@ public sealed class AppController : IDisposable
         SyncVisuals();
     }
 
+    private bool IsDesktopLayerOnlyConfigured => appliedMode == DisplayMode.Persistent && appliedDesktopLayerOnly;
+
     private bool IsPersistentAvoidanceConfigured =>
         appliedMode == DisplayMode.Persistent &&
+        !appliedDesktopLayerOnly &&
         Data.Settings.Topmost &&
         Data.Settings.AvoidMaximizedWindows;
 
@@ -898,6 +934,13 @@ public sealed class AppController : IDisposable
 
     private void SyncVisuals()
     {
+        if (IsDesktopLayerOnlyConfigured)
+        {
+            edgeHandle.Hide();
+            dock.ShowOnDesktopLayer(desktopSummoned);
+            return;
+        }
+
         if (suppressedByFullscreen)
         {
             dock.HideDock();
@@ -910,7 +953,7 @@ public sealed class AppController : IDisposable
             if (autoHide.State == AutoHideState.Visible)
             {
                 edgeHandle.Hide();
-                dock.ShowDock();
+                dock.ShowDock(Data.Settings.Topmost);
             }
             else
             {
@@ -928,11 +971,11 @@ public sealed class AppController : IDisposable
             case DisplayMode.Persistent:
                 edgeHandle.Hide();
                 if (toggled) dock.HideDock();
-                else dock.ShowDock();
+                else dock.ShowDock(Data.Settings.Topmost);
                 break;
             case DisplayMode.Hotkey:
                 edgeHandle.Hide();
-                if (toggled) dock.ShowDock();
+                if (toggled) dock.ShowDock(Data.Settings.Topmost);
                 else dock.HideDock();
                 break;
             default:
@@ -942,6 +985,15 @@ public sealed class AppController : IDisposable
 
     private void ToggleVisibility()
     {
+        if (IsDesktopLayerOnlyConfigured)
+        {
+            bool summoning = !desktopSummoned;
+            if (summoning && Data.Settings.MonitorPolicy == MonitorPolicy.FollowCursor)
+                dock.Relayout();
+            desktopSummoned = summoning;
+            SyncVisuals();
+            return;
+        }
         if (appliedMode == DisplayMode.Persistent && IsPersistentAvoidanceConfigured)
             EvaluatePersistentAvoidance();
         if (appliedMode == DisplayMode.EdgeAutoHide || persistentAvoidActive)

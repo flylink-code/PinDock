@@ -60,24 +60,38 @@ public sealed class FullscreenWatcher : IDisposable
             return false;
 
         ScreenRect? monitorBounds = targetMonitorBounds?.Invoke();
-        IntPtr fg = GetForegroundWindow();
-        if (fg == IntPtr.Zero)
+        if (monitorBounds is not ScreenRect target || target.Width <= 0 || target.Height <= 0)
             return false;
 
-        bool visible = IsWindowVisible(fg);
-        bool minimized = IsIconic(fg);
-        bool cloaked = DwmGetWindowAttribute(fg, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0;
-        _ = GetWindowThreadProcessId(fg, out uint pid);
-        bool ownProcess = pid == (uint)Environment.ProcessId;
-        string className = GetWindowClassName(fg);
-        ScreenRect? fgRect = GetWindowRect(fg, out var rect)
-            ? new ScreenRect(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top)
-            : null;
+        IntPtr fg = GetForegroundWindow();
+        if (EvaluateWindowFullscreen(qunsState, fg, target))
+            return true;
 
+        // 当另一个显示器上的全屏应用占据前台时，前台窗口不在 Dock 所在显示器；
+        // 继续检查该显示器中心的顶层窗口，避免漏判本屏上仍在显示的全屏应用。
+        int centerX = (int)Math.Round(target.X + target.Width / 2);
+        int centerY = (int)Math.Round(target.Y + target.Height / 2);
+        IntPtr topOnMonitor = GetTopWindowAtPoint(centerX, centerY);
+        return topOnMonitor != IntPtr.Zero &&
+               topOnMonitor != fg &&
+               EvaluateWindowFullscreen(qunsState, topOnMonitor, target);
+    }
+
+    private static bool EvaluateWindowFullscreen(int qunsState, IntPtr hwnd, ScreenRect monitorBounds)
+    {
+        if (hwnd == IntPtr.Zero)
+            return false;
+
+        bool visible = IsWindowVisible(hwnd);
+        bool minimized = IsIconic(hwnd);
+        bool cloaked = DwmGetWindowAttribute(hwnd, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0;
+        _ = GetWindowThreadProcessId(hwnd, out uint pid);
+        bool ownProcess = pid == (uint)Environment.ProcessId;
+        string className = GetWindowClassName(hwnd);
         return EvaluateFullscreenState(
             qunsState,
             hasForeground: true,
-            fgRect,
+            TryGetForegroundRect(hwnd),
             className,
             ownProcess,
             visible,
@@ -86,9 +100,18 @@ public sealed class FullscreenWatcher : IDisposable
             monitorBounds);
     }
 
+    private static IntPtr GetTopWindowAtPoint(int x, int y)
+    {
+        IntPtr hwnd = WindowFromPoint(new Point32 { X = x, Y = y });
+        if (hwnd == IntPtr.Zero)
+            return IntPtr.Zero;
+        IntPtr root = GetAncestor(hwnd, 2 /* GA_ROOT */);
+        return root != IntPtr.Zero ? root : hwnd;
+    }
+
     /// <summary>
-    /// 仅当系统处于全屏/演示通知态，且当前前台非壳层/非本进程可见窗口确实覆盖 Dock 所在显示器全屏范围时才避让，
-    /// 避免副屏全屏、桌面假阳性 QUNS_BUSY 或无前台窗口时误隐藏自动隐藏触发条。
+    /// 仅当系统处于全屏/演示通知态，且目标显示器上的可见非壳层/非本进程窗口确实覆盖该显示器全屏范围时才避让，
+    /// 避免桌面假阳性 QUNS_BUSY 或无窗口时误隐藏自动隐藏触发条。
     /// </summary>
     public static bool EvaluateFullscreenState(
         int qunsState,
@@ -155,7 +178,7 @@ public sealed class FullscreenWatcher : IDisposable
             workArea);
     }
 
-    /// <summary>实时判断当前前台窗口是否最大化了 Dock 所在显示器，或大窗口遮挡了 Dock 区域。</summary>
+    /// <summary>实时判断当前前台窗口是否最大化了 Dock 所在显示器，或窗口区域遮挡了 Dock。</summary>
     public static bool IsForegroundMaximized(ScreenRect? monitorBounds, ScreenRect? workArea, ScreenRect? dockBounds = null)
     {
         IntPtr fg = GetForegroundWindow();
@@ -185,8 +208,8 @@ public sealed class FullscreenWatcher : IDisposable
     }
 
     /// <summary>
-    /// 标准最大化与大窗口遮挡判定：覆盖整块显示器的无边框窗口视为真正全屏，由 AvoidFullscreen 独立处理；
-    /// 此外接近全屏的非最大化窗口如果与 Dock 区域重叠，也视为需要临时避让的遮挡状态。
+    /// 标准最大化与窗口遮挡判定：覆盖整块显示器的无边框窗口视为真正全屏，由 AvoidFullscreen 独立处理；
+    /// 最大化窗口、覆盖工作区的窗口，以及任意与 Dock 区域重叠的前台窗口都视为需要临时避让的遮挡状态。
     /// </summary>
     public static bool EvaluateMaximizedState(
         bool hasForeground,
@@ -224,27 +247,24 @@ public sealed class FullscreenWatcher : IDisposable
         if (isZoomed)
             return true;
 
+        const double monitorTolerance = 2;
+        bool coversMonitor = fg.X <= mon.X + monitorTolerance &&
+                             fg.Y <= mon.Y + monitorTolerance &&
+                             fg.X + fg.Width >= mon.X + mon.Width - monitorTolerance &&
+                             fg.Y + fg.Height >= mon.Y + mon.Height - monitorTolerance;
+        if (coversMonitor)
+            return false;
+
         var target = workArea is ScreenRect wa && wa.Width > 0 && wa.Height > 0 ? wa : mon;
         const double tolerance = 16;
         bool coversWorkArea = fg.X <= target.X + tolerance &&
                               fg.Y <= target.Y + tolerance &&
                               fg.X + fg.Width >= target.X + target.Width - tolerance &&
                               fg.Y + fg.Height >= target.Y + target.Height - tolerance;
-
-        const double monitorTolerance = 2;
-        bool coversMonitor = fg.X <= mon.X + monitorTolerance &&
-                             fg.Y <= mon.Y + monitorTolerance &&
-                             fg.X + fg.Width >= mon.X + mon.Width - monitorTolerance &&
-                             fg.Y + fg.Height >= mon.Y + mon.Height - monitorTolerance;
         if (coversWorkArea)
-            return !coversMonitor;
+            return true;
 
         if (dockBounds is not ScreenRect dock || dock.Width <= 0 || dock.Height <= 0)
-            return false;
-
-        const double minWidthRatio = 0.85;
-        const double minHeightRatio = 0.80;
-        if (fg.Width < target.Width * minWidthRatio || fg.Height < target.Height * minHeightRatio)
             return false;
 
         const double dockPadding = 4;
@@ -321,11 +341,20 @@ public sealed class FullscreenWatcher : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point32 { public int X, Y; }
+
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(Point32 point);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -10,7 +10,7 @@ A standalone floating dock and quick launcher for Windows. Designed to coexist p
   - Native C# core for global hotkeys, 48×48 high-DPI shell icon extraction, fullscreen app avoidance, Explorer context menu integration, startup management, and single-instance IPC;
   - Pre-warmed hardware-accelerated WebView2 UI ([Assets/ui.html](src/PinDock/Assets/ui.html)) for the *All Bookmarks*, *Settings*, and configuration modals.
 - **Floating Dock & Flexible Layout**
-  - **4-Edge Docking & 3 Display Modes**: Always Visible, Hotkey Summon (customizable shortcut or disable), and Edge Auto-Hide (automatically wakes when dragging files/folders to the screen edge);
+  - **4-Edge Docking & 3 Display Modes**: Always Visible (with window-overlap smart avoidance and an optional Desktop Only + hotkey-summon mode), Hotkey Summon (customizable shortcut or disable), and Edge Auto-Hide (automatically wakes when dragging files/folders to the screen edge);
   - **Icon-Only & Icon + Label Modes**: Switch between macOS-style pure icons and mobile home-screen style icons with aligned bottom labels via Settings or the Dock right-click menu;
   - **Drag-to-Reorder & Custom Separators**: Drag icons, groups, or separators directly on the Dock to reorder; hold `Alt` or drag the Dock border to move the Dock along the screen edge; insert/remove custom separators or auto-separate by item type (Apps / Folders / Groups);
   - **Collapsible Tool Drawer (`‹ / ›`)**: One-click toggle at the end of the Dock to expand or collapse the built-in *Library*, *Add*, and *Settings* buttons.

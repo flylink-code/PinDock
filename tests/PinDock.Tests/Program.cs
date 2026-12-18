@@ -325,7 +325,7 @@ try
     if (FullscreenWatcher.EvaluateMaximizedOrFullscreenState(true, true, primaryMon, "WorkerW", false, true, false, false, primaryMon, work))
         throw new Exception("Desktop shell window must not count as maximized");
 
-    // 6) 标准最大化判定（排除真正全屏，后者交由 AvoidFullscreen 处理）
+    // 6) 标准最大化与任意窗口遮挡判定（排除真正全屏，后者交由 AvoidFullscreen 处理）
     if (!FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
         throw new Exception("Standard maximized window on dock monitor must be detected");
     if (FullscreenWatcher.EvaluateMaximizedState(true, false, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
@@ -333,29 +333,34 @@ try
     if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(0, 0, 1920, 1032), "WorkAreaApp", false, true, false, false, primaryMon, work))
         throw new Exception("Borderless work-area maximized window must be detected");
     if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(0, 0, 960, 1032), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
-        throw new Exception("Half-screen snapped window must not count as maximized");
+        throw new Exception("Half-screen snapped window must not count as maximized without dock bounds");
     if (FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(1912, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, false, primaryMon, work))
         throw new Exception("Maximized window on another monitor must not trigger persistent avoidance");
     if (FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", true, true, false, false, primaryMon, work) ||
         FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, true, primaryMon, work))
         throw new Exception("Own-process or cloaked window must not trigger persistent avoidance");
 
-    // 非最大化但接近全屏的大窗口遮挡 Dock 时也应触发避让
+    // 任意可见前台窗口与 Dock 区域重叠时都应触发避让
     var topDock = new ScreenRect(472, 18, 895, 88);
     if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 900), "Qt51514QWindowIcon", false, true, false, false, primaryMon, work, topDock))
         throw new Exception("Near-fullscreen restored window overlapping top Dock must trigger avoidance");
     if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 140, 1800, 850), "BelowDockWindow", false, true, false, false, primaryMon, work, topDock))
         throw new Exception("Large window that does not overlap Dock must not trigger avoidance");
-    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(900, 60, 200, 200), "SmallWindow", false, true, false, false, primaryMon, work, topDock))
-        throw new Exception("Small window overlapping Dock must not trigger avoidance");
-    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 600), "WideShortWindow", false, true, false, false, primaryMon, work, topDock))
-        throw new Exception("Wide but short window must not trigger large-window avoidance");
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(900, 60, 200, 200), "SmallWindow", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Small window overlapping Dock must trigger avoidance");
+    if (FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(100, 200, 200, 200), "SmallWindowAway", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Small window not overlapping Dock must not trigger avoidance");
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 600), "WideShortWindow", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Wide but short window overlapping Dock must trigger avoidance");
+    if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(0, 0, 960, 1032), "HalfScreenOverDock", false, true, false, false, primaryMon, work, topDock))
+        throw new Exception("Snapped window overlapping Dock must trigger avoidance");
     if (FullscreenWatcher.EvaluateMaximizedState(true, false, primaryMon, "BorderlessFullscreen", false, true, false, false, primaryMon, work, topDock))
         throw new Exception("True fullscreen overlapping Dock must still be left to AvoidFullscreen");
 
     // 7) 新设置持久化与边界校验
-    if (!new AppSettings().AvoidMaximizedWindows)
-        throw new Exception("AvoidMaximizedWindows must default to enabled");
+    var defaultSettings = new AppSettings();
+    if (!defaultSettings.AvoidMaximizedWindows || defaultSettings.DesktopLayerOnly)
+        throw new Exception("AvoidMaximizedWindows must default to enabled and DesktopLayerOnly to disabled");
     var autoHideSettingsData = new LibraryData
     {
         Items = [new Bookmark { Name = "ok", Path = @"C:\ok" }],
@@ -363,7 +368,8 @@ try
         {
             AutoHideRevealDelayMs = 350,
             MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch,
-            AvoidMaximizedWindows = false
+            AvoidMaximizedWindows = false,
+            DesktopLayerOnly = true
         }
     };
     store.Save(autoHideSettingsData);
@@ -371,7 +377,8 @@ try
     var loadedAutoHideSettings = store.Load();
     if (loadedAutoHideSettings.Settings.AutoHideRevealDelayMs != 350 ||
         loadedAutoHideSettings.Settings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch ||
-        loadedAutoHideSettings.Settings.AvoidMaximizedWindows)
+        loadedAutoHideSettings.Settings.AvoidMaximizedWindows ||
+        !loadedAutoHideSettings.Settings.DesktopLayerOnly)
         throw new Exception("Auto-hide anti-misclick settings round trip failed");
     File.WriteAllText(path, JsonSerializer.Serialize(new LibraryData { Settings = new AppSettings { AutoHideRevealDelayMs = 5000 } }));
     var delayRecovered = store.Load();
@@ -420,6 +427,7 @@ try
             ],
             AutoHideRevealDelayMs = 420,
             MaximizedAutoHideMode = MaximizedAutoHideMode.DoubleTouch,
+            DesktopLayerOnly = true,
             EnableAppRecentPreview = false
         }
     }, settingsExportPath);
@@ -431,6 +439,7 @@ try
         exportedSettings.CustomThemes[0].DarkAccent != "#AABBCC" ||
         exportedSettings.AutoHideRevealDelayMs != 420 ||
         exportedSettings.MaximizedAutoHideMode != MaximizedAutoHideMode.DoubleTouch ||
+        !exportedSettings.DesktopLayerOnly ||
         exportedSettings.EnableAppRecentPreview)
         throw new Exception("Export did not preserve all settings fields");
 
@@ -631,8 +640,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.25")
-        throw new Exception($"Expected version 0.1.25, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.26")
+        throw new Exception($"Expected version 0.1.26, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))

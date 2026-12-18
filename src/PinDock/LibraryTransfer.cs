@@ -137,6 +137,7 @@ public static class LibraryTransfer
         Topmost = s.Topmost,
         AvoidFullscreen = s.AvoidFullscreen,
         AvoidMaximizedWindows = s.AvoidMaximizedWindows,
+        DesktopLayerOnly = s.DesktopLayerOnly,
         LockPosition = s.LockPosition,
         CollapseAfterLaunch = s.CollapseAfterLaunch,
         AutoHideRevealDelayMs = s.AutoHideRevealDelayMs,

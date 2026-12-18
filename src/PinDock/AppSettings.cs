@@ -49,8 +49,10 @@ public sealed class AppSettings
     public List<CustomThemeDefinition> CustomThemes { get; set; } = [];
     public bool Topmost { get; set; } = true;
     public bool AvoidFullscreen { get; set; } = true;
-    // 类 macOS 行为：常驻 + 置顶时，若前台窗口在 Dock 所在显示器最大化或大窗口遮挡 Dock 区域，则临时收起到边缘（贴边/悬停呼出），移开/缩小后恢复常驻。
+    // 类 macOS 行为：常驻 + 置顶时，若前台窗口在 Dock 所在显示器与 Dock 区域重叠，则临时收起到边缘（贴边/悬停呼出），移开后恢复常驻。
     public bool AvoidMaximizedWindows { get; set; } = true;
+    // 常驻显示子选项：默认只作为桌面层显示，普通窗口可自然覆盖；快捷键或托盘临时呼出到最顶层，再次按下/失焦/启动后回到桌面层。
+    public bool DesktopLayerOnly { get; set; }
     public bool LockPosition { get; set; }
     public bool CollapseAfterLaunch { get; set; } = true;
     public int AutoHideRevealDelayMs { get; set; } = DefaultAutoHideRevealDelayMs;

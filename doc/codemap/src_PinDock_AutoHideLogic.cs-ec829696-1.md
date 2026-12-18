@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/AutoHideLogic.cs) · page 1/1
 
-Source SHA-256: fabe47ab67e077a156b80cd9b7e795357155c62976d579dd680edb420273767b
+Source SHA-256: 4cb015bb82504069afb87dbf3f910a42bd04b0bd5fe5d293c2132e7c2a47257e
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
