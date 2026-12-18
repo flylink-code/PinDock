@@ -217,6 +217,18 @@ try
     if (!FullscreenWatcher.EvaluateFullscreenState(2, true, primaryMon, "Chrome_WidgetWin_1", false, true, false, false, primaryMon))
         throw new Exception("True fullscreen foreground window on target monitor must suppress dock");
 
+    // 全屏软件之上的窗口：小窗口/浮窗不应让 Dock 重新出现，最大化或覆盖大部分显示器的窗口才算遮挡
+    if (FullscreenWatcher.IsLargeWindowOverMonitor(primaryMon, new ScreenRect(90, 75, 960, 515), false))
+        throw new Exception("Small window over a fullscreen app must not count as occluding it");
+    if (!FullscreenWatcher.IsLargeWindowOverMonitor(primaryMon, new ScreenRect(-8, -8, 1936, 1040), true))
+        throw new Exception("Maximized window over a fullscreen app must count as occluding it");
+    if (!FullscreenWatcher.IsLargeWindowOverMonitor(primaryMon, new ScreenRect(60, 40, 1800, 950), false))
+        throw new Exception("Near-fullscreen window over a fullscreen app must count as occluding it");
+    if (FullscreenWatcher.IsLargeWindowOverMonitor(primaryMon, new ScreenRect(1920, 0, 1920, 1080), true))
+        throw new Exception("Window on another monitor must not occlude a fullscreen app on this monitor");
+    if (FullscreenWatcher.IsLargeWindowOverMonitor(primaryMon, new ScreenRect(0, 1032, 1920, 48), false))
+        throw new Exception("Taskbar-sized strip must not count as occluding window");
+
     // 自动隐藏防误触：物理边缘、加宽热区、悬停延时、鼠标按下抑制、推边压力、二次触边、仅快捷键与最大化检测测试
     var triggerBottom = DockLayout.EdgeTriggerFor(work, primaryMon, DockEdge.Bottom, bottom, 1.0);
     if (triggerBottom.Height != DockLayout.TriggerInwardThickness + DockLayout.TriggerOutwardBleed ||
@@ -640,8 +652,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.26")
-        throw new Exception($"Expected version 0.1.26, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.27")
+        throw new Exception($"Expected version 0.1.27, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))

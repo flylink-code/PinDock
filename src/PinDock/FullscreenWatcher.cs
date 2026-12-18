@@ -8,11 +8,14 @@ public sealed class FullscreenWatcher : IDisposable
 {
     private const int DwmwaExtendedFrameBounds = 9;
     private const int DwmwaCloaked = 14;
+    private const uint GwHwndPrev = 3;
 
     private readonly Timer timer;
     private volatile bool enabled = true;
     private Func<ScreenRect?>? targetMonitorBounds;
     private int busy;
+    // 最近一次由系统通知状态确认过的全屏窗口；仅在轮询线程内读写。
+    private IntPtr knownFullscreenWindow;
 
     public event Action<bool>? Changed;
 
@@ -31,6 +34,8 @@ public sealed class FullscreenWatcher : IDisposable
     public void SetEnabled(bool value)
     {
         enabled = value;
+        if (!enabled)
+            knownFullscreenWindow = IntPtr.Zero;
         if (!enabled && IsFullscreen)
         {
             IsFullscreen = false;
@@ -56,25 +61,87 @@ public sealed class FullscreenWatcher : IDisposable
 
     private bool EvaluateState(int qunsState)
     {
-        if (qunsState is not (2 or 3 or 4))
-            return false;
-
         ScreenRect? monitorBounds = targetMonitorBounds?.Invoke();
         if (monitorBounds is not ScreenRect target || target.Width <= 0 || target.Height <= 0)
+        {
+            knownFullscreenWindow = IntPtr.Zero;
+            return false;
+        }
+
+        if (qunsState is 2 or 3 or 4)
+        {
+            IntPtr fg = GetForegroundWindow();
+            if (EvaluateWindowFullscreen(qunsState, fg, target))
+            {
+                knownFullscreenWindow = fg;
+                return true;
+            }
+
+            // 当另一个显示器上的全屏应用占据前台时，前台窗口不在 Dock 所在显示器；
+            // 继续检查该显示器中心的顶层窗口，避免漏判本屏上仍在显示的全屏应用。
+            int centerX = (int)Math.Round(target.X + target.Width / 2);
+            int centerY = (int)Math.Round(target.Y + target.Height / 2);
+            IntPtr topOnMonitor = GetTopWindowAtPoint(centerX, centerY);
+            if (topOnMonitor != IntPtr.Zero &&
+                topOnMonitor != fg &&
+                EvaluateWindowFullscreen(qunsState, topOnMonitor, target))
+            {
+                knownFullscreenWindow = topOnMonitor;
+                return true;
+            }
+        }
+
+        // QUNS 只反映当前前台窗口：另一显示器的普通窗口或盖在全屏软件上的小窗口成为前台后会变成“可接收通知”，
+        // 但本屏上先前确认的全屏窗口仍然可见。只要它仍覆盖整块显示器且上方没有大窗口遮挡，就继续视为全屏。
+        return IsKnownFullscreenStillCovering(target);
+    }
+
+    private bool IsKnownFullscreenStillCovering(ScreenRect target)
+    {
+        IntPtr hwnd = knownFullscreenWindow;
+        if (hwnd == IntPtr.Zero)
             return false;
 
-        IntPtr fg = GetForegroundWindow();
-        if (EvaluateWindowFullscreen(qunsState, fg, target))
-            return true;
+        if (!IsWindow(hwnd) || !EvaluateWindowFullscreen(2, hwnd, target))
+        {
+            knownFullscreenWindow = IntPtr.Zero;
+            return false;
+        }
 
-        // 当另一个显示器上的全屏应用占据前台时，前台窗口不在 Dock 所在显示器；
-        // 继续检查该显示器中心的顶层窗口，避免漏判本屏上仍在显示的全屏应用。
-        int centerX = (int)Math.Round(target.X + target.Width / 2);
-        int centerY = (int)Math.Round(target.Y + target.Height / 2);
-        IntPtr topOnMonitor = GetTopWindowAtPoint(centerX, centerY);
-        return topOnMonitor != IntPtr.Zero &&
-               topOnMonitor != fg &&
-               EvaluateWindowFullscreen(qunsState, topOnMonitor, target);
+        IntPtr cursor = hwnd;
+        for (int step = 0; step < 256; step++)
+        {
+            cursor = GetWindow(cursor, GwHwndPrev);
+            if (cursor == IntPtr.Zero)
+                break;
+            if (!IsWindowVisible(cursor) || IsIconic(cursor))
+                continue;
+            if (DwmGetWindowAttribute(cursor, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0)
+                continue;
+            _ = GetWindowThreadProcessId(cursor, out uint pid);
+            if (pid == (uint)Environment.ProcessId)
+                continue;
+            if (TryGetForegroundRect(cursor) is ScreenRect rect &&
+                IsLargeWindowOverMonitor(target, rect, IsZoomed(cursor)))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// 判断位于全屏窗口上方的某个窗口是否大到足以替代它成为用户当前所见内容（最大化或覆盖显示器大部分面积）；
+    /// 盖在全屏软件上的小窗口、浮窗不算，此时全屏软件仍视为占据本屏。
+    /// </summary>
+    public static bool IsLargeWindowOverMonitor(ScreenRect monitor, ScreenRect window, bool isZoomed)
+    {
+        if (window.Width <= 0 || window.Height <= 0)
+            return false;
+        if (!monitor.Contains(window.X + window.Width / 2, window.Y + window.Height / 2))
+            return false;
+        if (isZoomed)
+            return true;
+        const double ratio = 0.8;
+        return window.Width >= monitor.Width * ratio && window.Height >= monitor.Height * ratio;
     }
 
     private static bool EvaluateWindowFullscreen(int qunsState, IntPtr hwnd, ScreenRect monitorBounds)
@@ -355,6 +422,13 @@ public sealed class FullscreenWatcher : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
