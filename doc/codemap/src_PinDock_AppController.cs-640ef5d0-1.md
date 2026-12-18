@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/AppController.cs) · page 1/1
 
-Source SHA-256: f1ea915df7f9a6b71f799430cd88a1109b831eaf33362f70b30506098943c4b2
+Source SHA-256: 2ab13a602a546c69e76ff3607a3f3d5669c9945acdef1a19f72ba4b7c317d5d6
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |

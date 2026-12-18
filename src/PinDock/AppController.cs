@@ -894,7 +894,7 @@ public sealed class AppController : IDisposable
                                Data.Settings.Topmost,
                                Data.Settings.AvoidMaximizedWindows,
                                suppressedByFullscreen,
-                               FullscreenWatcher.IsForegroundMaximized(
+                               FullscreenWatcher.IsDockMonitorObstructed(
                                    dock.CurrentMonitorBounds,
                                    dock.CurrentWorkArea,
                                    dock.CurrentBounds));

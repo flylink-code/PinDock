@@ -42,7 +42,7 @@
 | [src/PinDock/EdgeHandleWindow.xaml.cs](../../src/PinDock/EdgeHandleWindow.xaml.cs) | 9 | [1](src_PinDock_EdgeHandleWindow.xaml.cs-52e7dde9-1.md) |
 | [src/PinDock/ExplorerMenuService.cs](../../src/PinDock/ExplorerMenuService.cs) | 36 | [1](src_PinDock_ExplorerMenuService.cs-64b5d39a-1.md) |
 | [src/PinDock/FolderPopupWindow.xaml.cs](../../src/PinDock/FolderPopupWindow.xaml.cs) | 50 | [1](src_PinDock_FolderPopupWindow.xaml.cs-4f16ffd1-1.md) |
-| [src/PinDock/FullscreenWatcher.cs](../../src/PinDock/FullscreenWatcher.cs) | 36 | [1](src_PinDock_FullscreenWatcher.cs-2103578f-1.md) |
+| [src/PinDock/FullscreenWatcher.cs](../../src/PinDock/FullscreenWatcher.cs) | 40 | [1](src_PinDock_FullscreenWatcher.cs-2103578f-1.md) |
 | [src/PinDock/GlobalUsings.cs](../../src/PinDock/GlobalUsings.cs) | 0 | [1](src_PinDock_GlobalUsings.cs-e47550c3-1.md) |
 | [src/PinDock/GroupIconPresets.cs](../../src/PinDock/GroupIconPresets.cs) | 4 | [1](src_PinDock_GroupIconPresets.cs-40094964-1.md) |
 | [src/PinDock/GroupPopupWindow.xaml.cs](../../src/PinDock/GroupPopupWindow.xaml.cs) | 11 | [1](src_PinDock_GroupPopupWindow.xaml.cs-ad48ca70-1.md) |

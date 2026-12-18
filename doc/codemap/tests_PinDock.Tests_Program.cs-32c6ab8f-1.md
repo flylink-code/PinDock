@@ -4,7 +4,7 @@
 
 [Module](tests.md) · [Source](../../tests/PinDock.Tests/Program.cs) · page 1/1
 
-Source SHA-256: f081feb55af40134655d0d2c8dc62cc391342f65af6b0f7b418c88d2866d59d6
+Source SHA-256: 74ff95d580901acb45d35f95943e595e0ef23fd04fc28f9272dc90513a7bce70
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -12,10 +12,10 @@ Source SHA-256: f081feb55af40134655d0d2c8dc62cc391342f65af6b0f7b418c88d2866d59d6
 
 Parser recovery: 233 diagnostic(s). Inspect source; extraction may be incomplete.
 - line 1: ERROR
-- line 675: ERROR
-- line 675: ERROR
-- line 677: ERROR
-- line 677: ERROR
-- line 677: ERROR
-- line 677: ERROR
-- line 678: ERROR
+- line 696: ERROR
+- line 696: ERROR
+- line 698: ERROR
+- line 698: ERROR
+- line 698: ERROR
+- line 698: ERROR
+- line 699: ERROR

@@ -8,6 +8,7 @@ public sealed class FullscreenWatcher : IDisposable
 {
     private const int DwmwaExtendedFrameBounds = 9;
     private const int DwmwaCloaked = 14;
+    private const uint GwHwndNext = 2;
     private const uint GwHwndPrev = 3;
 
     private readonly Timer timer;
@@ -245,33 +246,74 @@ public sealed class FullscreenWatcher : IDisposable
             workArea);
     }
 
-    /// <summary>实时判断当前前台窗口是否最大化了 Dock 所在显示器，或窗口区域遮挡了 Dock。</summary>
-    public static bool IsForegroundMaximized(ScreenRect? monitorBounds, ScreenRect? workArea, ScreenRect? dockBounds = null)
+    /// <summary>Z 序中的一个可见顶层窗口（已排除最小化、被 DWM 隐藏与本进程窗口）。</summary>
+    public readonly record struct WindowEntry(ScreenRect Rect, bool IsZoomed, string ClassName, bool IsForeground);
+
+    /// <summary>
+    /// 实时判断 Dock 所在显示器上是否有窗口需要 Dock 避让：最大化或覆盖工作区的窗口不要求是前台窗口，
+    /// 避免点击其他显示器上的窗口后，本屏仍然最大化的窗口被忽略而让 Dock 浮出。
+    /// </summary>
+    public static bool IsDockMonitorObstructed(ScreenRect? monitorBounds, ScreenRect? workArea, ScreenRect? dockBounds)
+        => ShouldAvoidFromWindowStack(monitorBounds, workArea, dockBounds, EnumerateVisibleTopLevelWindows());
+
+    /// <summary>
+    /// 自上而下检查窗口栈，第一个落在该显示器上的“大窗口”决定结果：最大化或覆盖工作区的窗口需要避让；
+    /// 盖满整块显示器的窗口交给全屏判定；与 Dock 重叠的普通窗口只在它是前台窗口时才避让；其余小窗口继续向下看。
+    /// </summary>
+    public static bool ShouldAvoidFromWindowStack(
+        ScreenRect? monitorBounds,
+        ScreenRect? workArea,
+        ScreenRect? dockBounds,
+        IEnumerable<WindowEntry> topToBottom)
     {
-        IntPtr fg = GetForegroundWindow();
-        if (fg == IntPtr.Zero)
+        if (monitorBounds is not ScreenRect mon || mon.Width <= 0 || mon.Height <= 0)
             return false;
 
-        bool visible = IsWindowVisible(fg);
-        bool minimized = IsIconic(fg);
-        bool zoomed = IsZoomed(fg);
-        bool cloaked = DwmGetWindowAttribute(fg, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0;
-        _ = GetWindowThreadProcessId(fg, out uint pid);
-        bool ownProcess = pid == (uint)Environment.ProcessId;
-        string className = GetWindowClassName(fg);
-        ScreenRect? fgRect = TryGetForegroundRect(fg);
-        return EvaluateMaximizedState(
-            hasForeground: true,
-            isZoomed: zoomed,
-            fgRect,
-            className,
-            ownProcess,
-            visible,
-            minimized,
-            cloaked,
-            monitorBounds,
-            workArea,
-            dockBounds);
+        foreach (var entry in topToBottom)
+        {
+            if (EvaluateMaximizedState(
+                    hasForeground: true, entry.IsZoomed, entry.Rect, entry.ClassName,
+                    isForegroundOwnProcess: false, isForegroundVisible: true, isForegroundMinimized: false, isForegroundCloaked: false,
+                    mon, workArea, entry.IsForeground ? dockBounds : null))
+                return true;
+
+            if (IsShellWindowClass(entry.ClassName) || !mon.Contains(entry.Rect.X + entry.Rect.Width / 2, entry.Rect.Y + entry.Rect.Height / 2))
+                continue;
+
+            const double tolerance = 2;
+            bool coversMonitor = entry.Rect.X <= mon.X + tolerance &&
+                                 entry.Rect.Y <= mon.Y + tolerance &&
+                                 entry.Rect.X + entry.Rect.Width >= mon.X + mon.Width - tolerance &&
+                                 entry.Rect.Y + entry.Rect.Height >= mon.Y + mon.Height - tolerance;
+            if (coversMonitor)
+                return false;
+        }
+        return false;
+    }
+
+    private static bool IsShellWindowClass(string? className) =>
+        string.Equals(className, "Progman", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(className, "WorkerW", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(className, "Shell_TrayWnd", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(className, "Shell_SecondaryTrayWnd", StringComparison.OrdinalIgnoreCase);
+
+    private static IEnumerable<WindowEntry> EnumerateVisibleTopLevelWindows()
+    {
+        IntPtr fg = GetForegroundWindow();
+        IntPtr hwnd = GetTopWindow(IntPtr.Zero);
+        for (int step = 0; hwnd != IntPtr.Zero && step < 512; step++, hwnd = GetWindow(hwnd, GwHwndNext))
+        {
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd))
+                continue;
+            if (DwmGetWindowAttribute(hwnd, DwmwaCloaked, out int cloakedVal, sizeof(int)) == 0 && cloakedVal != 0)
+                continue;
+            _ = GetWindowThreadProcessId(hwnd, out uint pid);
+            if (pid == (uint)Environment.ProcessId)
+                continue;
+            if (TryGetForegroundRect(hwnd) is not ScreenRect rect)
+                continue;
+            yield return new WindowEntry(rect, IsZoomed(hwnd), GetWindowClassName(hwnd), hwnd == fg);
+        }
     }
 
     /// <summary>
@@ -425,6 +467,9 @@ public sealed class FullscreenWatcher : IDisposable
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetTopWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

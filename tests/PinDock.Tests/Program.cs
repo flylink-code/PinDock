@@ -352,6 +352,27 @@ try
         FullscreenWatcher.EvaluateMaximizedState(true, true, new ScreenRect(-8, -8, 1936, 1056), "Chrome_WidgetWin_1", false, true, false, true, primaryMon, work))
         throw new Exception("Own-process or cloaked window must not trigger persistent avoidance");
 
+    // 窗口栈：前台在其他显示器时，本屏仍然最大化的窗口必须继续触发避让
+    var otherMonChrome = new FullscreenWatcher.WindowEntry(new ScreenRect(1912, -8, 1936, 1040), true, "Chrome_WidgetWin_1", true);
+    var maximizedOrca = new FullscreenWatcher.WindowEntry(new ScreenRect(-8, -8, 1936, 1040), true, "Chrome_WidgetWin_1", false);
+    var smallOnTop = new FullscreenWatcher.WindowEntry(new ScreenRect(560, 216, 800, 600), false, "SmallApp", true);
+    var trayEntry = new FullscreenWatcher.WindowEntry(new ScreenRect(0, 1032, 1920, 48), false, "Shell_TrayWnd", false);
+    var desktopEntry = new FullscreenWatcher.WindowEntry(new ScreenRect(-1920, 0, 3840, 1080), false, "Progman", false);
+    var fullscreenBelow = new FullscreenWatcher.WindowEntry(primaryMon, false, "Game", false);
+    var dockRect = new ScreenRect(512, 926, 895, 88);
+    if (!FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { otherMonChrome, trayEntry, maximizedOrca, desktopEntry }))
+        throw new Exception("Maximized window on dock monitor must avoid even when foreground is on another monitor");
+    if (!FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { smallOnTop, maximizedOrca }))
+        throw new Exception("Small window above a maximized window must not hide the maximized window from avoidance");
+    if (FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { otherMonChrome, trayEntry, desktopEntry }))
+        throw new Exception("Nothing large on dock monitor must not trigger avoidance");
+    if (FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { fullscreenBelow, maximizedOrca }))
+        throw new Exception("Fullscreen window above a maximized window must be left to fullscreen handling");
+    if (!FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { new FullscreenWatcher.WindowEntry(new ScreenRect(500, 800, 600, 200), false, "OverDock", true), desktopEntry }))
+        throw new Exception("Foreground window overlapping the Dock must still avoid");
+    if (FullscreenWatcher.ShouldAvoidFromWindowStack(primaryMon, work, dockRect, new[] { new FullscreenWatcher.WindowEntry(new ScreenRect(500, 800, 600, 200), false, "OverDockBackground", false), desktopEntry }))
+        throw new Exception("Background (non-foreground) small window overlapping the Dock must not avoid");
+
     // 任意可见前台窗口与 Dock 区域重叠时都应触发避让
     var topDock = new ScreenRect(472, 18, 895, 88);
     if (!FullscreenWatcher.EvaluateMaximizedState(true, false, new ScreenRect(60, 48, 1800, 900), "Qt51514QWindowIcon", false, true, false, false, primaryMon, work, topDock))
@@ -652,8 +673,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.27")
-        throw new Exception($"Expected version 0.1.27, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.28")
+        throw new Exception($"Expected version 0.1.28, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
