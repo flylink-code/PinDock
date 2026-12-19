@@ -4,9 +4,12 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxManager.cs) · page 2/2
 
-Source SHA-256: 7ec1127e4ca0d7c887196501db1a423e57565d63f5ff7de1f276b27fee2e4572
+Source SHA-256: ac57d7f2a41628ac97ffe8681752d05088862321d73a06a21050db2aada6f26a
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
-| StopDesktopWatchers | method_declaration | PinDock.Desktop::DesktopBoxManager | [2530](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2530) |
-| NextCascadePosition | method_declaration | PinDock.Desktop::DesktopBoxManager | [2540](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2540) |
+| RestoreNativeIconsIfHiddenByUs | method_declaration | PinDock.Desktop::DesktopBoxManager | [2524](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2524) |
+| SyncDesktopWatchers | method_declaration | PinDock.Desktop::DesktopBoxManager | [2533](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2533) |
+| ScheduleDesktopCategoryRefresh | method_declaration | PinDock.Desktop::DesktopBoxManager | [2572](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2572) |
+| StopDesktopWatchers | method_declaration | PinDock.Desktop::DesktopBoxManager | [2582](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2582) |
+| NextCascadePosition | method_declaration | PinDock.Desktop::DesktopBoxManager | [2592](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2592) |

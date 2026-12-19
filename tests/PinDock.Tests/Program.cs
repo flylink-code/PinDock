@@ -673,8 +673,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.28")
-        throw new Exception($"Expected version 0.1.28, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.29")
+        throw new Exception($"Expected version 0.1.29, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -1311,10 +1311,30 @@ try
         DesktopNativeIconService.IsParked((1934, 102)))
         throw new Exception("Native icon parked-position threshold check failed");
 
+    var shellPositions = new Dictionary<string, (int X, int Y)>(StringComparer.OrdinalIgnoreCase)
+    {
+        [fakeShortcut] = (30000, 30000), ["Unmanaged.txt"] = (30, 60)
+    };
+    var recoveredEntries = DesktopBoxManager.IncludeMissingParkedEntries(
+        Array.Empty<DirectoryEntryItem>(), new[] { fakeShortcut, "Deleted.lnk" }, shellPositions);
+    if (recoveredEntries.Count != 1 || recoveredEntries[0].FullPath != fakeShortcut ||
+        DesktopOrganizerService.FindManagedDesktopPaths(recoveredEntries,
+            new HashSet<DesktopCategoryKind> { DesktopCategoryKind.Applications }, false).Count != 1 ||
+        DesktopOrganizerService.FindManagedDesktopPaths(recoveredEntries,
+            new HashSet<DesktopCategoryKind>(), false).Count != 0)
+        throw new Exception("Partial scans must preserve parked items without claiming others or ignoring category removal");
+
     var newHybridWorkspace = new DesktopWorkspaceData();
     if (!newHybridWorkspace.NativeHybridMode || newHybridWorkspace.ParkedNativeIcons.Count != 0 ||
         newHybridWorkspace.HasSavedDesktopFolderFlags)
         throw new Exception("Native hybrid defaults are unexpected");
+    // 排序回收只处理已记录原位置的图标，拖出时即使旧记录尚未清除也不能重新接管。
+    newHybridWorkspace.ParkedNativeIcons[fakeShortcut] = new DesktopIconPosition { X = 42, Y = 70 };
+    newHybridWorkspace.ParkedNativeIcons["Released.lnk"] = new DesktopIconPosition { X = 220, Y = 70 };
+    newHybridWorkspace.DetachedDesktopItems.Add(new DetachedDesktopItem { Path = "released.LNK" });
+    if (!DesktopBoxManager.GetReparkCandidates(newHybridWorkspace).SequenceEqual(new[] { fakeShortcut }) ||
+        newHybridWorkspace.ParkedNativeIcons.Count != 2 || newHybridWorkspace.ParkedNativeIcons[fakeShortcut].X != 42)
+        throw new Exception("Reparking must exclude detached icons and preserve restore coordinates");
     desktopStore.Save(new DesktopWorkspaceData
     {
         NativeHybridMode = false,

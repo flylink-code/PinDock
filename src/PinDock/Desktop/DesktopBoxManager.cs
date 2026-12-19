@@ -32,6 +32,7 @@ public sealed class DesktopBoxManager : IDisposable
     private readonly DesktopNativeIconService nativeIconService = new();
     private readonly DispatcherTimer nativeParkingTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly DispatcherTimer nativeParkingDebounceTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly DispatcherTimer nativeReparkTimer = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
     private DesktopFolderFlyoutWindow? folderFlyout;
     private DesktopFolderIconWindow? hoveredDropTargetFolder;
     private readonly DesktopMarqueeSelector marqueeSelector;
@@ -93,6 +94,23 @@ public sealed class DesktopBoxManager : IDisposable
             }
         };
 
+        nativeReparkTimer.Tick += (_, _) =>
+        {
+            nativeReparkTimer.Stop();
+            if (disposed || !IsNativeHybridActive || nativeParkingBusy) return;
+            nativeParkingBusy = true;
+            try
+            {
+                if (!nativeIconService.TryReparkIcons(GetReparkCandidates(Workspace)))
+                    nativeParkingDebounceTimer.Start();
+            }
+            finally
+            {
+                nativeParkingBusy = false;
+            }
+            if (nativeParkingReschedule) ReconcileNativeDesktopParking();
+        };
+
         nativeParkingDebounceTimer.Tick += (_, _) =>
         {
             nativeParkingDebounceTimer.Stop();
@@ -114,10 +132,11 @@ public sealed class DesktopBoxManager : IDisposable
                 RequestReconcileNativeParking();
                 return;
             }
-            // 常规刷新/排序由 WinEvent 钩子即时触发；这里仅作兜底（约 16 秒一次）
-            if ((Workspace.ParkedNativeIcons.Count > 0 || Workspace.HasSavedDesktopFolderFlags) &&
-                ++nativePollTicks % 8 == 0)
+            // Explorer 有时不发送排序事件。每 2 秒检查已接管项，仍每 16 秒完整核对分类和视图标志。
+            if (++nativePollTicks % 8 == 0 || nativeWinEventHook == IntPtr.Zero)
                 RequestReconcileNativeParking();
+            else
+                ScheduleNativeRepark();
         };
     }
 
@@ -1609,6 +1628,7 @@ public sealed class DesktopBoxManager : IDisposable
     private void StopNativeParkingWatch()
     {
         nativeParkingTimer.Stop();
+        nativeReparkTimer.Stop();
         nativeParkingDebounceTimer.Stop();
         UnhookNativeDesktopListView();
     }
@@ -1625,6 +1645,17 @@ public sealed class DesktopBoxManager : IDisposable
         }
     }
 
+    internal static IEnumerable<string> GetReparkCandidates(DesktopWorkspaceData workspace) =>
+        workspace.ParkedNativeIcons.Keys.Except(
+            workspace.DetachedDesktopItems.Select(item => item.Path), StringComparer.OrdinalIgnoreCase);
+
+    private void ScheduleNativeRepark()
+    {
+        // 以首个事件为准合并一帧内的通知，不让后续图标的位置变化不断延后处理。
+        if (Workspace.ParkedNativeIcons.Count > 0 && !nativeReparkTimer.IsEnabled)
+            nativeReparkTimer.Start();
+    }
+
     private void RequestReconcileNativeParking()
     {
         if (disposed || !IsNativeHybridActive) return;
@@ -1636,6 +1667,7 @@ public sealed class DesktopBoxManager : IDisposable
             return;
         }
 
+        ScheduleNativeRepark();
         nativeParkingDebounceTimer.Stop();
         nativeParkingDebounceTimer.Start();
     }
@@ -1717,7 +1749,24 @@ public sealed class DesktopBoxManager : IDisposable
         }
     }
 
-    private HashSet<string> GetManagedDesktopPaths()
+    // 目录枚举可能因临时访问失败或数量上限缺项。只补回 Explorer 仍列出的已接管项，
+    // 随后仍按当前分类、可见性和拖出记录决定是否释放，不能仅凭漏扫恢复图标。
+    internal static IReadOnlyList<DirectoryEntryItem> IncludeMissingParkedEntries(
+        IReadOnlyList<DirectoryEntryItem> entries, IEnumerable<string> parked,
+        IReadOnlyDictionary<string, (int X, int Y)> shellPositions)
+    {
+        var seen = entries.Select(e => e.FullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<DirectoryEntryItem>? combined = null;
+        foreach (string path in parked)
+        {
+            if (seen.Contains(path) || !shellPositions.ContainsKey(path)) continue;
+            combined ??= entries.ToList();
+            combined.Add(new DirectoryEntryItem(Path.GetFileName(path), path, Directory.Exists(path), default, default));
+        }
+        return combined ?? entries;
+    }
+
+    private HashSet<string> GetManagedDesktopPaths(IReadOnlyDictionary<string, (int X, int Y)> shellPositions)
     {
         var managedCategories = Workspace.Boxes
             .Where(b => b.Visible && b.Kind == DesktopBoxKind.DesktopCategory)
@@ -1726,7 +1775,10 @@ public sealed class DesktopBoxManager : IDisposable
         if (managedCategories.Count == 0)
             return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        var entries = DesktopOrganizerService.ScanDesktopEntries();
+        var scanned = DesktopOrganizerService.ScanDesktopEntries();
+        var entries = IncludeMissingParkedEntries(scanned, Workspace.ParkedNativeIcons.Keys, shellPositions);
+        if (entries.Count > scanned.Count)
+            CrashLog.Report($"Desktop.ScanMissing count={entries.Count - scanned.Count}", null);
         return DesktopOrganizerService.FindManagedDesktopPaths(
             entries,
             managedCategories,
@@ -1784,7 +1836,12 @@ public sealed class DesktopBoxManager : IDisposable
             return;
         }
 
-        var managedPaths = GetManagedDesktopPaths();
+        StartNativeParkingWatch();
+        if (Workspace.ParkedNativeIcons.Count > 0)
+            EnsureNativeParkingGuard();
+        if (!nativeIconService.TryGetPositions(out var current)) return;
+
+        var managedPaths = GetManagedDesktopPaths(current);
         if (managedPaths.Count == 0 &&
             Workspace.ParkedNativeIcons.Count == 0 &&
             !Workspace.HasSavedDesktopFolderFlags)
@@ -1792,13 +1849,6 @@ public sealed class DesktopBoxManager : IDisposable
             StopNativeParkingWatch();
             return;
         }
-
-        StartNativeParkingWatch();
-        if (Workspace.ParkedNativeIcons.Count > 0)
-            EnsureNativeParkingGuard();
-
-        if (!nativeIconService.TryGetPositions(out var current))
-            return;
 
         bool stateChanged = false;
         bool changedBeforeMoves = false;
@@ -1878,6 +1928,8 @@ public sealed class DesktopBoxManager : IDisposable
 
         if (parkMoves.Count > 0)
             nativeIconService.TrySetPositions(parkMoves);
+        if (restoreMoves.Count > 0)
+            CrashLog.Report($"Desktop.ReleaseRequested count={restoreMoves.Count}", null);
 
         bool restoreSucceeded = true;
         if (restoreMoves.Count > 0)

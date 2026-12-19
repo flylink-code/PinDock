@@ -74,12 +74,23 @@ public sealed class DesktopNativeIconService
     public bool TrySetPositions(IReadOnlyList<(string Path, int X, int Y)> moves)
     {
         if (moves.Count == 0) return true;
-        var view = TryGetView();
-        if (view is null) return false;
-
         var wanted = new Dictionary<string, (int X, int Y)>(StringComparer.OrdinalIgnoreCase);
         foreach (var move in moves)
             wanted[move.Path] = (move.X, move.Y);
+        return TryMoveIcons(wanted, repark: false);
+    }
+
+    // 排序只改变位置。复用同一批 PIDL 检查并移回已保存过原坐标的图标，不重扫目录。
+    internal bool TryReparkIcons(IEnumerable<string> paths)
+    {
+        var wanted = paths.ToDictionary(p => p, _ => (ParkX, ParkY), StringComparer.OrdinalIgnoreCase);
+        return wanted.Count == 0 || TryMoveIcons(wanted, repark: true);
+    }
+
+    private static bool TryMoveIcons(Dictionary<string, (int X, int Y)> wanted, bool repark)
+    {
+        var view = TryGetView();
+        if (view is null) return false;
 
         var matchedPidls = new List<IntPtr>();
         var points = new List<(int X, int Y)>();
@@ -96,21 +107,30 @@ public sealed class DesktopNativeIconService
                 catch (COMException) { continue; }
                 if (pidl == IntPtr.Zero) continue;
 
-                pathBuffer.Clear();
-                if (SHGetPathFromIDListW(pidl, pathBuffer) && pathBuffer.Length > 0 &&
-                    wanted.TryGetValue(pathBuffer.ToString(), out var target))
+                try
                 {
+                    pathBuffer.Clear();
+                    if (!SHGetPathFromIDListW(pidl, pathBuffer) ||
+                        !wanted.TryGetValue(pathBuffer.ToString(), out var target))
+                        continue;
+                    if (repark)
+                    {
+                        view.GetItemPosition(pidl, out POINT current);
+                        // 移动本身也会触发位置通知，不能重复写入已停靠的项目。
+                        if (IsParked((current.X, current.Y))) continue;
+                    }
                     matchedPidls.Add(pidl);
+                    pidl = IntPtr.Zero;
                     points.Add(target);
                 }
-                else
+                finally
                 {
-                    Marshal.FreeCoTaskMem(pidl);
+                    if (pidl != IntPtr.Zero) Marshal.FreeCoTaskMem(pidl);
                 }
             }
 
             if (matchedPidls.Count == 0)
-                return false;
+                return repark;
 
             pidlArray = Marshal.AllocHGlobal(IntPtr.Size * matchedPidls.Count);
             pointArray = Marshal.AllocHGlobal(8 * matchedPidls.Count);
@@ -122,6 +142,7 @@ public sealed class DesktopNativeIconService
             }
 
             view.SelectAndPositionItems((uint)matchedPidls.Count, pidlArray, pointArray, SvsiPositionItem);
+            if (repark) CrashLog.Report($"Desktop.Repark count={matchedPidls.Count}", null);
             return true;
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)
