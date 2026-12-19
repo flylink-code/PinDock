@@ -71,24 +71,60 @@ public sealed class DesktopNativeIconService
         }
     }
 
+    internal bool TryReparkIcons(IEnumerable<string> paths)
+    {
+        if (!TryGetPositions(out var current)) return false;
+        var moves = paths.Where(path => current.TryGetValue(path, out var pos) && !IsParked(pos))
+            .Select(path => (Path: path, X: ParkX, Y: ParkY)).ToList();
+        if (moves.Count == 0) return true;
+        int reparked = moves.Count;
+        AppendSortMoves(current, moves);
+        if (!TrySetPositions(moves)) return false;
+        CrashLog.Report($"Desktop.Repark count={reparked} compacted={moves.Count - reparked}", null);
+        return true;
+    }
+
+    internal static void AppendSortMoves(Dictionary<string, (int X, int Y)> current,
+        List<(string Path, int X, int Y)> moves)
+    {
+        if (moves.Count < 2) return;
+        var list = DesktopHostService.FindDesktopShellHandles().ListView;
+        var origin = new NativePoint();
+        if (list == IntPtr.Zero || !ScreenToClient(list, ref origin)) return;
+        var monitors = MonitorQuery.All().OrderByDescending(m => m.IsPrimary).Select(m =>
+            new ScreenRect(m.Bounds.X + origin.X, m.Bounds.Y + origin.Y, m.Bounds.Width, m.Bounds.Height)).ToArray();
+        var vacated = moves.Select(m => m.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        moves.AddRange(PlanSortMoves(current, vacated, monitors));
+    }
+
+    // Explorer 按列从上到下排布。仅复用文件图标实际占过的格子，虚拟系统图标不参与。
+    internal static IEnumerable<(string Path, int X, int Y)> PlanSortMoves(
+        IReadOnlyDictionary<string, (int X, int Y)> current, IReadOnlySet<string> vacated,
+        IReadOnlyList<ScreenRect> monitors)
+    {
+        // 局部位置变化时其余接管项仍在屏外，不应打乱用户手动摆放的图标。
+        if (vacated.Count < 2 || current.Values.Any(IsParked)) yield break;
+        foreach (var monitor in monitors)
+        {
+            var slots = current.Where(p => !IsParked(p.Value) && monitor.Contains(p.Value.X, p.Value.Y))
+                .OrderBy(p => p.Value.X).ThenBy(p => p.Value.Y).ToArray();
+            if (slots.Select(p => p.Value).Distinct().Count() != slots.Length) continue;
+            int next = 0;
+            foreach (var item in slots)
+            {
+                if (vacated.Contains(item.Key)) continue;
+                var target = slots[next++].Value;
+                if (target != item.Value) yield return (item.Key, target.X, target.Y);
+            }
+        }
+    }
+
     public bool TrySetPositions(IReadOnlyList<(string Path, int X, int Y)> moves)
     {
         if (moves.Count == 0) return true;
         var wanted = new Dictionary<string, (int X, int Y)>(StringComparer.OrdinalIgnoreCase);
         foreach (var move in moves)
             wanted[move.Path] = (move.X, move.Y);
-        return TryMoveIcons(wanted, repark: false);
-    }
-
-    // 排序只改变位置。复用同一批 PIDL 检查并移回已保存过原坐标的图标，不重扫目录。
-    internal bool TryReparkIcons(IEnumerable<string> paths)
-    {
-        var wanted = paths.ToDictionary(p => p, _ => (ParkX, ParkY), StringComparer.OrdinalIgnoreCase);
-        return wanted.Count == 0 || TryMoveIcons(wanted, repark: true);
-    }
-
-    private static bool TryMoveIcons(Dictionary<string, (int X, int Y)> wanted, bool repark)
-    {
         var view = TryGetView();
         if (view is null) return false;
 
@@ -113,12 +149,6 @@ public sealed class DesktopNativeIconService
                     if (!SHGetPathFromIDListW(pidl, pathBuffer) ||
                         !wanted.TryGetValue(pathBuffer.ToString(), out var target))
                         continue;
-                    if (repark)
-                    {
-                        view.GetItemPosition(pidl, out POINT current);
-                        // 移动本身也会触发位置通知，不能重复写入已停靠的项目。
-                        if (IsParked((current.X, current.Y))) continue;
-                    }
                     matchedPidls.Add(pidl);
                     pidl = IntPtr.Zero;
                     points.Add(target);
@@ -130,7 +160,7 @@ public sealed class DesktopNativeIconService
             }
 
             if (matchedPidls.Count == 0)
-                return repark;
+                return false;
 
             pidlArray = Marshal.AllocHGlobal(IntPtr.Size * matchedPidls.Count);
             pointArray = Marshal.AllocHGlobal(8 * matchedPidls.Count);
@@ -142,7 +172,6 @@ public sealed class DesktopNativeIconService
             }
 
             view.SelectAndPositionItems((uint)matchedPidls.Count, pidlArray, pointArray, SvsiPositionItem);
-            if (repark) CrashLog.Report($"Desktop.Repark count={matchedPidls.Count}", null);
             return true;
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)

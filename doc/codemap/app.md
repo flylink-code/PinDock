@@ -31,7 +31,7 @@
 | [src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopFolderIconWindow.xaml.cs) | 39 | [1](src_PinDock_Desktop_DesktopFolderIconWindow.xaml.cs-62fd56c1-1.md) |
 | [src/PinDock/Desktop/DesktopHostService.cs](../../src/PinDock/Desktop/DesktopHostService.cs) | 29 | [1](src_PinDock_Desktop_DesktopHostService.cs-1cf3eb36-1.md) |
 | [src/PinDock/Desktop/DesktopMarqueeSelector.cs](../../src/PinDock/Desktop/DesktopMarqueeSelector.cs) | 31 | [1](src_PinDock_Desktop_DesktopMarqueeSelector.cs-4419b63f-1.md) |
-| [src/PinDock/Desktop/DesktopNativeIconService.cs](../../src/PinDock/Desktop/DesktopNativeIconService.cs) | 81 | [1](src_PinDock_Desktop_DesktopNativeIconService.cs-8d906604-1.md) |
+| [src/PinDock/Desktop/DesktopNativeIconService.cs](../../src/PinDock/Desktop/DesktopNativeIconService.cs) | 82 | [1](src_PinDock_Desktop_DesktopNativeIconService.cs-8d906604-1.md) |
 | [src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs](../../src/PinDock/Desktop/DesktopOrganizeDialog.xaml.cs) | 17 | [1](src_PinDock_Desktop_DesktopOrganizeDialog.xaml.cs-31d5eed8-1.md) |
 | [src/PinDock/Desktop/DesktopOrganizerService.cs](../../src/PinDock/Desktop/DesktopOrganizerService.cs) | 29 | [1](src_PinDock_Desktop_DesktopOrganizerService.cs-555a96df-1.md) |
 | [src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs](../../src/PinDock/Desktop/DesktopSystemIconWindow.xaml.cs) | 35 | [1](src_PinDock_Desktop_DesktopSystemIconWindow.xaml.cs-7879b43e-1.md) |

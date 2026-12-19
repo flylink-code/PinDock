@@ -12,6 +12,23 @@ if (args.Length == 3 && args[0] == "--launch-probe")
     return;
 }
 
+static void TestNativeSortCompaction()
+{
+    var screens = new[] { new ScreenRect(1920, 0, 1920, 1080), new ScreenRect(3840, 0, 1920, 1080) };
+    var sorted = new Dictionary<string, (int X, int Y)>
+    {
+        ["second"] = (2086, 601), ["managed1"] = (1934, 201), ["first"] = (2086, 501),
+        ["managed2"] = (1934, 301), ["right"] = (3854, 501)
+    };
+    var managed = new HashSet<string> { "managed1", "managed2" };
+    var moves = DesktopNativeIconService.PlanSortMoves(sorted, managed, screens).ToArray();
+    if (moves.Length != 2 || moves[0] != ("first", 1934, 201) || moves[1] != ("second", 1934, 301))
+        throw new Exception("Sorted native icons must fill holes in column order without moving system or other monitor icons");
+    sorted["still parked"] = (30000, 30000);
+    if (DesktopNativeIconService.PlanSortMoves(sorted, managed, screens).Any())
+        throw new Exception("Partial icon movement must not compact a manual desktop layout");
+}
+
 static void TestDesktopMonitorRestore()
 {
     var leftWork = new ScreenRect(-1920, 0, 1920, 1032);
@@ -673,8 +690,8 @@ try
         throw new Exception("RenameGroup did not update GroupIcons or DockOrder");
 
     // 3. 版本号、GitHub 版本比较、国内镜像 URL 拼接与开机启动命令测试
-    if (UpdateService.GetCurrentVersion() != "0.1.29")
-        throw new Exception($"Expected version 0.1.29, got {UpdateService.GetCurrentVersion()}");
+    if (UpdateService.GetCurrentVersion() != "0.1.30")
+        throw new Exception($"Expected version 0.1.30, got {UpdateService.GetCurrentVersion()}");
     if (!UpdateService.IsNewerVersion("0.1.8", "v0.1.9") ||
         !UpdateService.IsNewerVersion("0.1.7", "0.2.0") ||
         UpdateService.IsNewerVersion("0.1.7", "v0.1.7"))
@@ -1311,6 +1328,7 @@ try
         DesktopNativeIconService.IsParked((1934, 102)))
         throw new Exception("Native icon parked-position threshold check failed");
 
+    TestNativeSortCompaction();
     var shellPositions = new Dictionary<string, (int X, int Y)>(StringComparer.OrdinalIgnoreCase)
     {
         [fakeShortcut] = (30000, 30000), ["Unmanaged.txt"] = (30, 60)

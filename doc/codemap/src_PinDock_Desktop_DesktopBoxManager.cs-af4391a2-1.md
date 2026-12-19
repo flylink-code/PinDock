@@ -4,7 +4,7 @@
 
 [Module](app.md) · [Source](../../src/PinDock/Desktop/DesktopBoxManager.cs) · page 1/2
 
-Source SHA-256: ac57d7f2a41628ac97ffe8681752d05088862321d73a06a21050db2aada6f26a
+Source SHA-256: b44f16e5661ee7b48e8df7632647147330895e71956d12f8d4d1d63c8225d91f
 
 | Symbol | Kind | Scope | Line |
 | --- | --- | --- | ---: |
@@ -85,26 +85,26 @@ Source SHA-256: ac57d7f2a41628ac97ffe8681752d05088862321d73a06a21050db2aada6f26a
 | GetManagedDesktopPaths | method_declaration | PinDock.Desktop::DesktopBoxManager | [1769](../../src/PinDock/Desktop/DesktopBoxManager.cs#L1769) |
 | ReconcileNativeDesktopParking | method_declaration | PinDock.Desktop::DesktopBoxManager | [1794](../../src/PinDock/Desktop/DesktopBoxManager.cs#L1794) |
 | ReconcileNativeDesktopParkingCore | method_declaration | PinDock.Desktop::DesktopBoxManager | [1820](../../src/PinDock/Desktop/DesktopBoxManager.cs#L1820) |
-| ApplyActiveDesktopMode | method_declaration | PinDock.Desktop::DesktopBoxManager | [1975](../../src/PinDock/Desktop/DesktopBoxManager.cs#L1975) |
-| ResolveExistingOverlaps | method_declaration | PinDock.Desktop::DesktopBoxManager | [2040](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2040) |
-| HasMarqueeSelection | property_declaration | PinDock.Desktop::DesktopBoxManager | [2081](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2081) |
-| IsPointInsideSelectableIcon | method_declaration | PinDock.Desktop::DesktopBoxManager | [2083](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2083) |
-| UpdateMarqueeSelection | method_declaration | PinDock.Desktop::DesktopBoxManager | [2086](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2086) |
-| ClearMarqueeSelection | method_declaration | PinDock.Desktop::DesktopBoxManager | [2092](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2092) |
-| BeginGroupDragIfMultiSelected | method_declaration | PinDock.Desktop::DesktopBoxManager | [2098](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2098) |
-| MoveSelectedGroupBy | method_declaration | PinDock.Desktop::DesktopBoxManager | [2115](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2115) |
-| IsGroupAllDetachedIcons | method_declaration | PinDock.Desktop::DesktopBoxManager | [2124](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2124) |
-| CommitSelectedGroupDrag | method_declaration | PinDock.Desktop::DesktopBoxManager | [2130](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2130) |
-| AllSelectableIcons | method_declaration | PinDock.Desktop::DesktopBoxManager | [2153](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2153) |
-| CaptureNativeSystemIconPositions | method_declaration | PinDock.Desktop::DesktopBoxManager | [2160](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2160) |
-| SyncSystemIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2173](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2173) |
-| ReconcileAutoUnmanagedDesktopItems | method_declaration | PinDock.Desktop::DesktopBoxManager | [2216](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2216) |
-| GetDesktopEntryDisplayName | method_declaration | PinDock.Desktop::DesktopBoxManager | [2307](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2307) |
-| EnsureCategoryBoxesForPaths | method_declaration | PinDock.Desktop::DesktopBoxManager | [2323](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2323) |
-| SyncDetachedIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2400](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2400) |
-| CloseAllSystemIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2438](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2438) |
-| CloseAllDetachedIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2445](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2445) |
-| EnsureBoxWindowShown | method_declaration | PinDock.Desktop::DesktopBoxManager | [2452](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2452) |
-| CloseBoxWindow | method_declaration | PinDock.Desktop::DesktopBoxManager | [2488](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2488) |
-| CloseAllBoxWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2496](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2496) |
-| RefreshCategoryBoxes | method_declaration | PinDock.Desktop::DesktopBoxManager | [2507](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2507) |
+| ApplyActiveDesktopMode | method_declaration | PinDock.Desktop::DesktopBoxManager | [1980](../../src/PinDock/Desktop/DesktopBoxManager.cs#L1980) |
+| ResolveExistingOverlaps | method_declaration | PinDock.Desktop::DesktopBoxManager | [2045](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2045) |
+| HasMarqueeSelection | property_declaration | PinDock.Desktop::DesktopBoxManager | [2086](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2086) |
+| IsPointInsideSelectableIcon | method_declaration | PinDock.Desktop::DesktopBoxManager | [2088](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2088) |
+| UpdateMarqueeSelection | method_declaration | PinDock.Desktop::DesktopBoxManager | [2091](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2091) |
+| ClearMarqueeSelection | method_declaration | PinDock.Desktop::DesktopBoxManager | [2097](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2097) |
+| BeginGroupDragIfMultiSelected | method_declaration | PinDock.Desktop::DesktopBoxManager | [2103](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2103) |
+| MoveSelectedGroupBy | method_declaration | PinDock.Desktop::DesktopBoxManager | [2120](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2120) |
+| IsGroupAllDetachedIcons | method_declaration | PinDock.Desktop::DesktopBoxManager | [2129](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2129) |
+| CommitSelectedGroupDrag | method_declaration | PinDock.Desktop::DesktopBoxManager | [2135](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2135) |
+| AllSelectableIcons | method_declaration | PinDock.Desktop::DesktopBoxManager | [2158](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2158) |
+| CaptureNativeSystemIconPositions | method_declaration | PinDock.Desktop::DesktopBoxManager | [2165](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2165) |
+| SyncSystemIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2178](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2178) |
+| ReconcileAutoUnmanagedDesktopItems | method_declaration | PinDock.Desktop::DesktopBoxManager | [2221](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2221) |
+| GetDesktopEntryDisplayName | method_declaration | PinDock.Desktop::DesktopBoxManager | [2312](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2312) |
+| EnsureCategoryBoxesForPaths | method_declaration | PinDock.Desktop::DesktopBoxManager | [2328](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2328) |
+| SyncDetachedIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2405](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2405) |
+| CloseAllSystemIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2443](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2443) |
+| CloseAllDetachedIconWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2450](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2450) |
+| EnsureBoxWindowShown | method_declaration | PinDock.Desktop::DesktopBoxManager | [2457](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2457) |
+| CloseBoxWindow | method_declaration | PinDock.Desktop::DesktopBoxManager | [2493](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2493) |
+| CloseAllBoxWindows | method_declaration | PinDock.Desktop::DesktopBoxManager | [2501](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2501) |
+| RefreshCategoryBoxes | method_declaration | PinDock.Desktop::DesktopBoxManager | [2512](../../src/PinDock/Desktop/DesktopBoxManager.cs#L2512) |

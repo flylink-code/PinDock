@@ -1927,7 +1927,12 @@ public sealed class DesktopBoxManager : IDisposable
         }
 
         if (parkMoves.Count > 0)
+        {
+            // 首次整理或用户变更分类不是 Explorer 重排，保留其他图标的手动位置。
+            if (!changedBeforeMoves && restoreMoves.Count == 0)
+                DesktopNativeIconService.AppendSortMoves(current, parkMoves);
             nativeIconService.TrySetPositions(parkMoves);
+        }
         if (restoreMoves.Count > 0)
             CrashLog.Report($"Desktop.ReleaseRequested count={restoreMoves.Count}", null);
 
